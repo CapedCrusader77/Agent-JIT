@@ -39,6 +39,12 @@ npm ci
 npm run demo
 ```
 
+### Open the dashboard
+
+Open [AgentJIT](http://127.0.0.1:8080/dashboard/) in Chrome. In **Compiler studio**, choose **Compile workflow** to learn from three recorded test turns and validate on a fourth. Inspect the graph, save the program, then run it with a new stay in **Workflow runner**. This path works without a model key.
+
+The dashboard includes measured reference runs. Choose **This session** to see only local executions. **Benchmark lab** runs fresh checks against the guesthouse. A model comparison requires a compatible recorded turn. See the [dashboard guide](docs/DASHBOARD.md) for data sources, controls and verification.
+
 ### Run with zero model calls
 
 1. Open [Tidewhistle](http://127.0.0.1:8080/) and expand **AgentJIT workflow runner** in the assistant section. The site's regular chat may ask for a provider key. The workflow works without one.

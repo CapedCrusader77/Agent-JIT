@@ -1,0 +1,3206 @@
+{
+  "browser": "159.0.8154.113",
+  "today": "2026-12-30",
+  "rows": [
+    {
+      "input": {
+        "arrival": "2027-03-30",
+        "nights": 2,
+        "party": 1
+      },
+      "at": 1798636391075,
+      "report": {
+        "executionId": "c46d6d78-987b-42ff-9ce7-3a23cc48524b",
+        "durationMs": 13.600000001490116,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 1.9000000022351742
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7.800000000745058
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 7.900000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 7.900000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 8
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 8
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 8
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 13.600000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 13.600000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 13.600000001490116
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-03-30",
+            "checkOut": "2027-04-01",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 28500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 28500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-02",
+        "nights": 3,
+        "party": 4
+      },
+      "at": 1798636391090,
+      "report": {
+        "executionId": "1d15e2e5-b73b-498c-8660-4f9bd3ba05b0",
+        "durationMs": 10.800000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 1.699999999254942
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.400000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 6.400000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 6.400000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 6.400000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 6.400000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 6.400000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 10.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 10.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 10.699999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-02",
+            "checkOut": "2027-04-05",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 77000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 77000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-05",
+        "nights": 4,
+        "party": 3
+      },
+      "at": 1798636391103,
+      "report": {
+        "executionId": "e9d0467a-b371-4f5c-99bd-dfd049cb9633",
+        "durationMs": 8.899999998509884,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.8999999985098839
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 5.099999997764826
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 5.099999997764826
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 5.099999997764826
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 5.099999997764826
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 5.099999997764826
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 5.099999997764826
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 8.800000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 8.800000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 8.800000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-05",
+            "checkOut": "2027-04-09",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 56000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 56000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-08",
+        "nights": 5,
+        "party": 2
+      },
+      "at": 1798636391113,
+      "report": {
+        "executionId": "981472b7-79bb-45a2-b340-a555e784941f",
+        "durationMs": 9.099999997764826,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.899999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.899999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.899999998509884
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.899999998509884
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.899999998509884
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.899999998509884
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 9.099999997764826
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 9.099999997764826
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 9.099999997764826
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-08",
+            "checkOut": "2027-04-13",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 73000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 73000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-11",
+        "nights": 6,
+        "party": 1
+      },
+      "at": 1798636391125,
+      "report": {
+        "executionId": "a9abd2f1-7f93-44c9-abde-a5875d595ecb",
+        "durationMs": 9.300000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 1.1000000014901161
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 5.400000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 5.400000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 5.400000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 5.400000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 5.400000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 5.400000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 9.300000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 9.300000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 9.300000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-11",
+            "checkOut": "2027-04-17",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 82000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 82000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-14",
+        "nights": 7,
+        "party": 4
+      },
+      "at": 1798636391136,
+      "report": {
+        "executionId": "358a63f4-78d6-45c9-8635-2808da64ddc0",
+        "durationMs": 8.199999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.8000000007450581
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.399999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.399999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 8.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 8.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 8.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-14",
+            "checkOut": "2027-04-21",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 165000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 165000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-02-16",
+        "nights": 2,
+        "party": 4
+      },
+      "at": 1798636391145,
+      "report": {
+        "executionId": "d205119a-ccc3-46b3-8270-a7c018825a87",
+        "durationMs": 5.100000001490116,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.8000000007450581
+          },
+          {
+            "step": "guard",
+            "op": "ASSERT",
+            "phase": "EMPTY",
+            "atMs": 5.100000001490116
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "blocked",
+        "message": "Guesthouse returned an empty room search",
+        "guard": "EMPTY"
+      },
+      "expected": "EMPTY",
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-20",
+        "nights": 3,
+        "party": 2
+      },
+      "at": 1798636391152,
+      "report": {
+        "executionId": "11c7cb5c-275f-45d9-a4b4-fca011634460",
+        "durationMs": 8.199999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.9000000022351742
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.699999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.699999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.699999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.699999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 8.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 8.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 8.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-20",
+            "checkOut": "2027-04-23",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 42000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 42000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-23",
+        "nights": 4,
+        "party": 1
+      },
+      "at": 1798636391161,
+      "report": {
+        "executionId": "408405fc-4d2e-490a-9a41-1d71755485d1",
+        "durationMs": 7.300000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.8999999985098839
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.099999997764826
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.099999997764826
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.099999997764826
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.099999997764826
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.099999997764826
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.099999997764826
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 7.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 7.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-23",
+            "checkOut": "2027-04-27",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 59000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 59000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-26",
+        "nights": 5,
+        "party": 4
+      },
+      "at": 1798636391170,
+      "report": {
+        "executionId": "e281318f-fd01-4bf4-be1e-67e1bac1ac55",
+        "durationMs": 6.5,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.399999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.399999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.5
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.5
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.5
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-26",
+            "checkOut": "2027-05-01",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 117000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 117000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-04-29",
+        "nights": 6,
+        "party": 3
+      },
+      "at": 1798636391177,
+      "report": {
+        "executionId": "d31606ab-d1a4-4178-9ca1-8f44cde65497",
+        "durationMs": 8.199999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 5.199999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 5.199999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 5.199999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 5.199999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 5.199999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 5.199999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 8.100000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 8.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 8.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-04-29",
+            "checkOut": "2027-05-05",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 87500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 87500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-02",
+        "nights": 7,
+        "party": 2
+      },
+      "at": 1798636391188,
+      "report": {
+        "executionId": "81c009d3-21fc-4888-a3e6-f60be8c13be8",
+        "durationMs": 6.699999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.699999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-02",
+            "checkOut": "2027-05-09",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 99000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 99000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-05",
+        "nights": 2,
+        "party": 1
+      },
+      "at": 1798636391196,
+      "report": {
+        "executionId": "faea3433-235f-48e3-926e-f40546ef3c97",
+        "durationMs": 6.600000001490116,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.7000000029802322
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.7000000029802322
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.7000000029802322
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.800000000745058
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.800000000745058
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.800000000745058
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.800000000745058
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.600000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.600000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.600000001490116
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-05",
+            "checkOut": "2027-05-07",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 28500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 28500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-08",
+        "nights": 3,
+        "party": 4
+      },
+      "at": 1798636391204,
+      "report": {
+        "executionId": "b784b6bd-cce8-494c-a337-186d82af68fc",
+        "durationMs": 6,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.4000000022351742
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-08",
+            "checkOut": "2027-05-11",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 73000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 73000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-11",
+        "nights": 4,
+        "party": 3
+      },
+      "at": 1798636391211,
+      "report": {
+        "executionId": "3a7e0634-d59e-4ae7-a273-79ef6b2d1e5f",
+        "durationMs": 7.699999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 7.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 7.699999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-11",
+            "checkOut": "2027-05-15",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 58500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 58500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-01-14",
+        "nights": 5,
+        "party": 4
+      },
+      "at": 1798636391220,
+      "report": {
+        "executionId": "1c3c55cf-a624-44d9-87bc-e34d1bfaf604",
+        "durationMs": 3.899999998509884,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6000000014901161
+          },
+          {
+            "step": "guard",
+            "op": "ASSERT",
+            "phase": "EMPTY",
+            "atMs": 3.699999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "blocked",
+        "message": "Guesthouse returned an empty room search",
+        "guard": "EMPTY"
+      },
+      "expected": "EMPTY",
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-17",
+        "nights": 6,
+        "party": 1
+      },
+      "at": 1798636391225,
+      "report": {
+        "executionId": "9e2fb90b-81b6-477a-89b5-3f0c570199e8",
+        "durationMs": 6.599999997764826,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.599999997764826
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.599999997764826
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.599999997764826
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-17",
+            "checkOut": "2027-05-23",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 84500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 84500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-20",
+        "nights": 7,
+        "party": 4
+      },
+      "at": 1798636391233,
+      "report": {
+        "executionId": "390759d3-b8be-4a3f-b99c-6f246027d652",
+        "durationMs": 6.099999997764826,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.099999997764826
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.099999997764826
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.099999997764826
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-20",
+            "checkOut": "2027-05-27",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 165000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 165000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-23",
+        "nights": 2,
+        "party": 3
+      },
+      "at": 1798636391240,
+      "report": {
+        "executionId": "d5f10a2e-20cc-4f22-a4ed-44e00a562c65",
+        "durationMs": 6.399999998509884,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.399999998509884
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.399999998509884
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.399999998509884
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-23",
+            "checkOut": "2027-05-25",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 29500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 29500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-26",
+        "nights": 3,
+        "party": 2
+      },
+      "at": 1798636391247,
+      "report": {
+        "executionId": "b472ca42-e2d7-4b12-9271-55368417218d",
+        "durationMs": 6.199999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5999999977648258
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-26",
+            "checkOut": "2027-05-29",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 44500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 44500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-05-29",
+        "nights": 4,
+        "party": 1
+      },
+      "at": 1798636391255,
+      "report": {
+        "executionId": "90b3b7ab-bc7e-4460-b8d4-274c3e54acc5",
+        "durationMs": 8.800000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 8.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 8.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 8.800000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-05-29",
+            "checkOut": "2027-06-02",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 56500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 56500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-01",
+        "nights": 5,
+        "party": 4
+      },
+      "at": 1798636391266,
+      "report": {
+        "executionId": "a2dafbb6-d00b-46a5-8b57-66cb79830763",
+        "durationMs": 6.300000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.300000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.300000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.300000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-01",
+            "checkOut": "2027-06-06",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 121000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 121000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-04",
+        "nights": 6,
+        "party": 3
+      },
+      "at": 1798636391273,
+      "report": {
+        "executionId": "7f4f8aa0-5bd4-4997-9e2c-93e48cd4acd7",
+        "durationMs": 6.199999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6000000014901161
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-04",
+            "checkOut": "2027-06-10",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 87500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 87500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-07",
+        "nights": 7,
+        "party": 2
+      },
+      "at": 1798636391280,
+      "report": {
+        "executionId": "354d1545-474f-4171-a2bb-9bdc1e399483",
+        "durationMs": 7,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5999999977648258
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.699999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 7
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 7
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-07",
+            "checkOut": "2027-06-14",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 99000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 99000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-02-16",
+        "nights": 2,
+        "party": 4
+      },
+      "at": 1798636391289,
+      "report": {
+        "executionId": "27386f40-8e4d-47da-9665-f48eca11d7db",
+        "durationMs": 3.800000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6000000014901161
+          },
+          {
+            "step": "guard",
+            "op": "ASSERT",
+            "phase": "EMPTY",
+            "atMs": 3.800000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "blocked",
+        "message": "Guesthouse returned an empty room search",
+        "guard": "EMPTY"
+      },
+      "expected": "EMPTY",
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-13",
+        "nights": 3,
+        "party": 4
+      },
+      "at": 1798636391294,
+      "report": {
+        "executionId": "9489fff4-685b-4ffe-8b0c-1345c0d6bed6",
+        "durationMs": 6.199999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.8000000007450581
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.400000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.400000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.400000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.400000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.400000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.400000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.199999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.199999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-13",
+            "checkOut": "2027-06-16",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 69000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 69000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-16",
+        "nights": 4,
+        "party": 3
+      },
+      "at": 1798636391301,
+      "report": {
+        "executionId": "934e6a4e-192a-4bb1-9fdb-c8164fbb7af1",
+        "durationMs": 6.699999999254942,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.199999999254942
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.600000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.600000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.600000001490116
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-16",
+            "checkOut": "2027-06-20",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 61000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 61000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-19",
+        "nights": 5,
+        "party": 2
+      },
+      "at": 1798636391314,
+      "report": {
+        "executionId": "debeaebd-95e9-4e45-a047-b4a789b5e95d",
+        "durationMs": 7.100000001490116,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6000000014901161
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7.100000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 7.100000001490116
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 7.100000001490116
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-19",
+            "checkOut": "2027-06-24",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 70500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 70500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-22",
+        "nights": 6,
+        "party": 1
+      },
+      "at": 1798636391323,
+      "report": {
+        "executionId": "7d9dc774-9f9d-4196-8dea-09b299b00095",
+        "durationMs": 7.800000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.6999999992549419
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.300000000745058
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.300000000745058
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.300000000745058
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.300000000745058
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.300000000745058
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.300000000745058
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7.800000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 7.800000000745058
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 7.800000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-22",
+            "checkOut": "2027-06-28",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 84500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 84500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-25",
+        "nights": 7,
+        "party": 4
+      },
+      "at": 1798636391332,
+      "report": {
+        "executionId": "3af9f51a-58cf-4990-8098-7d0d47df79d8",
+        "durationMs": 7.5,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5999999977648258
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.899999998509884
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 7.5
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 7.5
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 7.5
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-25",
+            "checkOut": "2027-07-02",
+            "guests": 4,
+            "roomId": "net-loft"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 165000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "net-loft",
+        "totalCents": 165000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-06-28",
+        "nights": 2,
+        "party": 3
+      },
+      "at": 1798636391341,
+      "report": {
+        "executionId": "74becb77-9805-4a72-a88e-34b87af8d5df",
+        "durationMs": 6.900000002235174,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.5
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.900000002235174
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.900000002235174
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.900000002235174
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-06-28",
+            "checkOut": "2027-06-30",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 29500
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 29500
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-07-01",
+        "nights": 3,
+        "party": 2
+      },
+      "at": 1798636391350,
+      "report": {
+        "executionId": "ac12b8b1-9fdb-4688-85f6-b2232db5f71a",
+        "durationMs": 11,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.7000000029802322
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 4.100000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 10.900000002235174
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 10.900000002235174
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 11
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-07-01",
+            "checkOut": "2027-07-04",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 47000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 47000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-07-04",
+        "nights": 4,
+        "party": 1
+      },
+      "at": 1798636391362,
+      "report": {
+        "executionId": "ebdfece5-5e39-4425-a592-08b58e5f0560",
+        "durationMs": 6.900000002235174,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.900000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.900000002235174
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.900000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.900000002235174
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.900000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.900000002235174
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.900000002235174
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.900000002235174
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.900000002235174
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-07-04",
+            "checkOut": "2027-07-08",
+            "guests": 1,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 54000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 54000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-01-14",
+        "nights": 5,
+        "party": 4
+      },
+      "at": 1798636391370,
+      "report": {
+        "executionId": "4ab72492-8c3d-48b8-9134-7a542a08b5a3",
+        "durationMs": 3.300000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "guard",
+            "op": "ASSERT",
+            "phase": "EMPTY",
+            "atMs": 3.300000000745058
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "blocked",
+        "message": "Guesthouse returned an empty room search",
+        "guard": "EMPTY"
+      },
+      "expected": "EMPTY",
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-07-10",
+        "nights": 6,
+        "party": 3
+      },
+      "at": 1798636391375,
+      "report": {
+        "executionId": "fc0ea65d-def4-4bfc-b509-fd25fcb43628",
+        "durationMs": 7,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.3999999985098839
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.899999998509884
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.899999998509884
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.899999998509884
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-07-10",
+            "checkOut": "2027-07-16",
+            "guests": 3,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 85000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 85000
+      },
+      "correct": true
+    },
+    {
+      "input": {
+        "arrival": "2027-07-13",
+        "nights": 7,
+        "party": 2
+      },
+      "at": 1798636391383,
+      "report": {
+        "executionId": "6a88bd92-39c4-48d1-b75a-8ac320907ded",
+        "durationMs": 6.800000000745058,
+        "events": [
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 0.5
+          },
+          {
+            "step": "search",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "choice",
+            "op": "ARG_MIN",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "room",
+            "op": "GET_FIELD",
+            "phase": "ok",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "start",
+            "atMs": 3.600000001490116
+          },
+          {
+            "step": "quote",
+            "op": "TOOL_CALL",
+            "phase": "ok",
+            "atMs": 6.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "start",
+            "atMs": 6.699999999254942
+          },
+          {
+            "step": "return",
+            "op": "RETURN",
+            "phase": "ok",
+            "atMs": 6.699999999254942
+          }
+        ],
+        "modelCallCount": 0,
+        "status": "completed",
+        "message": "Fresh guesthouse result.",
+        "output": {
+          "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+          "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+          "args": {
+            "checkIn": "2027-07-13",
+            "checkOut": "2027-07-20",
+            "guests": 2,
+            "roomId": "lantern"
+          },
+          "result": {
+            "ok": true,
+            "totalCents": 99000
+          }
+        }
+      },
+      "expected": {
+        "roomId": "lantern",
+        "totalCents": 99000
+      },
+      "correct": true
+    }
+  ]
+}

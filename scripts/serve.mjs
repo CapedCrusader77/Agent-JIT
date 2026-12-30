@@ -5,6 +5,7 @@ import { extname, join, sep } from "node:path";
 
 const examples = join(import.meta.dirname, "../.upstream/agentic-web/examples");
 const bundle = join(import.meta.dirname, "../dist/agentjit.js");
+const dashboard = join(import.meta.dirname, "../dist/dashboard");
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -31,15 +32,17 @@ async function site(folder, host, record = false) {
       return res.writeHead(405, { Allow: "GET, HEAD" }).end();
     }
     const [path] = req.url.split("?");
-    const url = path === "/" ? "/index.html" : path;
+    const url = path === "/" ? "/index.html" : path === "/dashboard" || path === "/dashboard/" ? "/dashboard/index.html" : path;
     const type = types[extname(url)];
     if (!type || !/^\/(?:[\w.-]+\/)*[\w.-]+$/.test(url) || url.includes("..") || url.startsWith("/tests/")) {
       return res.writeHead(404).end();
     }
     try {
       const inject = record && url === "/agentjit.js";
-      const file = await realpath(inject ? bundle : join(root, url));
-      if (inject ? file !== bundle : !file.startsWith(root + sep)) return res.writeHead(403).end();
+      const ui = record && url.startsWith("/dashboard/");
+      const base = ui ? dashboard : root;
+      const file = await realpath(inject ? bundle : join(base, ui ? url.slice(11) : url));
+      if (inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
       let body = await readFile(file);
       if (record && url === "/index.html") {
         body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
@@ -70,4 +73,4 @@ try {
 } catch (error) {
   if (!["EAFNOSUPPORT", "EADDRNOTAVAIL"].includes(error.code)) throw error;
 }
-console.log("Guesthouse http://127.0.0.1:8080/  •  Harbor Tours http://localhost:8081/");
+console.log("AgentJIT http://127.0.0.1:8080/dashboard/  •  Guesthouse http://127.0.0.1:8080/  •  Harbor Tours http://localhost:8081/");

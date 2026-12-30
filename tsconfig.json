@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "Bundler",
@@ -10,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["packages", "examples", "tests", "playwright.config.ts"]
+  "include": ["packages", "examples", "dashboard", "tests", "playwright.config.ts"]
 }

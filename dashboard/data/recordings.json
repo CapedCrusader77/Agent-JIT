@@ -1,0 +1,568 @@
+{
+  "source": "Playwright scripted model, official Tidewhistle browser actions",
+  "training": [
+    {
+      "input": {
+        "arrival": "2027-03-02",
+        "nights": 3,
+        "party": 1
+      },
+      "trace": {
+        "version": 1,
+        "executionId": "550fc57f-7452-4de6-acaa-1eb0fca30481",
+        "runId": "s3",
+        "origin": "http://127.0.0.1:8080",
+        "startedAt": 1798633916026,
+        "durationMs": 230.19999999925494,
+        "status": "ok",
+        "modelCallCount": 3,
+        "spans": [
+          {
+            "id": "s4",
+            "parent": "s3",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 10.5,
+            "durationMs": 211.29999999701977,
+            "status": "ok",
+            "kind": "agent"
+          },
+          {
+            "id": "s5",
+            "parent": "s4",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 20.299999997019768,
+            "durationMs": 37.600000001490116,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s7",
+            "parent": "s4",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 69.09999999776483,
+            "durationMs": 27.099999997764826,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_search_rooms",
+            "outcome": "returned",
+            "search": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#search_rooms",
+              "toolSchemaVersion": "tidewhistle.search_rooms/v1",
+              "args": {
+                "checkIn": "2027-03-02",
+                "checkOut": "2027-03-05",
+                "guests": 1
+              },
+              "result": {
+                "ok": true,
+                "freeRooms": [
+                  {
+                    "roomId": "harbor-view",
+                    "sleeps": 2,
+                    "price": "3 nights: $472.50 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "lantern",
+                    "sleeps": 3,
+                    "price": "3 nights: $412.50 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "garden",
+                    "sleeps": 2,
+                    "price": "3 nights: $442.50 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "net-loft",
+                    "sleeps": 4,
+                    "price": "3 nights: $667.50 with the cleaning fee and tourist tax"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "s10",
+            "parent": "s4",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 98.5,
+            "durationMs": 78.90000000223517,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s12",
+            "parent": "s4",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 179.79999999701977,
+            "durationMs": 10.700000002980232,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_quote_stay",
+            "outcome": "returned",
+            "quote": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+              "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+              "args": {
+                "checkIn": "2027-03-02",
+                "checkOut": "2027-03-05",
+                "guests": 1,
+                "roomId": "lantern"
+              },
+              "result": {
+                "ok": true,
+                "totalCents": 41250
+              }
+            }
+          },
+          {
+            "id": "s15",
+            "parent": "s4",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 192.59999999776483,
+            "durationMs": 27,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          }
+        ],
+        "consent": []
+      }
+    },
+    {
+      "input": {
+        "arrival": "2027-02-10",
+        "nights": 4,
+        "party": 2
+      },
+      "trace": {
+        "version": 1,
+        "executionId": "8042e52e-a2a8-4966-b9ec-ed05d04acb21",
+        "runId": "s22",
+        "origin": "http://127.0.0.1:8080",
+        "startedAt": 1798633916844,
+        "durationMs": 94.10000000149012,
+        "status": "ok",
+        "modelCallCount": 3,
+        "spans": [
+          {
+            "id": "s23",
+            "parent": "s22",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 3.300000000745058,
+            "durationMs": 88.19999999925494,
+            "status": "ok",
+            "kind": "agent"
+          },
+          {
+            "id": "s24",
+            "parent": "s23",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 7.900000002235174,
+            "durationMs": 25.599999997764826,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s26",
+            "parent": "s23",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 36,
+            "durationMs": 3.400000002235174,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_search_rooms",
+            "outcome": "returned",
+            "search": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#search_rooms",
+              "toolSchemaVersion": "tidewhistle.search_rooms/v1",
+              "args": {
+                "checkIn": "2027-02-10",
+                "checkOut": "2027-02-14",
+                "guests": 2
+              },
+              "result": {
+                "ok": true,
+                "freeRooms": [
+                  {
+                    "roomId": "harbor-view",
+                    "sleeps": 2,
+                    "price": "4 nights: $690.00 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "garden",
+                    "sleeps": 2,
+                    "price": "4 nights: $640.00 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "net-loft",
+                    "sleeps": 4,
+                    "price": "4 nights: $970.00 with the cleaning fee and tourist tax"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "s29",
+            "parent": "s23",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 41.30000000074506,
+            "durationMs": 18.699999999254942,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s31",
+            "parent": "s23",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 62.5,
+            "durationMs": 3.199999999254942,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_quote_stay",
+            "outcome": "returned",
+            "quote": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+              "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+              "args": {
+                "checkIn": "2027-02-10",
+                "checkOut": "2027-02-14",
+                "guests": 2,
+                "roomId": "garden"
+              },
+              "result": {
+                "ok": true,
+                "totalCents": 64000
+              }
+            }
+          },
+          {
+            "id": "s34",
+            "parent": "s23",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 67.40000000223517,
+            "durationMs": 22.099999997764826,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          }
+        ],
+        "consent": []
+      }
+    },
+    {
+      "input": {
+        "arrival": "2027-03-05",
+        "nights": 2,
+        "party": 3
+      },
+      "trace": {
+        "version": 1,
+        "executionId": "2d67c668-9ece-4b82-84ec-807cb49adaf5",
+        "runId": "s41",
+        "origin": "http://127.0.0.1:8080",
+        "startedAt": 1798633917240,
+        "durationMs": 84.80000000074506,
+        "status": "ok",
+        "modelCallCount": 3,
+        "spans": [
+          {
+            "id": "s42",
+            "parent": "s41",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 2.800000000745058,
+            "durationMs": 79.59999999776483,
+            "status": "ok",
+            "kind": "agent"
+          },
+          {
+            "id": "s43",
+            "parent": "s42",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 6.399999998509884,
+            "durationMs": 18.900000002235174,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s45",
+            "parent": "s42",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 27.199999999254942,
+            "durationMs": 3,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_search_rooms",
+            "outcome": "returned",
+            "search": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#search_rooms",
+              "toolSchemaVersion": "tidewhistle.search_rooms/v1",
+              "args": {
+                "checkIn": "2027-03-05",
+                "checkOut": "2027-03-07",
+                "guests": 3
+              },
+              "result": {
+                "ok": true,
+                "freeRooms": [
+                  {
+                    "roomId": "lantern",
+                    "sleeps": 3,
+                    "price": "2 nights: $345.00 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "net-loft",
+                    "sleeps": 4,
+                    "price": "2 nights: $545.00 with the cleaning fee and tourist tax"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "s48",
+            "parent": "s42",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 32,
+            "durationMs": 17.800000000745058,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s50",
+            "parent": "s42",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 51.80000000074506,
+            "durationMs": 3.199999999254942,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_quote_stay",
+            "outcome": "returned",
+            "quote": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+              "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+              "args": {
+                "checkIn": "2027-03-05",
+                "checkOut": "2027-03-07",
+                "guests": 3,
+                "roomId": "lantern"
+              },
+              "result": {
+                "ok": true,
+                "totalCents": 34500
+              }
+            }
+          },
+          {
+            "id": "s53",
+            "parent": "s42",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 56.30000000074506,
+            "durationMs": 24.5,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          }
+        ],
+        "consent": []
+      }
+    }
+  ],
+  "heldOut": [
+    {
+      "input": {
+        "arrival": "2027-03-14",
+        "nights": 5,
+        "party": 2
+      },
+      "trace": {
+        "version": 1,
+        "executionId": "355246cd-4045-4832-b021-fd3f2c5aca5b",
+        "runId": "s60",
+        "origin": "http://127.0.0.1:8080",
+        "startedAt": 1798633917709,
+        "durationMs": 133.60000000149012,
+        "status": "ok",
+        "modelCallCount": 3,
+        "spans": [
+          {
+            "id": "s61",
+            "parent": "s60",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 3,
+            "durationMs": 128.5,
+            "status": "ok",
+            "kind": "agent"
+          },
+          {
+            "id": "s62",
+            "parent": "s61",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 7.100000001490116,
+            "durationMs": 24.199999999254942,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s64",
+            "parent": "s61",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 33.19999999925494,
+            "durationMs": 3.5,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_search_rooms",
+            "outcome": "returned",
+            "search": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#search_rooms",
+              "toolSchemaVersion": "tidewhistle.search_rooms/v1",
+              "args": {
+                "checkIn": "2027-03-14",
+                "checkOut": "2027-03-19",
+                "guests": 2
+              },
+              "result": {
+                "ok": true,
+                "freeRooms": [
+                  {
+                    "roomId": "harbor-view",
+                    "sleeps": 2,
+                    "price": "5 nights: $780.00 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "lantern",
+                    "sleeps": 3,
+                    "price": "5 nights: $680.00 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "garden",
+                    "sleeps": 2,
+                    "price": "5 nights: $730.00 with the cleaning fee and tourist tax"
+                  },
+                  {
+                    "roomId": "net-loft",
+                    "sleeps": 4,
+                    "price": "5 nights: $1,105.00 with the cleaning fee and tourist tax"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "s67",
+            "parent": "s61",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 38.900000002235174,
+            "durationMs": 36.5,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          },
+          {
+            "id": "s69",
+            "parent": "s61",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 77,
+            "durationMs": 4.300000000745058,
+            "status": "ok",
+            "kind": "tool",
+            "name": "website_quote_stay",
+            "outcome": "returned",
+            "quote": {
+              "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+              "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+              "args": {
+                "checkIn": "2027-03-14",
+                "checkOut": "2027-03-19",
+                "guests": 2,
+                "roomId": "lantern"
+              },
+              "result": {
+                "ok": true,
+                "totalCents": 68000
+              }
+            }
+          },
+          {
+            "id": "s72",
+            "parent": "s61",
+            "origin": "http://127.0.0.1:8080",
+            "startMs": 82.80000000074506,
+            "durationMs": 47,
+            "status": "ok",
+            "kind": "model_call",
+            "mock": true,
+            "usage": {
+              "prompt_tokens": 11,
+              "completion_tokens": 3,
+              "total_tokens": 14
+            }
+          }
+        ],
+        "consent": []
+      }
+    }
+  ]
+}
