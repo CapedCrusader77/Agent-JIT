@@ -9,6 +9,7 @@ await Promise.all([
   build({ ...config, entryPoints: ["examples/guesthouse.ts"], outfile: "dist/agentjit.js" }),
   build({ ...config, entryPoints: ["examples/tours.ts"], outfile: "dist/agentjit-tours.js" }),
   build({ ...config, entryPoints: ["examples/schema-api.ts"], outfile: "dist/agentjit-schema.js" }),
+  build({ ...config, entryPoints: ["examples/evaluation-api.ts"], outfile: "dist/agentjit-eval.js" }),
   build({
     ...config,
     entryPoints: ["dashboard/main.tsx"],

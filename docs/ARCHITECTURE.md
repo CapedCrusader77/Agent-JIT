@@ -1,5 +1,7 @@
 # Architecture
 
+The optional [V3 evaluation harness](LIVE_EVALUATION_V3.md) drives the official browser runtime and the reviewed read interpreter in isolated local contexts. A Node-side controller owns provider credentials and request limits. Benchmark Lab validates imported reports before displaying their aggregates.
+
 AgentJIT integrates a restricted workflow compiler with the pinned Agentic Web demonstrations. The application separates captured evidence, compilation, stored programs and execution.
 
 ```text

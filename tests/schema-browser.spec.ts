@@ -68,10 +68,18 @@ test("Tours opens its own review for a valid reservation and cancellation", asyn
     const siteUrl = "/site.js", appUrl = "/js/app.js";
     const { AssistantMount } = await import(siteUrl);
     const { App } = await import(appUrl);
+    const tourDataUrl = "/js/tour-data.js";
+    const { TourData } = await import(tourDataUrl);
     const engine = AssistantMount.engine;
-    const date = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10);
-    const added = App.page.addTrip({ tourId: "seal-rocks", date, time: "10:00", adults: 2, children: 0, under4s: 0 });
-    if (!added.ok) throw new Error("Could not prepare local test basket");
+    const tour = TourData.findById(TourData.TOURS, "seal-rocks");
+    let added;
+    for (let offset = 1; offset <= TourData.BOOK_AHEAD_DAYS && !added?.ok; offset++) {
+      const date = new Date(Date.now() + 86400000 * offset).toISOString().slice(0, 10);
+      const departure = App.page.findDepartures({ date, adults: 2, children: 0, under4s: 0 })
+        .departures?.find((d: any) => d.tourId === "seal-rocks" && d.time === "10:00" && !d.problem);
+      if (departure) added = App.page.addTrip({ tourId: departure.tourId, date, time: departure.time, adults: 2, children: 0, under4s: 0 });
+    }
+    if (!added?.ok) throw new Error("Could not prepare an available local test departure");
     const before = JSON.stringify(App.page.getState().basket);
     const actions = [
       ["reserve_basket", { firstName: "Test", lastName: "Visitor", email: "test@example.com",

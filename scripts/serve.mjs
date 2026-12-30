@@ -39,14 +39,17 @@ async function site(folder, host, record = false) {
     }
     try {
       const schema = url === "/agentjit-schema.js";
+      const evaluation = url === "/agentjit-eval.js" && process.env.AGENTJIT_EVALUATION_HOST === "1";
+      if (url === "/agentjit-eval.js" && !evaluation) return res.writeHead(404).end();
       const inject = record && url === "/agentjit.js";
       const toursInject = !record && url === "/agentjit-tours.js";
       const ui = record && url.startsWith("/dashboard/");
       const base = ui ? dashboard : root;
       const schemaBundle = join(import.meta.dirname, "../dist/agentjit-schema.js");
+      const evaluationBundle = join(import.meta.dirname, "../dist/agentjit-eval.js");
       const toursBundle = join(import.meta.dirname, "../dist/agentjit-tours.js");
-      const file = await realpath(schema ? schemaBundle : toursInject ? toursBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
-      if (schema ? file !== schemaBundle : toursInject ? file !== toursBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
+      const file = await realpath(evaluation ? evaluationBundle : schema ? schemaBundle : toursInject ? toursBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
+      if (evaluation ? file !== evaluationBundle : schema ? file !== schemaBundle : toursInject ? file !== toursBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
       let body = await readFile(file);
       if (record && url === "/index.html") {
         body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');

@@ -7,4 +7,7 @@ playwright-report/
 /benchmarks/results/latest.json
 /benchmarks/results/comparison-latest.json
 /benchmarks/results/live-latest.json
+/benchmarks/results/live-v3-*.json
+/benchmarks/results/live-v3-*.md
+/benchmarks/results/*.tmp
 .env*

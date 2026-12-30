@@ -34,6 +34,8 @@ See the [dashboard guide](docs/DASHBOARD.md), [compiler guide](docs/SCHEMA_COMPI
 
 ## Verify
 
+For the opt-in end-to-end model comparison, see [Live evaluation V3](docs/LIVE_EVALUATION_V3.md). The default command `npm run evaluate:live:v3` performs a dry run without provider requests. Live results require separate authorization and a configured budget.
+
 Stop the demo before running checks that start local servers. Run browser and conformance checks sequentially.
 
 ```sh

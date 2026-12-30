@@ -1,0 +1,85 @@
+import { cost, type LiveRow } from "./live-report";
+import { readFileSync } from "node:fs";
+
+export const outputLimit = 512;
+export const inputByteLimit = 65536;
+export function providerConfig(env: NodeJS.ProcessEnv) {
+  const root = ".upstream/agentic-web/examples/guesthouse_agentified/";
+  const manifest = JSON.parse(readFileSync(root+"agent-manifest.json","utf8"));
+  const network = JSON.parse(readFileSync(root+"tidewhistle_guesthouse.network.json","utf8"));
+  const url = new URL(env.AGENTJIT_PROVIDER_URL ?? manifest.llm_router.base_url);
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash)
+    throw new Error("Provider URL must use HTTPS without credentials, query or fragment");
+  const model = env.AGENTJIT_MODEL ?? network.llm_config.model_name;
+  if (!/^[A-Za-z0-9_.:/-]{1,120}$/.test(model)) throw new Error("Invalid model identifier");
+  function integer(name: string, fallback: number, max: number) {
+    const n = Number(env[name] ?? fallback);
+    if (!Number.isSafeInteger(n) || n < 1 || n > max) throw new Error("Invalid " + name);
+    return n;
+  }
+  const maxTasks = integer("AGENTJIT_MAX_TASKS", 4, 20);
+  const maxRequests = integer("AGENTJIT_LIVE_LIMIT", 10, 200);
+  const input = Number(env.AGENTJIT_INPUT_USD_PER_MILLION);
+  const output = Number(env.AGENTJIT_OUTPUT_USD_PER_MILLION);
+  const pricing = Number.isFinite(input) && input > 0 && Number.isFinite(output) && output > 0
+    ? { inputPerMillion: input, outputPerMillion: output } : null;
+  const budget = Number(env.AGENTJIT_MAX_USD);
+  const maxUsd = Number.isFinite(budget) && budget > 0 ? budget : null;
+  return { url: url.href.replace(/\/$/, ""), origin: url.origin, model, maxTasks, maxRequests, pricing, maxUsd };
+}
+export function preview(c: ReturnType<typeof providerConfig>) {
+  return { mode: "dry_run", maxTasks: c.maxTasks, maxRequests: c.maxRequests, providerOrigin: c.origin, model: c.model,
+    maxEstimatedUsd: cost((inputByteLimit + 256) * c.maxRequests, outputLimit * c.maxRequests, c.pricing),
+    approvedBudgetUsd: c.maxUsd, basis: "Conservative byte-based input estimate and 512 output tokens per request" };
+}
+export type Usage = { requests: number; ms: number; input: number | null; output: number | null; total: number | null; reports: number; failure?: "budget" | "provider" | "timeout" };
+export class Provider {
+  private reserved = 0;
+  requests = 0;
+  constructor(readonly config: ReturnType<typeof providerConfig>, private key: string,
+    private signal: AbortSignal, private fetcher: typeof fetch = fetch) {
+    if (!key || !config.pricing || !config.maxUsd) throw new Error("Key, rates and approved budget are required");
+  }
+  async request(raw: Record<string, unknown>, usage: Usage) {
+    this.signal.throwIfAborted();
+    const body = JSON.stringify({ ...raw, model: this.config.model, stream: false, max_tokens: outputLimit });
+    const bytes = Buffer.byteLength(body);
+    const estimate = cost(bytes + 256, outputLimit, this.config.pricing)!;
+    if (bytes > inputByteLimit || this.requests >= this.config.maxRequests ||
+        this.reserved + estimate > this.config.maxUsd!) { usage.failure = "budget"; throw new Error("budget"); }
+    this.reserved += estimate;
+    this.requests++; usage.requests++;
+    const start = performance.now();
+    try {
+      const response = await this.fetcher(this.config.url + "/chat/completions", {
+        method: "POST", redirect: "error", signal: AbortSignal.any([this.signal, AbortSignal.timeout(60000)]),
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + this.key }, body,
+      });
+      if (!response.ok) throw new Error("provider");
+      const data = await response.json() as any;
+      const message = data.choices?.[0]?.message;
+      if (!message || typeof message !== "object") throw new Error("provider");
+      const safe = (n: unknown): number | null => Number.isSafeInteger(n) && Number(n) >= 0 ? Number(n) : null;
+      const input = safe(data.usage?.prompt_tokens), output = safe(data.usage?.completion_tokens), total = safe(data.usage?.total_tokens);
+      const reportedCost = cost(input, output, this.config.pricing);
+      if (reportedCost !== null) this.reserved += Math.max(0, reportedCost - estimate);
+      const add = (a: number | null, b: number | null) => usage.requests === 1 ? b : a === null || b === null ? null : a + b;
+      usage.input = add(usage.input, input); usage.output = add(usage.output, output); usage.total = add(usage.total, total);
+      if (data.usage) usage.reports++;
+      if (this.reserved > this.config.maxUsd!) {
+        usage.failure = "budget";
+        throw new Error("budget");
+      }
+      // The browser receives only the actual provider message needed by the runtime.
+      return { model: this.config.model, choices: [{ delta: { content: message.content,
+        tool_calls: Array.isArray(message.tool_calls) ? message.tool_calls.map((t: any, index: number) => ({ ...t, index })) : undefined },
+        finish_reason: data.choices[0].finish_reason }], usage: data.usage };
+    } catch {
+      if (usage.failure === "budget") throw new Error("budget");
+      usage.failure = this.signal.aborted ? "timeout" : "provider";
+      throw new Error(usage.failure);
+    }
+    finally { usage.ms += performance.now() - start; }
+  }
+}
+export function emptyUsage(): Usage { return { requests: 0, ms: 0, input: null, output: null, total: null, reports: 0 }; }

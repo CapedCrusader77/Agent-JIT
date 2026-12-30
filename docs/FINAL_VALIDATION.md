@@ -84,5 +84,14 @@ Public DNS, TLS certificates, hosting configuration and real-host conformance re
 Proposed commit message
 
 ```text
-feat: integrate schema compiler v2 into dashboard workflows
+feat: add opt-in V3 live evaluation harness
 ```
+## V3 live-evaluation readiness
+
+The V3 harness is implemented and its browser integration smoke test passed with an injected scripted provider. That artifact is marked `source: test`. No real provider call was authorized or made, so real-model success, latency, token use and cost remain unmeasured.
+
+The harness compiles the reviewed synthetic examples and validates the resulting programs against separate native reads. Evaluation input IDs and categories are in `benchmarks/live-dataset.ts`. Each method runs in its own browser context against the official local site runtime. Controlled read-result changes are applied consistently to the methods. Native writes and peer calls are blocked.
+
+A live report is available only after configuration and explicit `--execute`. Configure provider prices and an approved estimated budget first. The request ceiling reserves a conservative estimate before each call, reconciles larger provider-reported usage and stops after reported overage. It cannot guarantee a provider billing ceiling when usage is missing or pricing is inaccurate. An interrupted or partially completed run retains completed rows. Credentials and raw prompts are excluded.
+
+The dashboard accepts schema-validated JSON reports and clearly labels scripted test reports. Imported provenance is unverified. P95 latency requires at least 20 applicable samples per method and may be unavailable for methods with fewer applicable tasks. See [V3 evaluation documentation](LIVE_EVALUATION_V3.md) for setup, metrics, interpretation and exact commands.

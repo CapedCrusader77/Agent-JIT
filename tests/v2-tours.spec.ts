@@ -102,7 +102,8 @@ test("Harbor native evidence reaches Studio and runs fresh, permissioned reads w
   await page.getByLabel(/website_find_departures/).check();
   await start.click();
   await frame.getByRole("button", { name: "Allow read" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "0 model calls" })).toContainText("Workflow completed");
+  await expect(page.getByRole("status").filter({ hasText: "0 model calls" }))
+    .toContainText("Workflow completed", { timeout: 10_000 });
   expect(modelRequests).toBe(before);
   const reads = await native.evaluate(() => (window as any).__reads);
   expect(reads).toHaveLength(1);

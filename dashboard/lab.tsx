@@ -16,6 +16,7 @@ import { Head, History, Latency, Empty } from "./overview";
 import { resolveArgs } from "../packages/workflow-ir";
 import { searchPriceCents, type Trace } from "../packages/trace-recorder/schema";
 import { comparisonArtifact, comparisonReport, labels } from "./benchmark-report";
+import LiveEvaluation from "./live-evaluation";
 
 // Never call a scripted, provider-unknown or unsuccessful trace a live baseline.
 // Use only a matching two-read trace. The quote is checked independently
@@ -136,9 +137,10 @@ export default function Lab({
           </button>
         )}
       </Head>
+      <LiveEvaluation />
       <article>
         <div className="bar wrap">
-          <h2>Versioned comparison</h2>
+          <h2>Deterministic versioned comparison</h2>
           <button onClick={() => download("comparison-120", comparisonArtifact)}><Download /> Export raw comparison</button>
         </div>
         <p className="hint">
@@ -180,6 +182,7 @@ export default function Lab({
             Export results
           </button>
         </div>
+        <p className="hint">Browser reference and session measurements use the local runtime. Scripted reference runs are not live model evaluations.</p>
         <div className="pad row wrap">
           <code>{rows.length} runs</code>
           <code>{summary.calls} model calls</code>

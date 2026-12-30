@@ -17,7 +17,7 @@ const toursSchema = z.strictObject({
 type Runtime = typeof import("../../.upstream/agentic-web/examples/harbor_tours_agentified/runtime/index.js");
 type Runner = typeof import("../../.upstream/agentic-web/examples/harbor_tours_agentified/runtime/runner.js");
 
-async function readTours(engine: unknown, args: unknown, signal?: AbortSignal) {
+export async function readTours(engine: unknown, args: unknown, signal?: AbortSignal) {
   if (location.origin !== tours) throw new Error("Unexpected Tours origin");
   const entryUrl = tours + "/runtime/index.js";
   const runnerUrl = tours + "/runtime/runner.js";

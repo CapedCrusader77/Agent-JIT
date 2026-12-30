@@ -93,20 +93,22 @@ function App() {
       const modal = toursDialog.current;
       const cleanup = () => {
         window.removeEventListener("message", receive); signal.removeEventListener("abort", abort);
-        modal?.removeEventListener("close", abort); clearTimeout(timer);
+        modal?.removeEventListener("close", close); clearTimeout(timer);
         if (modal?.open) modal.close();
       };
       const abort = () => {
         target.postMessage({ kind: "agentjit-cancel-v2", id }, tours);
         cleanup(); reject(new Error("Execution cancelled."));
       };
+      // A close event can be queued before the next run reopens the dialog.
+      const close = () => { if (!modal?.open) abort(); };
       const receive = (e: MessageEvent) => {
         if (e.origin !== tours || e.source !== target || e.data?.kind !== "agentjit-result-v2" || e.data.id !== id) return;
         cleanup(); resolve(e.data.report as RunReport);
       };
       const timer = setTimeout(() => { abort(); }, 95_000);
       window.addEventListener("message", receive);
-      modal?.addEventListener("close", abort, { once: true });
+      modal?.addEventListener("close", close);
       signal.addEventListener("abort", abort, { once: true });
       if (signal.aborted) return abort();
       target.postMessage({ kind: "agentjit-run-v2", id, program, input, grants }, tours);
