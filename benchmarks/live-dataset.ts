@@ -1,11 +1,13 @@
 import { stayEvidence } from "./schema-fixtures";
+import { pizzaExamples } from "../examples/pizza-training";
 import type { Evidence, Program } from "../packages/schema-compiler";
 
 export const datasetVersion = "live-matched/v1";
 export const categories = ["normal", "changed_inventory", "changed_prices", "different_input", "empty", "ambiguous", "invalid", "tool_failure", "permission_denial", "unsupported"] as const;
 export type Category = typeof categories[number];
-export type Family = "guesthouse" | "tours";
-export type Task = { id: string; family: Family; category: Category; input: Record<string, string | number> };
+export type Family = "guesthouse" | "tours" | "pizza";
+export type TaskFamily = Exclude<Family, "pizza">;
+export type Task = { id: string; family: TaskFamily; category: Category; input: Record<string, string | number> };
 function day(offset: number) {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + offset);
@@ -30,6 +32,7 @@ function tourTraining(i: number): Evidence {
     output: [...departures].sort((a, b) => a.priceCents - b.priceCents)[0]!.tourId };
 }
 export function training(family: Family) {
+  if (family === "pizza") return pizzaExamples();
   return family === "guesthouse" ? Array.from({ length: 7 }, (_, i) => {
     const e = stayEvidence(i);
     const input = e.input as { arrival: string; nights: number; party: number };

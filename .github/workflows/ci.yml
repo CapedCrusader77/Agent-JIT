@@ -45,3 +45,4 @@ jobs:
         env:
           AGENTJIT_GUESTHOUSE_ORIGIN: https://guesthouse.example.com
           AGENTJIT_TOURS_ORIGIN: https://tours.example.com
+          AGENTJIT_PIZZA_ORIGIN: https://pizza.example.com

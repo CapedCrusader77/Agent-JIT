@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { compileProgram, runProgram, type Evidence } from "../packages/schema-compiler";
-import { demoCatalog, projectDepartures, projectGuesthouse } from "../packages/schema-compiler/catalog";
+import { demoCatalog, projectDepartures, projectGuesthouse, projectPizza } from "../packages/schema-compiler/catalog";
 import { stayEvidence as stay } from "../benchmarks/schema-fixtures";
+import { pizzaExamples } from "../examples/pizza-training";
 
 function tour(i: number): Evidence {
   const date = `2035-06-0${i + 1}`;
@@ -36,6 +37,21 @@ describe("schema driven compiler", () => {
     expect(dispatch).not.toHaveBeenCalled();
     expect(await runProgram(p, rows[4]!.input, demoCatalog, async () => true, dispatch)).toBe(rows[4]!.output);
   });
+  it("infers a no-input pizza menu selection across changed independent examples", async () => {
+    const rows = pizzaExamples();
+    const program = await compileProgram(rows.slice(0, 4), rows.slice(4), demoCatalog);
+    expect(program.steps).toEqual([
+      { op: "call", tool: "website_get_restaurant_state", args: {} },
+      { op: "select", call: 0, list: "menu", by: "priceCents", mode: "min", tieField: "id" },
+    ]);
+    const latest = { menu: [
+      { id: "margherita", priceCents: 1450 }, { id: "pepperoni", priceCents: 1390 },
+      { id: "garden", priceCents: 1350 }, { id: "vegan", priceCents: 1500 },
+    ] };
+    const dispatch = vi.fn(async () => latest);
+    expect(await runProgram(program, {}, demoCatalog, async () => true, dispatch)).toBe("garden");
+    expect(dispatch).toHaveBeenCalledWith("website_get_restaurant_state", {}, "http://localhost:8083");
+  });
   it("rejects consent traces, changed holdouts, writes and ties", async () => {
     const rows = Array.from({ length: 5 }, (_, i) => tour(i));
     await expect(compileProgram(rows.slice(0, 4), [{ ...rows[4]!, consent: ["declined"] }], demoCatalog)).rejects.toThrow();
@@ -69,5 +85,14 @@ describe("schema driven compiler", () => {
     expect(() => projectDepartures({ ok: true, date: "2035-06-01", departures: [
       { tourId: "a", time: "09:00", placesLeft: 2, problem: null, price: { total: "free" } },
     ] }, "2035-06-01")).toThrow();
+  });
+  it("projects only known pizza menu IDs and prices", () => {
+    expect(projectPizza({ menu: [
+      { id: "margherita", name: "Margherita", price: "$12.00", ingredients: "Tomato", dietary: "Vegetarian", allergens: "Wheat, milk" },
+      { id: "vegan", name: "Roasted Veg", price: "$13.00", ingredients: "Vegetables", dietary: "Vegan", allergens: "Wheat" },
+    ], cart: { items: [{ id: "margherita", quantity: 2 }] } })).toEqual({ menu: [
+      { id: "margherita", priceCents: 1200 }, { id: "vegan", priceCents: 1300 },
+    ] });
+    expect(() => projectPizza({ menu: [{ id: "secret", name: "Secret", price: "$12.00", ingredients: "x", dietary: "x", allergens: "x" }] })).toThrow();
   });
 });

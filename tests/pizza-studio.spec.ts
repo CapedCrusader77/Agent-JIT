@@ -1,0 +1,32 @@
+import { test, expect } from "@playwright/test";
+import { guesthouse, tours, pizza } from "../packages/trace-recorder/schema";
+
+test("Studio infers a Pizza menu workflow and Runner performs a reviewed native read", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const pizzaManifest = await (await page.request.get(pizza + "/agent-manifest.json")).json();
+  const guestManifest = await (await page.request.get(guesthouse + "/agent-manifest.json")).json();
+  const toursManifest = await (await page.request.get(tours + "/agent-manifest.json")).json();
+  expect(pizzaManifest.allowed_peers).toContain(guesthouse);
+  expect(guestManifest.allowed_peers).toContain(pizza);
+  expect(toursManifest.allowed_peers).toContain(pizza);
+  await page.goto("/dashboard/");
+  await expect(page.getByText("Runtime connected")).toBeVisible();
+  await page.getByRole("button", { name: "Compiler studio" }).click();
+  await page.getByRole("button", { name: "Compile Pizza example" }).click();
+  await expect(page.getByText("Validation passed")).toBeVisible();
+  await expect(page.getByText("4 training · 2 held out · 2 structurally checked held-out calls")).toBeVisible();
+  await page.getByText("Selection rules and dependencies").click();
+  await expect(page.locator("details").filter({ hasText: "Selection rules and dependencies" })).toContainText("priceCents");
+  await page.getByText("Selection rules and dependencies").click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Workflow runner" })).toBeVisible();
+  await page.getByLabel(/website_get_restaurant_state/).check();
+  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  const native = page.frameLocator('iframe[title="Little Oven Pizza"]');
+  await native.getByRole("button", { name: "Allow read" }).click();
+  const status = page.getByRole("status").filter({ hasText: "0 model calls" });
+  await expect(status).toContainText("Workflow completed");
+  await expect(status).toContainText("margherita");
+  expect(errors).toEqual([]);
+});

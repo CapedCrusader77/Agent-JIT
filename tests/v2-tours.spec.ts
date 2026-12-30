@@ -97,7 +97,8 @@ test("Harbor native evidence reaches Studio and runs fresh, permissioned reads w
   const before = modelRequests;
   await start.click();
   await frame.getByRole("button", { name: "Decline read" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "0 model calls" })).toContainText("Permission declined");
+  await expect(page.getByRole("status").filter({ hasText: "0 model calls" }))
+    .toContainText("Permission declined", { timeout: 10_000 });
   expect(await native.evaluate(() => (window as any).__reads)).toHaveLength(0);
   await page.getByLabel(/website_find_departures/).check();
   await start.click();

@@ -1,10 +1,10 @@
-# V2 integration and release validation
+# AgentJIT integration and release validation
 
 ## Implementation
 
-Compiler Studio now compiles normalized, reviewed native receipts with the v2 schema compiler. The graph shows inferred bindings, selections and dependencies. Compilation errors appear in Studio. The bundled guesthouse examples are scripted browser recordings. Harbor Tours can be recorded through its native console and compiled with explicitly supplied structured goals. Imported evidence has unverified provenance.
+Compiler Studio compiles normalized, reviewed native receipts with the v2 schema compiler. The graph shows inferred bindings, selections and dependencies. Compilation errors appear in Studio. Guesthouse examples are scripted browser recordings. Harbor Tours can be recorded through its native console and compiled with explicitly supplied structured goals. The Pizza example trains on four synthetic menu snapshots and checks two separate held-out snapshots. Imported evidence has unverified provenance.
 
-Workflow Runner validates v2 programs and requests per-call permission. Guesthouse reads use the mounted native runtime. Tours reads use an origin- and source-checked frame bridge with an additional local approval dialog. Declining prevents dispatch. Native booking and cancellation remain in the site's review flow. Existing v1 programs retain their version-specific interpreter.
+Workflow Runner validates v2 programs and requests per-call permission. Guesthouse reads use the mounted native runtime. Tours and Pizza reads use origin- and source-checked frame bridges with an additional local approval dialog. Declining prevents dispatch. Native booking, cancellation and ordering remain in the site's review flow. Existing v1 programs retain their version-specific interpreter.
 
 Library records are stored with a storage version. Legacy entries are preserved and migrated on read. Invalid records are retained for recovery. Converting a v1 procedure to v2 requires recompilation from evidence.
 
@@ -12,6 +12,7 @@ Library records are stored with a storage version. Legacy entries are preserved 
 
 - Tidewhistle Guesthouse search, optionally followed by a matching no-extras quote.
 - Harbor Tours departure search and price selection. A selected tour does not establish age eligibility.
+- Little Oven Pizza menu reads and minimum-price selection. The contract does not expose cart or order data.
 
 The compiler supports reviewed read contracts and a finite set of inference rules. It cannot infer arbitrary native traces. Holdout checks establish consistency with supplied evidence, whose authenticity is not independently verified.
 
@@ -31,15 +32,15 @@ Correctness divides completed tasks plus expected rejections by applicable cases
 
 The following checks passed in this checkout.
 
-- TypeScript checking and 33 unit tests.
-- Production bundle build and 17 browser tests, including both site families, native permissions, fresh reads and consent.
+- TypeScript checking and 44 unit tests.
+- Production bundle build and 19 browser tests, including the Studio-to-Runner Pizza workflow, native permissions, fresh reads and consent.
 - The original 120-case regression and the matched comparison.
-- Local scripted conformance for both sites. The first sandboxed Chrome launch failed at crashpad startup. The check passed when rerun in the normal desktop process environment.
-- HTTPS artifact preparation and verification using example origins and intercepted local static files.
+- Local scripted conformance for Guesthouse, Harbor Tours and Pizza. All three site checks passed. The local HTTP warning is expected. Harbor Tours retains a P4 warning because reservation and cancellation proposals returned errors before the checker observed review, and it flags the reversible basket-removal action by name. The checker skipped real model requests.
+- HTTPS artifact preparation and verification using three distinct demo origins and intercepted local static files, including native reads in all three families and peer-consent behavior.
 - Live evaluation dry run and unit checks for cost preview, budget refusal and HTTPS endpoint validation. No billable requests were made.
 - Fresh Sol High review of the security and migration changes. The review found no remaining security blocker after the Tours approval and visibility fixes.
 
-The official Harbor Tours checker retains its irreversible-action warning. The pinned checker observed refused reservation and cancellation proposals before a dialog appeared. The native site's review rejects invalid proposals before opening a dialog. Browser tests separately exercise valid proposals and decline native review. The checker also flags removal of a draft basket item by name. These warnings remain visible.
+The official Harbor Tours checker warning remains visible. Its reservation and cancellation proposals returned errors before a dialog could be observed. The native site's review rejects invalid proposals before opening a dialog. Browser tests exercise valid reservation and cancellation proposals with native review. The checker also flags removal of a draft basket item by name. These warnings were left intact.
 
 ## Reproduce
 
@@ -61,30 +62,32 @@ For the local HTTPS simulation in PowerShell
 ```powershell
 $env:AGENTJIT_GUESTHOUSE_ORIGIN = "https://guesthouse.example.com"
 $env:AGENTJIT_TOURS_ORIGIN = "https://tours.example.com"
+$env:AGENTJIT_PIZZA_ORIGIN = "https://pizza.example.com"
 npm run deploy:prepare
 npm run deploy:verify
 Remove-Item Env:AGENTJIT_GUESTHOUSE_ORIGIN
 Remove-Item Env:AGENTJIT_TOURS_ORIGIN
+Remove-Item Env:AGENTJIT_PIZZA_ORIGIN
 ```
 
 ## Remaining limitations
 
 Live model quality and cost remain unmeasured. An authorized budget, current rates and credentials are required for a live evaluation. See [live evaluation](LIVE_EVALUATION.md).
 
-Public DNS, TLS certificates, hosting configuration and real-host conformance remain to be verified. The local HTTPS simulation checks generated files and browser behavior. See [deployment preparation](DEPLOYMENT.md). No public deployment was performed.
+Public DNS, TLS certificates, hosting configuration and real-host conformance remain to be verified. The local HTTPS simulation checks generated files and browser behavior. Three private, unpublished Site projects were created for the requested demo, but their source repositories could not be opened from this environment, so no public deployment was performed. See [deployment preparation](DEPLOYMENT.md).
 
 ## Changed files
 
-- Application and reporting in `dashboard/main.tsx`, `model.ts`, `studio.tsx`, `tools.tsx`, `style.css`, `lab.tsx`, `benchmark-report.ts` and `normalize.ts` under `dashboard/`.
-- Native capture and execution in `examples/guesthouse.ts`, `examples/tours.ts`, `packages/trace-recorder/index.ts`, `packages/trace-recorder/schema.ts`, `packages/schema-compiler/report.ts` and `packages/runtime/session.ts`.
-- Build and serving in `package.json`, `scripts/build.mjs`, `scripts/serve.mjs` and `scripts/prepare-deployment.mjs`.
-- Tests in `tests/dashboard.spec.ts`, `tests/v2-tours.spec.ts`, `tests/native-v2.test.ts`, `tests/benchmark-report.test.ts` and `tests/live-evaluation.test.ts`.
-- Documentation in `README.md`, `docs/ARCHITECTURE.md`, `docs/DASHBOARD.md`, `docs/SCHEMA_COMPILER.md`, `docs/THREAT_MODEL.md` and this report.
+- Workflow inference and native Pizza execution in `examples/pizza-training.ts`, `examples/pizza.ts`, `packages/schema-compiler/`, and `packages/trace-recorder/`.
+- Studio, Runner bridges and local serving in `dashboard/studio.tsx`, `dashboard/main.tsx`, `scripts/build.mjs`, `scripts/serve.mjs` and `scripts/check-sites.mjs`.
+- Three-origin HTTPS preparation and verification in `scripts/prepare-deployment.mjs`, `scripts/verify-deployment.mjs`, and `.github/workflows/ci.yml`.
+- Coverage in `tests/schema-compiler.test.ts`, `tests/pizza-studio.spec.ts`, `tests/v2-tours.spec.ts`, and `tests/live-v3.test.ts`.
+- User, architecture, deployment, benchmark and conformance documentation in `README.md` and `docs/`.
 
 Proposed commit message
 
 ```text
-feat: add opt-in V3 live evaluation harness
+feat: add Pizza workflow family and three-origin demo
 ```
 ## V3 live-evaluation readiness
 

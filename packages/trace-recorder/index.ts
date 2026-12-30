@@ -3,7 +3,7 @@ import {
   toolName, traceSchema, usage, usdCents, type Quote, type Search, type Span, type Trace,
 } from "./schema";
 import { projectDepartures } from "../schema-compiler/catalog";
-export { exportTrace, importTrace, traceSchema, guesthouse, tours, type Trace } from "./schema";
+export { exportTrace, importTrace, traceSchema, guesthouse, tours, pizza, type Trace } from "./schema";
 
 // Structural subset of the starter, after boot() and the site's UI hooks.
 type Receipt = {

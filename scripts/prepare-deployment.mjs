@@ -14,8 +14,8 @@ function origin(name) {
 }
 const guest = origin("AGENTJIT_GUESTHOUSE_ORIGIN");
 const tours = origin("AGENTJIT_TOURS_ORIGIN");
-const pizza = process.env.AGENTJIT_PIZZA_ORIGIN ? origin("AGENTJIT_PIZZA_ORIGIN") : null;
-if (new Set([guest, tours, ...(pizza ? [pizza] : [])]).size !== (pizza ? 3 : 2)) throw new Error("Origins must be distinct");
+const pizza = origin("AGENTJIT_PIZZA_ORIGIN");
+if (new Set([guest, tours, pizza]).size !== 3) throw new Error("Origins must be distinct");
 const build = spawnSync(process.execPath, ["scripts/build.mjs"], { stdio: "inherit", env: process.env });
 if (build.status !== 0) process.exit(build.status ?? 1);
 const replacements = [
@@ -25,14 +25,13 @@ const textTypes = new Set([".html", ".js", ".mjs", ".css", ".json", ".txt", ".sv
 const allowed = new Set([...textTypes, ".woff2"]);
 function rewrite(value) {
   if (typeof value === "string") {
-    if (!pizza && value.includes(replacements[2][0])) return undefined;
-    for (const [from, to] of replacements) if (to) value = value.replaceAll(from, to);
+    for (const [from, to] of replacements) value = value.replaceAll(from, to);
     return value;
   }
   if (Array.isArray(value)) return value.map(rewrite).filter(v => v !== undefined);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).flatMap(([k, v]) => {
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => {
     const key = rewrite(k), item = rewrite(v);
-    return key === undefined || item === undefined ? [] : [[key, item]];
+    return [key, item];
   }));
   return value;
 }
@@ -56,14 +55,15 @@ async function copySite(folder, name) {
         if (ext === ".html") {
           body = body.replaceAll("https://harbortours.example.com/", tours + "/");
           body = body.replaceAll("https://tidewhistle.example.com/", guest + "/");
-          body = pizza ? body.replaceAll("https://littleoven.example.com/", pizza + "/")
-            : body.replace(/<a href="https:\/\/littleoven\.example\.com\/">([^<]+)<\/a>/g, "<span>$1</span>");
+          body = body.replaceAll("https://littleoven.example.com/", pizza + "/");
         }
       }
       if (name === "guesthouse" && rel === "index.html")
         body = body.replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
       if (name === "tours" && rel === "index.html")
         body = body.replace("</body>", '<script type="module" src="/agentjit-tours.js"></script></body>');
+      if (name === "pizza" && rel === "index.html")
+        body = body.replace("</body>", '<script type="module" src="/agentjit-pizza.js"></script></body>');
       await writeFile(to, body);
     }
   }
@@ -73,8 +73,9 @@ async function copySite(folder, name) {
     await cp("dist/agentjit.js", join(dest, "agentjit.js"));
     await cp("dist/dashboard", join(dest, "dashboard"), { recursive: true });
   }
-    if (name === "tours") await cp("dist/agentjit-tours.js", join(dest, "agentjit-tours.js"));
-  const siteOrigin = new URL(name === "guesthouse" ? guest : tours);
+  if (name === "tours") await cp("dist/agentjit-tours.js", join(dest, "agentjit-tours.js"));
+  if (name === "pizza") await cp("dist/agentjit-pizza.js", join(dest, "agentjit-pizza.js"));
+  const siteOrigin = new URL({ guesthouse: guest, tours, pizza }[name]);
   const config = [
     "# Install on the TLS terminating nginx server. Replace certificate paths and root.",
     "server {",
@@ -101,5 +102,6 @@ await rm("dist/deployment", { recursive: true, force: true });
 await mkdir("dist/deployment", { recursive: true });
 await copySite("guesthouse_agentified", "guesthouse");
 await copySite("harbor_tours_agentified", "tours");
+await copySite("marrow_point_pizza_agentified", "pizza");
 await writeFile("dist/deployment/origins.json", JSON.stringify({ guest, tours, pizza }, null, 2) + "\n");
 console.log("Prepared static sites and nginx templates under dist/deployment. No deployment performed.");

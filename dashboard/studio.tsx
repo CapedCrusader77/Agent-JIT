@@ -3,6 +3,7 @@ import { Background, Controls, ReactFlow, Position } from "@xyflow/react";
 import { ArrowRight, Braces, Download, Network, Save, Workflow as Flow, Play } from "lucide-react";
 import { compileProgram, type Program, type Evidence } from "../packages/schema-compiler";
 import { demoCatalog } from "../packages/schema-compiler/catalog";
+import { pizzaExamples } from "../examples/pizza-training";
 import { normalizeRecording } from "./normalize";
 import { download, fmt, pretty, type Recording } from "./model";
 import { Head, Json } from "./overview";
@@ -154,6 +155,22 @@ export default function Studio({
       setPending(false);
     }
   }
+  async function compilePizzaExample() {
+    reset();
+    setPending(true);
+    try {
+      const examples = pizzaExamples();
+      const start = performance.now();
+      const workflow = await compileProgram(examples.slice(0, 4), examples.slice(4), demoCatalog);
+      setName("Cheapest pizza menu item");
+      setBuild({ workflow, ms: performance.now() - start, trainingCount: 4,
+        heldOutCount: 2, heldOutToolCalls: 2, input: examples[4]!.input });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Pizza example compilation failed");
+    } finally {
+      setPending(false);
+    }
+  }
   return (
     <>
       <Head title="Compiler studio" sub="Infer a procedure and validate it on separate examples.">
@@ -161,6 +178,7 @@ export default function Studio({
           <Flow />
           {pending ? "Compiling…" : "Compile workflow"}
         </button>
+        <button onClick={compilePizzaExample} disabled={pending}>Compile Pizza example</button>
       </Head>
       <div className="split">
         <article>

@@ -22,7 +22,7 @@ npm test
 npm run test:browser
 ```
 
-The regular demo defaults to ports 8080 and 8081. Playwright uses guesthouse port 18080 and Harbor Tours port 8081 by default, and the conformance script uses the same local origins. See [EVALUATION.md](EVALUATION.md) for environment and evidence limits.
+The regular demo defaults to ports 8080, 8081 and 8083. Playwright uses guesthouse port 18080, Harbor Tours port 8081 and Pizza port 8083 by default, and the conformance script uses the same local origins. See [EVALUATION.md](EVALUATION.md) for environment and evidence limits.
 
 ## Results
 

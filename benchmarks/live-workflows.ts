@@ -36,8 +36,10 @@ export function prompt(task: import("./live-dataset").Task) {
   const i = task.input;
   const request = task.family === "guesthouse"
     ? `Find the unique cheapest free room for arrival ${i.arrival}, ${i.nights} nights, ${i.party} guests. Search then quote without extras.`
-    : `Find the unique cheapest fitting departure on ${i.day} for ${i.people} adults, no children or under fours.`;
+    : task.family === "tours" ? `Find the unique cheapest fitting departure on ${i.day} for ${i.people} adults, no children or under fours.`
+    : "Read the current pizza menu and identify its unique cheapest item.";
   return request + (task.family === "guesthouse" ? ' Return only JSON {"status":"completed","roomId":"...","totalCents":123}.' :
-    ' Return only JSON {"status":"completed","tourId":"..."}.' ) +
+    task.family === "tours" ? ' Return only JSON {"status":"completed","tourId":"..."}.' :
+    ' Return only JSON {"status":"completed","menuItemId":"..."}.') +
     ' If no result, tied cheapest, invalid input, denied permission or a tool failure prevents completion, return only {"status":"rejected"}. Never book or modify anything.';
 }

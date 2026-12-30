@@ -89,7 +89,7 @@ describe("V3 evaluation safeguards", () => {
     expect(liveReportSchema.safeParse({...r,extra:"secret"}).success).toBe(false);
   });
   it("keeps training inputs separate and compiles both families", async () => {
-    for (const family of ["guesthouse","tours"] as const) {
+    for (const family of ["guesthouse","tours","pizza"] as const) {
       const seeds = training(family);
       expect(seeds.some(e => tasks.some(t => JSON.stringify(t.input) === JSON.stringify(e.input)))).toBe(false);
       const compiled = await compileFamily(family);

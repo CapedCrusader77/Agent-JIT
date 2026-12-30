@@ -2,6 +2,7 @@ import { z } from "zod";
 
 declare const __AGENTJIT_GUESTHOUSE_ORIGIN__: string | undefined;
 declare const __AGENTJIT_TOURS_ORIGIN__: string | undefined;
+declare const __AGENTJIT_PIZZA_ORIGIN__: string | undefined;
 
 export const MAX_SPANS = 256;
 export const MAX_DECISIONS = 64;
@@ -18,8 +19,12 @@ const guesthouseOrigin = typeof __AGENTJIT_GUESTHOUSE_ORIGIN__ === "undefined"
 const toursOrigin = typeof __AGENTJIT_TOURS_ORIGIN__ === "undefined"
   ? (typeof process === "undefined" ? undefined : process.env.AGENTJIT_TOURS_ORIGIN)
   : __AGENTJIT_TOURS_ORIGIN__;
+const pizzaOrigin = typeof __AGENTJIT_PIZZA_ORIGIN__ === "undefined"
+  ? (typeof process === "undefined" ? undefined : process.env.AGENTJIT_PIZZA_ORIGIN)
+  : __AGENTJIT_PIZZA_ORIGIN__;
 export const guesthouse = guesthouseOrigin ?? "http://127.0.0.1:8080";
 export const tours = toursOrigin ?? "http://localhost:8081";
+export const pizza = pizzaOrigin ?? "http://localhost:8083";
 export const searchRef = `${guesthouse}/tidewhistle_guesthouse#search_rooms` as const;
 export const quoteRef = `${guesthouse}/tidewhistle_guesthouse#quote_stay` as const;
 export const departuresRef = `${tours}/marrow_point_harbor_tours#find_departures` as const;
@@ -33,13 +38,14 @@ export const departureReceipt = z.strictObject({
     placesLeft: count, priceCents: count,
   })).max(100) }),
 });
-const site = z.enum([guesthouse, tours, "unrecognized"]);
+const site = z.enum([guesthouse, tours, pizza, "unrecognized"]);
 export const toolName = z.enum([
   "website_search_rooms", "website_quote_stay", "website_get_guesthouse_state",
   "website_get_house_policies", "website_fill_booking_form", "website_look_up_booking",
   "website_place_booking", "website_cancel_booking", "marrow_point_harbor_tours", "tidewhistle_bookings",
   "little_oven_pizza", "tours_basket", "tours_reservations",
   "website_get_tours_state", "website_get_good_to_know", "website_find_departures",
+  "website_get_restaurant_state",
   "render_cruse", "unrecognized",
 ]);
 export const searchArgs = z.strictObject({

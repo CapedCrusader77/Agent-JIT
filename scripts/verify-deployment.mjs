@@ -5,13 +5,15 @@ import assert from "node:assert/strict";
 
 // Exercise the prepared static files at HTTPS origins without contacting them.
 // The route supplies the same CORS and worker headers as the nginx template.
-const { guest, tours } = JSON.parse(await readFile("dist/deployment/origins.json", "utf8"));
-const roots = new Map([[guest, resolve("dist/deployment/guesthouse")], [tours, resolve("dist/deployment/tours")]]);
+const { guest, tours, pizza } = JSON.parse(await readFile("dist/deployment/origins.json", "utf8"));
+assert(guest && tours && pizza && new Set([guest, tours, pizza]).size === 3);
+const roots = new Map([[guest, resolve("dist/deployment/guesthouse")], [tours, resolve("dist/deployment/tours")], [pizza, resolve("dist/deployment/pizza")]]);
 const mime = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
   ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain" };
 const seen = [];
 assert((await readFile("dist/deployment/tours/index.html", "utf8")).includes('href="' + guest + '/"'));
 assert((await readFile("dist/deployment/guesthouse/index.html", "utf8")).includes('href="' + tours + '/"'));
+assert((await readFile("dist/deployment/pizza/index.html", "utf8")).includes('src="/agentjit-pizza.js"'));
 let calls = 0;
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -49,6 +51,11 @@ try {
     } catch { return route.fulfill({ status: 404 }); }
   });
   await page.goto(guest + "/");
+  const pizzaManifest = await page.evaluate(async origin => {
+    const response = await fetch(origin + "/agent-manifest.json");
+    return { ok: response.ok, networks: (await response.json()).networks };
+  }, pizza);
+  assert(pizzaManifest.ok && pizzaManifest.networks.length > 0);
   await page.evaluate(async () => {
     await import("/agentjit-schema.js");
     const { AssistantMount } = await import("/site.js");
@@ -97,5 +104,20 @@ try {
     return jit.executeSchemaProgram(program, { day: date, people: 2 }, AssistantMount.engine, async () => true);
   });
   assert.equal(typeof selected, "string");
-  console.log("Prepared HTTPS sites passed static asset, native read and cross-origin consent checks with a scripted provider.");
+  await page.goto(pizza + "/");
+  const pizzaSelected = await page.evaluate(async () => {
+    const jit = await import("/agentjit-schema.js");
+    const { AssistantMount } = await import("/site.js");
+    const program = { version: 2, steps: [
+      { op: "call", tool: "website_get_restaurant_state", args: {} },
+      { op: "select", call: 0, list: "menu", by: "priceCents", mode: "min", tieField: "id" },
+    ], output: { kind: "selection", index: 1, field: "id" } };
+    let declined = false;
+    try { await jit.executeSchemaProgram(program, {}, AssistantMount.engine, async () => false); }
+    catch { declined = true; }
+    if (!declined) throw new Error("Pizza permission decline was ignored");
+    return jit.executeSchemaProgram(program, {}, AssistantMount.engine, async () => true);
+  });
+  assert.equal(typeof pizzaSelected, "string");
+  console.log("Prepared HTTPS sites passed static asset, guesthouse, Tours and Pizza reads, and cross-origin consent checks with a scripted provider.");
 } finally { await browser.close(); }

@@ -58,7 +58,7 @@ function leaves(value: unknown, prefix: string[] = [], out: { path: string[]; va
   if (parsed.success && prefix.length) out.push({ path: prefix, value: parsed.data });
   else {
     const names = Object.keys(object(value)).sort();
-    if (!names.length || names.length > 16) throw new Error("Invalid input fields");
+    if (names.length > 16 || (!names.length && prefix.length)) throw new Error("Invalid input fields");
     for (const name of names) leaves(read(value, [key.parse(name)]), [...prefix, name], out);
   }
   return out;
@@ -185,10 +185,12 @@ export async function compileProgram(training: Evidence[], holdout: Evidence[], 
   const ids = new Set<string>();
   const inputs = new Set<string>();
   for (const e of [...training, ...holdout]) {
-    const input = JSON.stringify(leaves(e.input));
-    if (!e.id || ids.has(e.id) || inputs.has(input) || e.status !== "ok" || e.consent.length ||
+    const inputLeaves = leaves(e.input);
+    const input = JSON.stringify(inputLeaves);
+    if (!e.id || ids.has(e.id) || (inputLeaves.length > 0 && inputs.has(input)) || e.status !== "ok" || e.consent.length ||
         !e.calls.length || e.calls.length > 7) throw new Error("Invalid or duplicate evidence");
-    ids.add(e.id); inputs.add(input);
+    ids.add(e.id);
+    if (inputLeaves.length) inputs.add(input);
     for (const call of e.calls) {
       const c = contract(catalog, call.tool);
       c.args.parse(call.args); c.result.parse(call.result);

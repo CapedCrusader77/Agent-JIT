@@ -6,6 +6,7 @@ AgentJIT turns reviewed examples of native agent tool use into restricted, reusa
 
 - **Tidewhistle Guesthouse** searches room availability and can use the selected room in a fresh quote.
 - **Harbor Tours** searches departures and selects a fitting price candidate. The source does not establish children's age eligibility.
+- **Little Oven Pizza** reads its menu and infers the unique lowest-priced item from independent menu snapshots. It never changes the cart or places an order.
 
 The v2 compiler infers bindings and selection rules from distinct training examples and checks a holdout. It accepts reviewed read contracts only. Native booking and cancellation remain subject to the site's own review. Older v1 workflows remain available through their version-specific runner.
 
@@ -20,11 +21,11 @@ npm ci
 npm run demo
 ```
 
-Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://127.0.0.1:8080/) and [Tours](http://localhost:8081/) sites use separate origins by default. Keep the configured hostnames and ports consistent when building and serving.
+Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://127.0.0.1:8080/), [Tours](http://localhost:8081/) and [Pizza](http://localhost:8083/) sites use separate origins by default. Keep the configured hostnames and ports consistent when building and serving.
 
 ## Use the application
 
-1. Open **Compiler studio** and select the supported example family. Inspect the examples, training and holdout roles, then compile.
+1. Open **Compiler studio** and select the supported example family. Inspect the examples, training and holdout roles, then compile. **Compile Pizza example** infers from synthetic, reviewed menu snapshots and holds out separate examples.
 2. Inspect the inferred bindings, selection rules, data dependencies and diagnostics. Save the validated workflow or open it in **Workflow runner**.
 3. Enter a new input and review the requested permissions. The runner retrieves fresh native data. Irreversible actions remain in the site's native review flow.
 4. To collect additional evidence, enable recording on the relevant demo site before a native agent turn. Live model turns may incur charges. Use synthetic task data and review the recorded evidence and structured inputs before compiling.
@@ -53,6 +54,6 @@ The live command defaults to a dry run. See [live evaluation](docs/LIVE_EVALUATI
 
 ## Prepare deployment
 
-Set distinct HTTPS origins with `AGENTJIT_GUESTHOUSE_ORIGIN` and `AGENTJIT_TOURS_ORIGIN`, then run `npm run deploy:prepare` and `npm run deploy:verify`. These commands prepare and verify local artifacts. See the [deployment guide](docs/DEPLOYMENT.md) for hosting requirements and remaining checks.
+Set distinct HTTPS origins with `AGENTJIT_GUESTHOUSE_ORIGIN`, `AGENTJIT_TOURS_ORIGIN`, and `AGENTJIT_PIZZA_ORIGIN`, then run `npm run deploy:prepare` and `npm run deploy:verify`. These commands prepare and verify local artifacts. See the [deployment guide](docs/DEPLOYMENT.md) for hosting requirements and remaining checks.
 
 The demos and runtime come from the [pinned official starter](https://github.com/cognizant-ai-labs/agentic-web/tree/7d00d2bb923befe3646601a513a8fcd0c816bb74). Their upstream licenses apply.

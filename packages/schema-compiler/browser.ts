@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { guesthouseReader } from "../agentic-web-adapter";
-import { guesthouse, tours } from "../trace-recorder/schema";
-import { demoCatalog, projectDepartures, projectGuesthouse } from "./catalog";
+import { guesthouse, tours, pizza } from "../trace-recorder/schema";
+import { demoCatalog, projectDepartures, projectGuesthouse, projectPizza } from "./catalog";
 import { runProgram, type Permission } from "./index";
 
 const description = z.string();
@@ -16,6 +16,8 @@ const toursSchema = z.strictObject({
 });
 type Runtime = typeof import("../../.upstream/agentic-web/examples/harbor_tours_agentified/runtime/index.js");
 type Runner = typeof import("../../.upstream/agentic-web/examples/harbor_tours_agentified/runtime/runner.js");
+type PizzaRuntime = typeof import("../../.upstream/agentic-web/examples/marrow_point_pizza_agentified/runtime/index.js");
+type PizzaRunner = typeof import("../../.upstream/agentic-web/examples/marrow_point_pizza_agentified/runtime/runner.js");
 
 export async function readTours(engine: unknown, args: unknown, signal?: AbortSignal) {
   if (location.origin !== tours) throw new Error("Unexpected Tours origin");
@@ -55,6 +57,45 @@ export async function readTours(engine: unknown, args: unknown, signal?: AbortSi
   return projectDepartures(receipt.result, parsed.date);
 }
 
+export async function readPizza(engine: unknown, args: unknown, signal?: AbortSignal) {
+  if (location.origin !== pizza) throw new Error("Unexpected Pizza origin");
+  const entryUrl = pizza + "/runtime/index.js";
+  const runnerUrl = pizza + "/runtime/runner.js";
+  const [{ Engine, ActionRegistry }, runner]: [PizzaRuntime, PizzaRunner] = await Promise.all([import(entryUrl), import(runnerUrl)]);
+  signal?.throwIfAborted();
+  if (!(engine instanceof Engine) || !engine.top?.network || !(engine.actions instanceof ActionRegistry)) throw new Error("Missing Pizza runtime");
+  const { top, actions, trace } = engine;
+  const { base, manifest, network } = top;
+  const publication = manifest.networks?.[0];
+  const name = "website_get_restaurant_state", ref = pizza + "/little_oven_pizza#get_restaurant_state";
+  if (base !== pizza || network.name !== "little_oven_pizza" ||
+      network.findFrontMan() !== "little_oven_assistant" ||
+      publication?.name !== network.name || publication.front_man !== "little_oven_assistant" ||
+      publication.hocon !== "./little_oven_pizza.network.json" ||
+      manifest.actions?.version !== 1 || manifest.actions.module !== "./site-actions.js" ||
+      !manifest.actions.agentTools.includes("get_restaurant_state") ||
+      !network.getAgentSpec("little_oven_assistant")?.tools.includes(name))
+    throw new Error("Pizza manifest changed");
+  const classified = network.classifyTool(name);
+  const action = actions.entries.get(ref);
+  const schema = z.strictObject({ type: z.literal("object"), properties: z.strictObject({}), additionalProperties: z.literal(false) });
+  if (classified.kind !== "toolbox" || classified.spec?.toolbox !== name || classified.spec.args?.url ||
+      action?.ref !== ref || action.name !== "get_restaurant_state" || action.base !== pizza ||
+      action.network !== network.name || action.effect !== "read" || action.availability !== "local-only" ||
+      action.outputSchema !== undefined || action.slyData.reads.length || action.slyData.writes.length ||
+      !schema.safeParse(action.inputSchema).success) throw new Error("Pizza read policy changed");
+  const ctx = { baseOrigin: base, network, manifest, actions, trace, isTop: true, slyData: {} };
+  const { toolByName } = await runner.buildToolTable(ctx, { tools: [name] }, [], null);
+  const entry = toolByName.get(name);
+  if (entry?.kind !== "website" || entry.ref !== ref) throw new Error("Pizza tool unavailable");
+  const parsed = demoCatalog.website_get_restaurant_state!.args.parse(args);
+  signal?.throwIfAborted();
+  const receipt = await runner.dispatchToolCall(ctx, entry, parsed, null, []);
+  signal?.throwIfAborted();
+  if (receipt?.action !== ref || receipt.status !== "succeeded") throw new Error("Pizza read failed");
+  return projectPizza(receipt.result);
+}
+
 // Explicit host entry point. Permission is requested for every call; it must
 // reflect the user's actual authorization. No write or remote tool is exposed.
 export function executeSchemaProgram(program: unknown, input: unknown, engine: unknown,
@@ -71,6 +112,7 @@ export function executeSchemaProgram(program: unknown, input: unknown, engine: u
       return projectGuesthouse(await guesthouseReader(engine, signal)(name, args as never));
     }
     if (origin === tours && tool === "website_find_departures") return readTours(engine, args, signal);
+    if (origin === pizza && tool === "website_get_restaurant_state") return readPizza(engine, args, signal);
     throw new Error("Unsupported native tool");
   });
 }

@@ -17,7 +17,7 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-async function site(folder, host, record = false) {
+async function site(folder, host, record = false, native = "") {
   const root = await realpath(join(examples, folder));
   const manifest = JSON.parse(await readFile(join(root, "agent-manifest.json"), "utf8"));
   const publicFiles = new Set([
@@ -42,25 +42,28 @@ async function site(folder, host, record = false) {
       const evaluation = url === "/agentjit-eval.js" && process.env.AGENTJIT_EVALUATION_HOST === "1";
       if (url === "/agentjit-eval.js" && !evaluation) return res.writeHead(404).end();
       const inject = record && url === "/agentjit.js";
-      const toursInject = !record && url === "/agentjit-tours.js";
+      const toursInject = native === "tours" && url === "/agentjit-tours.js";
+      const pizzaInject = native === "pizza" && url === "/agentjit-pizza.js";
       const ui = record && url.startsWith("/dashboard/");
       const base = ui ? dashboard : root;
       const schemaBundle = join(import.meta.dirname, "../dist/agentjit-schema.js");
       const evaluationBundle = join(import.meta.dirname, "../dist/agentjit-eval.js");
       const toursBundle = join(import.meta.dirname, "../dist/agentjit-tours.js");
-      const file = await realpath(evaluation ? evaluationBundle : schema ? schemaBundle : toursInject ? toursBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
-      if (evaluation ? file !== evaluationBundle : schema ? file !== schemaBundle : toursInject ? file !== toursBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
+      const pizzaBundle = join(import.meta.dirname, "../dist/agentjit-pizza.js");
+      const file = await realpath(evaluation ? evaluationBundle : schema ? schemaBundle : toursInject ? toursBundle : pizzaInject ? pizzaBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
+      if (evaluation ? file !== evaluationBundle : schema ? file !== schemaBundle : toursInject ? file !== toursBundle : pizzaInject ? file !== pizzaBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
       let body = await readFile(file);
       if (record && url === "/index.html") {
         body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
       }
-      if (!record && url === "/index.html") {
-        body = body.toString().replace("</body>", '<script type="module" src="/agentjit-tours.js"></script></body>');
+      if (native && url === "/index.html") {
+        body = body.toString().replace("</body>", `<script type="module" src="/agentjit-${native}.js"></script></body>`);
       }
       if (type === "application/json" || type.startsWith("text/")) {
         body = body.toString()
           .replaceAll("http://127.0.0.1:8080", guesthouseAddress.origin)
-          .replaceAll("http://localhost:8081", toursAddress.origin);
+          .replaceAll("http://localhost:8081", toursAddress.origin)
+          .replaceAll("http://[::1]:8083", pizzaAddress.origin);
       }
       // Match the official serve_site.mjs public artifact and sandbox policies.
       if (publicFiles.has(url)) res.setHeader("Access-Control-Allow-Origin", "*");
@@ -88,13 +91,21 @@ function localOrigin(value, fallback, host) {
 
 const guesthouseAddress = localOrigin(process.env.AGENTJIT_GUESTHOUSE_ORIGIN, "http://127.0.0.1:8080", "127.0.0.1");
 const toursAddress = localOrigin(process.env.AGENTJIT_TOURS_ORIGIN, "http://localhost:8081", "localhost");
+const pizzaAddress = localOrigin(process.env.AGENTJIT_PIZZA_ORIGIN, "http://localhost:8083", "localhost");
 const guesthouse = await site("guesthouse_agentified", guesthouseAddress.host, true);
-const tours = await site("harbor_tours_agentified", toursAddress.host);
+const tours = await site("harbor_tours_agentified", toursAddress.host, false, "tours");
+const pizza = await site("marrow_point_pizza_agentified", pizzaAddress.host, false, "pizza");
 await listen(guesthouse, "127.0.0.1", guesthouseAddress.port);
 await listen(tours, "127.0.0.1", toursAddress.port);
+await listen(pizza, "127.0.0.1", pizzaAddress.port);
 try {
   await listen(tours, "::1", toursAddress.port);
 } catch (error) {
   if (!["EAFNOSUPPORT", "EADDRNOTAVAIL"].includes(error.code)) throw error;
 }
-console.log(`AgentJIT ${guesthouseAddress.origin}/dashboard/  •  Guesthouse ${guesthouseAddress.origin}/  •  Harbor Tours ${toursAddress.origin}/`);
+try {
+  await listen(pizza, "::1", pizzaAddress.port);
+} catch (error) {
+  if (!["EAFNOSUPPORT", "EADDRNOTAVAIL"].includes(error.code)) throw error;
+}
+console.log(`AgentJIT ${guesthouseAddress.origin}/dashboard/  •  Guesthouse ${guesthouseAddress.origin}/  •  Harbor Tours ${toursAddress.origin}/  •  Little Oven Pizza ${pizzaAddress.origin}/`);

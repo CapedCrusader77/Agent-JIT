@@ -18,7 +18,7 @@ import {
   Check,
   ArrowUpRight,
 } from "lucide-react";
-import { importTrace, tours, guesthouse } from "../packages/trace-recorder";
+import { importTrace, tours, guesthouse, pizza } from "../packages/trace-recorder";
 import type { Grant } from "../packages/schema-compiler/report";
 import type { RunReport } from "../packages/runtime/session";
 import {
@@ -57,7 +57,9 @@ function App() {
   const [notice, notify] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
   const toursFrame = useRef<HTMLIFrameElement>(null);
+  const pizzaFrame = useRef<HTMLIFrameElement>(null);
   const toursDialog = useRef<HTMLDialogElement>(null);
+  const pizzaDialog = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const docs = useRef<HTMLDialogElement>(null);
   const [page, title] = views.find((v) => v[0] === route) ?? views[0];
@@ -82,28 +84,25 @@ function App() {
   const save = async (name: string, workflow: Saved["workflow"], sampleInput?: unknown) => {
     update(await library("put", { id: crypto.randomUUID(), at: Date.now(), name: name.trim(), workflow, sampleInput }));
   };
-  async function runSchema(program: unknown, input: unknown, grants: Grant[], signal: AbortSignal): Promise<RunReport> {
-    if (grants.every(g => g.origin === guesthouse) && host) return host.runSchema(program, input, grants, signal);
-    if (!grants.length || !grants.every(g => g.origin === tours) || !toursFrame.current?.contentWindow)
-      throw new Error("No approved native host for this workflow.");
-    const target = toursFrame.current.contentWindow;
+  async function runBridgeSchema(program: unknown, input: unknown, grants: Grant[], signal: AbortSignal,
+    origin: string, target: Window, modal: HTMLDialogElement | null): Promise<RunReport> {
     const id = crypto.randomUUID();
-    if (!toursDialog.current?.open) toursDialog.current?.showModal();
+    if (!modal) throw new Error("Native site is unavailable.");
+    if (!modal.open) modal.showModal();
     return await new Promise<RunReport>((resolve, reject) => {
-      const modal = toursDialog.current;
       const cleanup = () => {
         window.removeEventListener("message", receive); signal.removeEventListener("abort", abort);
         modal?.removeEventListener("close", close); clearTimeout(timer);
         if (modal?.open) modal.close();
       };
       const abort = () => {
-        target.postMessage({ kind: "agentjit-cancel-v2", id }, tours);
+        target.postMessage({ kind: "agentjit-cancel-v2", id }, origin);
         cleanup(); reject(new Error("Execution cancelled."));
       };
       // A close event can be queued before the next run reopens the dialog.
       const close = () => { if (!modal?.open) abort(); };
       const receive = (e: MessageEvent) => {
-        if (e.origin !== tours || e.source !== target || e.data?.kind !== "agentjit-result-v2" || e.data.id !== id) return;
+        if (e.origin !== origin || e.source !== target || e.data?.kind !== "agentjit-result-v2" || e.data.id !== id) return;
         cleanup(); resolve(e.data.report as RunReport);
       };
       const timer = setTimeout(() => { abort(); }, 95_000);
@@ -111,8 +110,19 @@ function App() {
       modal?.addEventListener("close", close);
       signal.addEventListener("abort", abort, { once: true });
       if (signal.aborted) return abort();
-      target.postMessage({ kind: "agentjit-run-v2", id, program, input, grants }, tours);
+      target.postMessage({ kind: "agentjit-run-v2", id, program, input, grants }, origin);
     });
+  }
+  async function runSchema(program: unknown, input: unknown, grants: Grant[], signal: AbortSignal): Promise<RunReport> {
+    const origins = new Set(grants.map(g => g.origin));
+    if (origins.size !== 1 || !grants.length) throw new Error("A workflow must use one approved native site.");
+    const origin = grants[0]!.origin;
+    if (origin === guesthouse && host) return host.runSchema(program, input, grants, signal);
+    if (origin === tours && toursFrame.current?.contentWindow)
+      return runBridgeSchema(program, input, grants, signal, tours, toursFrame.current.contentWindow, toursDialog.current);
+    if (origin === pizza && pizzaFrame.current?.contentWindow)
+      return runBridgeSchema(program, input, grants, signal, pizza, pizzaFrame.current.contentWindow, pizzaDialog.current);
+    throw new Error("No approved native host for this workflow.");
   }
   function open() {
     dialog.current?.showModal();
@@ -313,6 +323,14 @@ function App() {
         </div>
         <p className="hint">Enable recording before sending a message. Provider charges may apply.</p>
         <iframe ref={toursFrame} title="Harbor Tours" src={tours + "/#assistant"} />
+      </dialog>
+      <dialog ref={pizzaDialog} className="console" aria-label="Little Oven Pizza agent console">
+        <div className="bar">
+          <h2>Little Oven Pizza agent</h2>
+          <button className="icon" aria-label="Close Pizza console" onClick={() => pizzaDialog.current?.close()}><X /></button>
+        </div>
+        <p className="hint">Enable recording before sending a message. Provider charges may apply.</p>
+        <iframe ref={pizzaFrame} title="Little Oven Pizza" src={pizza + "/#assistant"} />
       </dialog>
       <dialog ref={docs} aria-label="Quick guide">
         <div className="bar">
