@@ -1,0 +1,73 @@
+import { once } from "node:events";
+import { readFile, realpath } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join, sep } from "node:path";
+
+const examples = join(import.meta.dirname, "../.upstream/agentic-web/examples");
+const bundle = join(import.meta.dirname, "../dist/agentjit.js");
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+async function site(folder, host, record = false) {
+  const root = await realpath(join(examples, folder));
+  const manifest = JSON.parse(await readFile(join(root, "agent-manifest.json"), "utf8"));
+  const publicFiles = new Set([
+    "/agent-manifest.json", "/agent-mcp.json", "/links.json",
+    "/.well-known/nsdeploy.json", "/.well-known/nsdeploy-agent.json",
+    ...manifest.networks.map(({ hocon }) => new URL(hocon, `http://${host}/`).pathname),
+  ]);
+
+  return async (req, res) => {
+    if (req.headers.host !== host) return res.writeHead(403).end();
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      return res.writeHead(405, { Allow: "GET, HEAD" }).end();
+    }
+    const [path] = req.url.split("?");
+    const url = path === "/" ? "/index.html" : path;
+    const type = types[extname(url)];
+    if (!type || !/^\/(?:[\w.-]+\/)*[\w.-]+$/.test(url) || url.includes("..") || url.startsWith("/tests/")) {
+      return res.writeHead(404).end();
+    }
+    try {
+      const inject = record && url === "/agentjit.js";
+      const file = await realpath(inject ? bundle : join(root, url));
+      if (inject ? file !== bundle : !file.startsWith(root + sep)) return res.writeHead(403).end();
+      let body = await readFile(file);
+      if (record && url === "/index.html") {
+        body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
+      }
+      // Match the official serve_site.mjs public artifact and sandbox policies.
+      if (publicFiles.has(url)) res.setHeader("Access-Control-Allow-Origin", "*");
+      if (url === "/runtime/sandbox-worker.js") {
+        res.setHeader("Content-Security-Policy", "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'");
+      }
+      res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store", "Content-Length": Buffer.byteLength(body) });
+      res.end(req.method === "HEAD" ? undefined : body);
+    } catch (error) {
+      res.writeHead(error.code === "ENOENT" ? 404 : 500).end();
+    }
+  };
+}
+
+async function listen(handler, host, port) {
+  await once(createServer(handler).listen(port, host), "listening");
+}
+
+const guesthouse = await site("guesthouse_agentified", "127.0.0.1:8080", true);
+const tours = await site("harbor_tours_agentified", "localhost:8081");
+await listen(guesthouse, "127.0.0.1", 8080);
+await listen(tours, "127.0.0.1", 8081);
+try {
+  await listen(tours, "::1", 8081);
+} catch (error) {
+  if (!["EAFNOSUPPORT", "EADDRNOTAVAIL"].includes(error.code)) throw error;
+}
+console.log("Guesthouse http://127.0.0.1:8080/  •  Harbor Tours http://localhost:8081/");

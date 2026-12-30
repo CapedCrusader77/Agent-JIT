@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "origin": "http://127.0.0.1:8080",
+  "steps": [
+    {
+      "op": "TOOL_CALL",
+      "id": "search",
+      "tool": "website_search_rooms",
+      "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#search_rooms",
+      "toolSchemaVersion": "tidewhistle.search_rooms/v1",
+      "args": {
+        "checkIn": {
+          "source": "input",
+          "path": [
+            "arrival"
+          ]
+        },
+        "checkOut": {
+          "source": "dateOffset",
+          "datePath": [
+            "arrival"
+          ],
+          "daysPath": [
+            "nights"
+          ]
+        },
+        "guests": {
+          "source": "input",
+          "path": [
+            "party"
+          ]
+        }
+      }
+    },
+    {
+      "op": "ARG_MIN",
+      "id": "choice",
+      "from": "search",
+      "field": "freeRooms",
+      "by": "priceCents",
+      "ties": "reject"
+    },
+    {
+      "op": "GET_FIELD",
+      "id": "room",
+      "from": "choice",
+      "field": "roomId"
+    },
+    {
+      "op": "TOOL_CALL",
+      "id": "quote",
+      "tool": "website_quote_stay",
+      "action": "http://127.0.0.1:8080/tidewhistle_guesthouse#quote_stay",
+      "toolSchemaVersion": "tidewhistle.quote_stay/v1",
+      "args": {
+        "stayFrom": "search.args",
+        "roomIdFrom": "room"
+      }
+    },
+    {
+      "op": "RETURN",
+      "from": "quote"
+    }
+  ]
+}
