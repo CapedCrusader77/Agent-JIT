@@ -1,8 +1,49 @@
-# Compiler validation and deployment readiness
+# V2 integration and release validation
+
+## Implementation
+
+Compiler Studio now compiles normalized, reviewed native receipts with the v2 schema compiler. The graph shows inferred bindings, selections and dependencies. Compilation errors appear in Studio. The bundled guesthouse examples are scripted browser recordings. Harbor Tours can be recorded through its native console and compiled with explicitly supplied structured goals. Imported evidence has unverified provenance.
+
+Workflow Runner validates v2 programs and requests per-call permission. Guesthouse reads use the mounted native runtime. Tours reads use an origin- and source-checked frame bridge with an additional local approval dialog. Declining prevents dispatch. Native booking and cancellation remain in the site's review flow. Existing v1 programs retain their version-specific interpreter.
+
+Library records are stored with a storage version. Legacy entries are preserved and migrated on read. Invalid records are retained for recovery. Converting a v1 procedure to v2 requires recompilation from evidence.
+
+## Supported families
+
+- Tidewhistle Guesthouse search, optionally followed by a matching no-extras quote.
+- Harbor Tours departure search and price selection. A selected tour does not establish age eligibility.
+
+The compiler supports reviewed read contracts and a finite set of inference rules. It cannot infer arbitrary native traces. Holdout checks establish consistency with supplied evidence, whose authenticity is not independently verified.
+
+## Matched deterministic comparison
+
+The [versioned raw artifact](../benchmarks/results/comparison-120-2026-12-30.json) contains 120 scenario IDs. Benchmark Lab reads this artifact and exports its raw contents. The moving comparison command writes an ignored result file.
+
+| Mode | Applicable | Completed | Safe runtime rejection | Expected compile rejection | Unexpected failure | Not applicable | Correctness | Task completion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Literal | 100 | 1 | 0 | 0 | 99 | 20 | 1% | 1% |
+| Parameterized | 100 | 9 | 50 | 0 | 41 | 20 | 59% | 9% |
+| AgentJIT | 110 | 40 | 60 | 10 | 0 | 10 | 100% | 40% |
+
+Correctness divides completed tasks plus expected rejections by applicable cases. Task completion divides completed tasks by applicable runtime cases, excluding compilation cases. Each mode has 100 applicable runtime cases. AgentJIT additionally handles ten ambiguous compilation cases. Consent-denial cases are outside the read-only contract. These are synthetic fixtures, and no standard LLM performance metric has been measured.
+
+## Verification
+
+The following checks passed in this checkout.
+
+- TypeScript checking and 33 unit tests.
+- Production bundle build and 17 browser tests, including both site families, native permissions, fresh reads and consent.
+- The original 120-case regression and the matched comparison.
+- Local scripted conformance for both sites. The first sandboxed Chrome launch failed at crashpad startup. The check passed when rerun in the normal desktop process environment.
+- HTTPS artifact preparation and verification using example origins and intercepted local static files.
+- Live evaluation dry run and unit checks for cost preview, budget refusal and HTTPS endpoint validation. No billable requests were made.
+- Fresh Sol High review of the security and migration changes. The review found no remaining security blocker after the Tours approval and visibility fixes.
+
+The official Harbor Tours checker retains its irreversible-action warning. The pinned checker observed refused reservation and cancellation proposals before a dialog appeared. The native site's review rejects invalid proposals before opening a dialog. Browser tests separately exercise valid proposals and decline native review. The checker also flags removal of a draft basket item by name. These warnings remain visible.
 
 ## Reproduce
 
-Run the checks from the repository root after installing the pinned starter and npm dependencies as described in the README.
+From the repository root, after installing the pinned starter and dependencies as described in the README, run the checks sequentially with the demo stopped.
 
 ```sh
 npm run check
@@ -11,47 +52,37 @@ npm run build
 npm run evaluate
 npm run evaluate:compare
 npm run evaluate:live
-npm run test:browser
+npm run test:browser -- --workers=1
 npm run conformance
 ```
 
-The live command defaults to a dry run. Browser and conformance checks start local servers, so run them sequentially. Chrome is required. On Windows the official checker may need a normal desktop process environment to launch Chrome's crash handler.
+For the local HTTPS simulation in PowerShell
 
-## Matched comparison
+```powershell
+$env:AGENTJIT_GUESTHOUSE_ORIGIN = "https://guesthouse.example.com"
+$env:AGENTJIT_TOURS_ORIGIN = "https://tours.example.com"
+npm run deploy:prepare
+npm run deploy:verify
+Remove-Item Env:AGENTJIT_GUESTHOUSE_ORIGIN
+Remove-Item Env:AGENTJIT_TOURS_ORIGIN
+```
 
-The [raw comparison](../benchmarks/results/comparison-120-2026-12-30.json) records all 120 scenario IDs. `npm run evaluate:compare` writes the moving `comparison-latest.json`. All three modes share the same 100 executable read cases and expected outcomes. Ten consent cases are outside the read-only contract. Ten ambiguous inference cases concern compilation and are reported separately.
+## Remaining limitations
 
-| Mode | Applicable | Passed | Failed | Rejected compilations | Safe runtime rejections | Not applicable |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Literal | 100 | 1 | 99 | 0 | 0 | 20 |
-| Parameterized | 100 | 59 | 41 | 0 | 50 | 20 |
-| AgentJIT | 100 | 100 | 0 | 10 | 60 | 10 |
+Live model quality and cost remain unmeasured. An authorized budget, current rates and credentials are required for a live evaluation. See [live evaluation](LIVE_EVALUATION.md).
 
-Passed includes safe runtime rejections. Rejected compilations are outside the applicable runtime count. Literal replay returns the original recorded answer without fresh calls. Parameterized replay binds new inputs into the recorded call sequence but retains the original room ID. AgentJIT infers the result dependency and ranking from training. All fresh dispatch modes use the same fixture and result checks. A fixed room can pass by coincidence. These synthetic results do not establish real model performance, latency savings or production cost savings.
+Public DNS, TLS certificates, hosting configuration and real-host conformance remain to be verified. The local HTTPS simulation checks generated files and browser behavior. See [deployment preparation](DEPLOYMENT.md). No public deployment was performed.
 
-The original 120-case v1 regression remains available through `npm run evaluate`. Live provider metrics and end-to-end model success rates remain unmeasured.
+## Changed files
 
-## Verification results
+- Application and reporting in `dashboard/main.tsx`, `model.ts`, `studio.tsx`, `tools.tsx`, `style.css`, `lab.tsx`, `benchmark-report.ts` and `normalize.ts` under `dashboard/`.
+- Native capture and execution in `examples/guesthouse.ts`, `examples/tours.ts`, `packages/trace-recorder/index.ts`, `packages/trace-recorder/schema.ts`, `packages/schema-compiler/report.ts` and `packages/runtime/session.ts`.
+- Build and serving in `package.json`, `scripts/build.mjs`, `scripts/serve.mjs` and `scripts/prepare-deployment.mjs`.
+- Tests in `tests/dashboard.spec.ts`, `tests/v2-tours.spec.ts`, `tests/native-v2.test.ts`, `tests/benchmark-report.test.ts` and `tests/live-evaluation.test.ts`.
+- Documentation in `README.md`, `docs/ARCHITECTURE.md`, `docs/DASHBOARD.md`, `docs/SCHEMA_COMPILER.md`, `docs/THREAT_MODEL.md` and this report.
 
-The local checkout passed TypeScript checking, 28 unit tests, 16 browser tests, the production bundle build, both deterministic evaluations and the HTTPS artifact simulation. Both sites passed the official local scripted conformance check. The checker reports the expected local HTTP warning and retains the Harbor Tours review findings below. The real model check was skipped.
+Proposed commit message
 
-An independent Sol High code review found a missing reciprocal deployment link and a quote prerequisite checked after dispatch. Both were corrected. The follow-up review confirmed the fixes. A regression test checks that the quote is rejected before permission or dispatch when no search precedes it.
-
-## Harbor Tours review warning
-
-The official checker reports P4 information for `website_reserve_basket` and `website_cancel_reservation` and a warning for the name `website_remove_trip_from_basket`. The pinned checker evidence shows an empty basket and an unknown reservation code. Both calls returned the site's refusal text before a dialog appeared. The site's `AssistantMount.review` calls `dialogContent` and throws the refusal before opening a dialog when `checkReservation` or `checkCancel` rejects the proposal. The native runtime invokes the confirmation callback before executing an irreversible action. The checker labels the refused proposals as unobserved because no question appeared. AgentJIT's read-only compiler is not involved in these calls.
-
-The browser tests separately prepare a valid local basket and use an existing seeded reservation, then decline each native dialog and verify the basket and reservation remain unchanged. The official warning is retained. The checker also flags the name of `website_remove_trip_from_basket`; the upstream action describes removal of a draft basket item, which can be added again. Review that warning if the business semantics change.
-
-Run `node scripts/diagnose-tours.mjs` for the pinned checker's local scripted evidence. It writes a temporary report under ignored `test-results`. The checker uses stand-in credentials and makes no paid model requests.
-
-## Production status
-
-The static preparation command builds separate sites and nginx templates under `dist/deployment`. See [deployment](DEPLOYMENT.md) for configuration. The HTTPS browser verification uses intercepted static files and simulated CORS headers. It exercises native reads and the real consent UI with scripted model responses. It does not validate an installed TLS certificate, public DNS, an actual nginx instance, or a live provider. No external deployment has been performed.
-
-## Remaining blockers
-
-- Live provider evaluation requires an authorized budget, credentials and current provider rates. No paid requests were made.
-- Public hosting requires DNS, TLS certificates, nginx configuration and checks against the actual hosts.
-- V2 currently accepts reviewed read contracts only. Native recording and the dashboard use v1. New domains require schema and adapter review.
-- The finite synthetic benchmark does not measure model accuracy, statistical uncertainty or break-even.
+```text
+feat: integrate schema compiler v2 into dashboard workflows
+```

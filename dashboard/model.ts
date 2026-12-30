@@ -2,14 +2,16 @@ import { z } from "zod";
 import { workflowSchema, addDays, type Workflow, type Path } from "../packages/workflow-ir";
 import { traceSchema, guesthouse, tours, type Trace } from "../packages/trace-recorder";
 import type { RunReport } from "../packages/runtime/session";
+import { programSchema, type Program } from "../packages/schema-compiler";
 import type { bridge } from "../examples/guesthouse";
 import example from "../examples/lowest-price.workflow.json";
 import captures from "./data/recordings.json";
 import snapshot from "./data/snapshot.json";
 
 export type Host = typeof bridge;
-export type Saved = { name: string; workflow: Workflow; id: string; at: number };
-export type Recording = { trace: Trace; input?: unknown; source: string };
+export type StoredWorkflow = Workflow | Program;
+export type Saved = { name: string; workflow: StoredWorkflow; id: string; at: number; sampleInput?: unknown };
+export type Recording = { trace: Trace; input?: unknown; output?: unknown; source: string };
 export type Entry = {
   at: number;
   name: string;
@@ -103,8 +105,24 @@ const savedSchema = z.strictObject({
   id: z.uuid(),
   name: z.string().min(1).max(60),
   at: z.int().positive(),
-  workflow: workflowSchema,
+  workflow: z.union([workflowSchema, programSchema]),
+  sampleInput: z.unknown().optional(),
 });
+const storedSchema = savedSchema.extend({ storageVersion: z.literal(2) });
+// Legacy records keep their original v1 program. Conversion requires new
+// evidence and explicit recompilation; no semantics are guessed on read.
+export function parseStored(value: unknown): Saved {
+  const current = storedSchema.safeParse(value);
+  if (current.success) {
+    const { storageVersion: _, ...item } = current.data;
+    return item;
+  }
+  return savedSchema.parse(value);
+}
+export function importProgram(text: string): StoredWorkflow {
+  if (text.length > 512 * 1024) throw new Error("Workflow too large");
+  return z.union([workflowSchema, programSchema]).parse(JSON.parse(text));
+}
 export async function library(mode: "get" | "put" | "delete", item?: Saved) {
   const db = await new Promise<IDBDatabase>((ok, fail) => {
     const req = indexedDB.open("agentjit-console", 1);
@@ -114,13 +132,22 @@ export async function library(mode: "get" | "put" | "delete", item?: Saved) {
   });
   try {
     return await new Promise<Saved[]>((ok, fail) => {
-      const tx = db.transaction("programs", mode === "get" ? "readonly" : "readwrite");
+      const tx = db.transaction("programs", "readwrite");
       const store = tx.objectStore("programs");
-      if (mode === "put") store.put(savedSchema.parse(item));
+      if (mode === "put") store.put(storedSchema.parse({ ...item, storageVersion: 2 }));
       if (mode === "delete" && item) store.delete(item.id);
       const req = store.getAll();
-      tx.oncomplete = () =>
-        ok(req.result.flatMap((r) => savedSchema.safeParse(r).data ?? []).sort((a, b) => b.at - a.at));
+      let items: Saved[] = [];
+      req.onsuccess = () => {
+        for (const raw of req.result) {
+          try {
+            const parsed = parseStored(raw);
+            items.push(parsed);
+            if (raw.storageVersion === undefined) store.put({ ...parsed, storageVersion: 2 });
+          } catch { /* Preserve invalid records for recovery. */ }
+        }
+      };
+      tx.oncomplete = () => ok(items.sort((a, b) => b.at - a.at));
       tx.onabort = () => fail(tx.error);
     });
   } finally {

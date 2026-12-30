@@ -22,6 +22,17 @@ export const guesthouse = guesthouseOrigin ?? "http://127.0.0.1:8080";
 export const tours = toursOrigin ?? "http://localhost:8081";
 export const searchRef = `${guesthouse}/tidewhistle_guesthouse#search_rooms` as const;
 export const quoteRef = `${guesthouse}/tidewhistle_guesthouse#quote_stay` as const;
+export const departuresRef = `${tours}/marrow_point_harbor_tours#find_departures` as const;
+export const departuresArgs = z.strictObject({
+  date: z.iso.date(), adults: count.max(50), children: count.max(50), under4s: count.max(50),
+});
+export const departureReceipt = z.strictObject({
+  args: departuresArgs,
+  result: z.strictObject({ departures: z.array(z.strictObject({
+    tourId: z.string().min(1).max(80), time: z.string().regex(/^\d\d:\d\d$/),
+    placesLeft: count, priceCents: count,
+  })).max(100) }),
+});
 const site = z.enum([guesthouse, tours, "unrecognized"]);
 export const toolName = z.enum([
   "website_search_rooms", "website_quote_stay", "website_get_guesthouse_state",
@@ -89,7 +100,7 @@ const span = z.discriminatedUnion("kind", [
   z.strictObject({
     ...base, kind: z.literal("tool"), name: toolName,
     outcome: z.enum(["returned", "refused", "unknown", "cancelled", "error", "unobserved"]),
-    search: search.optional(), quote: quote.optional(),
+    search: search.optional(), quote: quote.optional(), departures: departureReceipt.optional(),
   }),
 ]);
 const consent = z.strictObject({
@@ -98,7 +109,7 @@ const consent = z.strictObject({
 });
 export const traceSchema = z.strictObject({
   version: z.literal(1), executionId: z.uuid(), runId: spanId,
-  origin: z.literal(guesthouse), startedAt: count, durationMs: ms,
+  origin: z.enum([guesthouse, tours]), startedAt: count, durationMs: ms,
   status: z.enum(["ok", "error"]), modelCallCount: count,
   spans: z.array(span).max(MAX_SPANS), consent: z.array(consent).max(MAX_DECISIONS),
 }).superRefine((trace, ctx) => {
@@ -120,6 +131,9 @@ export const traceSchema = z.strictObject({
          s.outcome !== (s.quote.result.ok ? "returned" : "refused"))) {
       ctx.addIssue({ code: "custom", message: "Inconsistent stay quote" });
     }
+    if (s.kind === "tool" && s.departures &&
+        (s.name !== "website_find_departures" || s.origin !== tours || s.status !== "ok" || s.outcome !== "returned"))
+      ctx.addIssue({ code: "custom", message: "Inconsistent departures" });
   }
   if (calls !== trace.modelCallCount) ctx.addIssue({ code: "custom", message: "Incorrect call count" });
 });

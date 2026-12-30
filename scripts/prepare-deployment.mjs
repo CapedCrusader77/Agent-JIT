@@ -62,6 +62,8 @@ async function copySite(folder, name) {
       }
       if (name === "guesthouse" && rel === "index.html")
         body = body.replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
+      if (name === "tours" && rel === "index.html")
+        body = body.replace("</body>", '<script type="module" src="/agentjit-tours.js"></script></body>');
       await writeFile(to, body);
     }
   }
@@ -71,6 +73,7 @@ async function copySite(folder, name) {
     await cp("dist/agentjit.js", join(dest, "agentjit.js"));
     await cp("dist/dashboard", join(dest, "dashboard"), { recursive: true });
   }
+    if (name === "tours") await cp("dist/agentjit-tours.js", join(dest, "agentjit-tours.js"));
   const siteOrigin = new URL(name === "guesthouse" ? guest : tours);
   const config = [
     "# Install on the TLS terminating nginx server. Replace certificate paths and root.",

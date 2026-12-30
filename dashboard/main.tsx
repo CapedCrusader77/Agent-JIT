@@ -18,7 +18,9 @@ import {
   Check,
   ArrowUpRight,
 } from "lucide-react";
-import { importTrace } from "../packages/trace-recorder";
+import { importTrace, tours, guesthouse } from "../packages/trace-recorder";
+import type { Grant } from "../packages/schema-compiler/report";
+import type { RunReport } from "../packages/runtime/session";
 import {
   original,
   recordings,
@@ -54,6 +56,8 @@ function App() {
   const [records, setRecords] = useState(recordings);
   const [notice, notify] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
+  const toursFrame = useRef<HTMLIFrameElement>(null);
+  const toursDialog = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const docs = useRef<HTMLDialogElement>(null);
   const [page, title] = views.find((v) => v[0] === route) ?? views[0];
@@ -75,9 +79,39 @@ function App() {
     choose(item);
     go("runner");
   };
-  const save = async (name: string, workflow: Saved["workflow"]) => {
-    update(await library("put", { id: crypto.randomUUID(), at: Date.now(), name: name.trim(), workflow }));
+  const save = async (name: string, workflow: Saved["workflow"], sampleInput?: unknown) => {
+    update(await library("put", { id: crypto.randomUUID(), at: Date.now(), name: name.trim(), workflow, sampleInput }));
   };
+  async function runSchema(program: unknown, input: unknown, grants: Grant[], signal: AbortSignal): Promise<RunReport> {
+    if (grants.every(g => g.origin === guesthouse) && host) return host.runSchema(program, input, grants, signal);
+    if (!grants.length || !grants.every(g => g.origin === tours) || !toursFrame.current?.contentWindow)
+      throw new Error("No approved native host for this workflow.");
+    const target = toursFrame.current.contentWindow;
+    const id = crypto.randomUUID();
+    if (!toursDialog.current?.open) toursDialog.current?.showModal();
+    return await new Promise<RunReport>((resolve, reject) => {
+      const modal = toursDialog.current;
+      const cleanup = () => {
+        window.removeEventListener("message", receive); signal.removeEventListener("abort", abort);
+        modal?.removeEventListener("close", abort); clearTimeout(timer);
+        if (modal?.open) modal.close();
+      };
+      const abort = () => {
+        target.postMessage({ kind: "agentjit-cancel-v2", id }, tours);
+        cleanup(); reject(new Error("Execution cancelled."));
+      };
+      const receive = (e: MessageEvent) => {
+        if (e.origin !== tours || e.source !== target || e.data?.kind !== "agentjit-result-v2" || e.data.id !== id) return;
+        cleanup(); resolve(e.data.report as RunReport);
+      };
+      const timer = setTimeout(() => { abort(); }, 95_000);
+      window.addEventListener("message", receive);
+      modal?.addEventListener("close", abort, { once: true });
+      signal.addEventListener("abort", abort, { once: true });
+      if (signal.aborted) return abort();
+      target.postMessage({ kind: "agentjit-run-v2", id, program, input, grants }, tours);
+    });
+  }
   function open() {
     dialog.current?.showModal();
     frame.current?.contentDocument?.querySelector("#assistant")?.scrollIntoView();
@@ -100,11 +134,13 @@ function App() {
       window.scrollTo(0, 0);
     };
     const receive = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      const guest = e.origin === location.origin && e.source === frame.current?.contentWindow;
+      const tour = e.origin === tours && e.source === toursFrame.current?.contentWindow;
+      if (!guest && !tour) return;
       if (e.data?.kind === "agentjit-ready") return refresh();
       if (e.data?.kind !== "agentjit-trace") return;
       try {
-        add({ trace: importTrace(e.data.json), source: "Guesthouse" });
+        add({ trace: importTrace(e.data.json), source: tour ? "Harbor Tours" : "Guesthouse" });
         notify("Trace captured. Open Trace inspector to view it.");
       } catch {
         notify("The recorder returned an invalid trace.");
@@ -190,6 +226,9 @@ function App() {
             <Bot />
             Agent console
           </button>
+          <button onClick={() => toursDialog.current?.showModal()}>
+            <Bot /> Tours console
+          </button>
         </header>
         <main>
           {!storage && <div className="error">Browser storage unavailable. Saving programs is disabled.</div>}
@@ -212,7 +251,7 @@ function App() {
                   key={records.map((r) => r.trace.executionId).join()}
                   records={records}
                   save={save}
-                  run={(workflow) => run({ workflow, id: "draft", name: "Compiled draft", at: 0 })}
+                  run={(workflow, sampleInput) => run({ workflow, sampleInput, id: "draft", name: "Compiled draft", at: 0 })}
                 />
               </Activity>
             )}
@@ -237,6 +276,7 @@ function App() {
                 choose={choose}
                 append={append}
                 host={host}
+                runSchema={runSchema}
                 review={(show) => (show ? open() : dialog.current?.close())}
               />
             )}
@@ -263,6 +303,14 @@ function App() {
             "Enable Record AgentJIT traces below before sending a message. Provider charges may apply."}
         </p>
         <iframe ref={frame} title="Tidewhistle Guesthouse" src="/#assistant" onLoad={refresh} />
+      </dialog>
+      <dialog ref={toursDialog} className="console" aria-label="Harbor Tours agent console">
+        <div className="bar">
+          <h2>Harbor Tours agent</h2>
+          <button className="icon" aria-label="Close Tours console" onClick={() => toursDialog.current?.close()}><X /></button>
+        </div>
+        <p className="hint">Enable recording before sending a message. Provider charges may apply.</p>
+        <iframe ref={toursFrame} title="Harbor Tours" src={tours + "/#assistant"} />
       </dialog>
       <dialog ref={docs} aria-label="Quick guide">
         <div className="bar">

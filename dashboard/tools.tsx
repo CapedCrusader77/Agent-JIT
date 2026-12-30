@@ -11,12 +11,16 @@ import {
   CircleStop,
 } from "lucide-react";
 import { importTrace } from "../packages/trace-recorder";
-import { importWorkflow, resolveArgs } from "../packages/workflow-ir";
+import { resolveArgs } from "../packages/workflow-ir";
+import { demoCatalog } from "../packages/schema-compiler/catalog";
+import type { Grant } from "../packages/schema-compiler/report";
+import type { RunReport } from "../packages/runtime/session";
 import {
   buildInput,
   clock,
   download,
   fields,
+  importProgram,
   fmt,
   type Entry,
   type Host,
@@ -87,7 +91,7 @@ export function Inspector({
           label="Import trace"
           read={async (text) => {
             const trace = importTrace(text);
-            add({ trace, source: "Imported" });
+            add({ trace, source: "Imported · provenance unverified" });
             set(trace.executionId);
             select("");
           }}
@@ -207,7 +211,7 @@ export function Library({
         <FileButton
           label="Import workflow"
           read={async (text, name) =>
-            save(name.replace(/\.json$/, "").slice(0, 60) || "Imported", importWorkflow(text))
+            save(name.replace(/\.json$/, "").slice(0, 60) || "Imported", importProgram(text))
           }
         />
       </Head>
@@ -269,6 +273,7 @@ export function Runner({
   chosen,
   choose,
   host,
+  runSchema,
   append,
   review,
 }: {
@@ -276,10 +281,32 @@ export function Runner({
   chosen: Saved;
   choose: (s: Saved) => void;
   host?: Host;
+  runSchema: (program: unknown, input: unknown, grants: Grant[], signal: AbortSignal) => Promise<RunReport>;
   append: (entry: Entry) => void;
   review: (open: boolean) => void;
 }) {
-  const defs = fields(chosen.workflow);
+  const defs = chosen.workflow.version === 1 ? fields(chosen.workflow) : [];
+  const [schemaInput, setSchemaInput] = useState<Record<string, unknown>>(() =>
+    chosen.sampleInput && typeof chosen.sampleInput === "object" && !Array.isArray(chosen.sampleInput)
+      ? structuredClone(chosen.sampleInput) as Record<string, unknown> : {});
+  const [rawInput, setRawInput] = useState(() => JSON.stringify(schemaInput, null, 2));
+  const [approved, setApproved] = useState<number[]>([]);
+  const calls = chosen.workflow.version === 2
+    ? chosen.workflow.steps.flatMap((s, i) => s.op === "call" ? [{ tool: s.tool, i, origin: demoCatalog[s.tool]?.origin }] : []) : [];
+  const schemaFields: { path: string[]; value: unknown }[] = [];
+  function collect(value: unknown, path: string[]) {
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      Object.entries(value).forEach(([k, v]) => collect(v, [...path, k]));
+    } else if (path.length && ["string", "number", "boolean"].includes(typeof value)) schemaFields.push({ path, value });
+  }
+  collect(schemaInput, []);
+  function changeSchemaField(path: string[], value: unknown) {
+    const next = structuredClone(schemaInput);
+    let cursor = next;
+    for (const key of path.slice(0, -1)) cursor = cursor[key] as Record<string, unknown>;
+    cursor[path.at(-1)!] = value;
+    setSchemaInput(next); setRawInput(JSON.stringify(next, null, 2)); setApproved([]);
+  }
   const [values, setValues] = useState(() => defs.map((f) => f.value));
   const [form, setForm] = useState(false);
   const [help, setHelp] = useState(false);
@@ -292,11 +319,15 @@ export function Runner({
     set(undefined);
     wait(controller);
     try {
-      const input = buildInput(defs, values);
-      resolveArgs(chosen.workflow.steps[0].args, input);
-      if (form) review(true);
+      const input = chosen.workflow.version === 1 ? buildInput(defs, values) : JSON.parse(rawInput);
+      if (chosen.workflow.version === 1) resolveArgs(chosen.workflow.steps[0].args, input);
+      if (chosen.workflow.version === 2 && (!calls.length || calls.some(c => !c.origin || !approved.includes(c.i))))
+        throw new Error("Approve every reviewed read before running.");
+      if (form && chosen.workflow.version === 1) review(true);
       const at = Date.now();
-      const report = await host!.run(chosen.workflow, input, {
+      const report = chosen.workflow.version === 2
+        ? await runSchema(chosen.workflow, input, calls.map(c => ({ tool: c.tool, origin: c.origin! })), controller.signal)
+        : await host!.run(chosen.workflow, input, {
         signal: controller.signal,
         prepareForm: form,
         offerFallback: help,
@@ -305,21 +336,22 @@ export function Runner({
       append(entry);
       set(entry);
     } catch {
-      fail("Check your input dates and guest count, then verify the guesthouse is available.");
+      fail("Check the input, required read approvals, and native site availability.");
     } finally {
       wait(undefined);
+      setApproved([]);
       if (form) review(false);
     }
   }
   const result = current?.report;
   return (
     <>
-      <Head title="Workflow runner" sub="Execute a validated workflow against the mounted guesthouse." />
+      <Head title="Workflow runner" sub="Execute a validated workflow against its reviewed native site." />
       <div className="split">
         <article>
           <div className="bar">
             <h2>Configuration</h2>
-            <code>IR v1</code>
+            <code>IR v{chosen.workflow.version}</code>
           </div>
           <form
             className="pad stack"
@@ -356,6 +388,40 @@ export function Runner({
                 />
               </label>
             ))}
+            {chosen.workflow.version === 2 && (
+              <>
+                {schemaFields.map(({ path, value }) => (
+                  <label key={path.join(".")}>
+                    {path.join(".")}
+                    <input disabled={!!pending} type={typeof value === "number" ? "number" :
+                      typeof value === "boolean" ? "checkbox" : /^\d{4}-\d\d-\d\d$/.test(String(value)) ? "date" : "text"}
+                      checked={typeof value === "boolean" ? value : undefined}
+                      value={typeof value === "boolean" ? undefined : String(value)}
+                      onChange={e => changeSchemaField(path, typeof value === "number" ? Number(e.target.value) :
+                        typeof value === "boolean" ? e.target.checked : e.target.value)} />
+                  </label>
+                ))}
+                <details>
+                  <summary>Task input JSON</summary>
+                  <textarea aria-label="Task input JSON" value={rawInput} disabled={!!pending}
+                    onChange={e => { setRawInput(e.target.value); setApproved([]); }} />
+                  <button type="button" onClick={() => {
+                    try { setSchemaInput(JSON.parse(rawInput)); setApproved([]); } catch { fail("Invalid task input JSON."); }
+                  }}>Apply input fields</button>
+                </details>
+                <fieldset>
+                  <legend>Approve native reads for this run</legend>
+                  {calls.map(c => (
+                    <label className="row" key={c.i}>
+                      <input type="checkbox" disabled={!!pending || !c.origin} checked={approved.includes(c.i)}
+                        onChange={e => setApproved(e.target.checked ? [...approved, c.i] : approved.filter(i => i !== c.i))} />
+                      {c.tool} · {c.origin ?? "Unreviewed tool"}
+                    </label>
+                  ))}
+                </fieldset>
+              </>
+            )}
+            {chosen.workflow.version === 1 && <>
             <label className="row">
               <input
                 type="checkbox"
@@ -377,13 +443,15 @@ export function Runner({
               </label>
             )}
             <p>Both options require separate approval. No booking is placed.</p>
+            </>}
             {pending ? (
               <button type="button" onClick={() => pending.abort()}>
                 <CircleStop />
                 Cancel execution
               </button>
             ) : (
-              <button className="primary" disabled={!host}>
+              <button className="primary" disabled={chosen.workflow.version === 1 ? !host :
+                !calls.length || calls.some(c => !c.origin || !approved.includes(c.i))}>
                 <Play />
                 Run workflow
               </button>
@@ -411,6 +479,7 @@ export function Runner({
                 {result.message}
                 {result.advice && <p>{result.advice}</p>}
                 {result.output && <Json data={result.output} />}
+                {result.schemaOutput !== undefined && <Json data={result.schemaOutput} />}
                 <details>
                   <summary>Execution log</summary>
                   <Json data={result.events} />

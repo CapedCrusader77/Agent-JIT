@@ -1,16 +1,39 @@
 import { useState } from "react";
 import { Background, Controls, ReactFlow, Position } from "@xyflow/react";
 import { ArrowRight, Braces, Download, Network, Save, Workflow as Flow, Play } from "lucide-react";
-import { compileWorkflow, type Example } from "../packages/compiler";
-import { dataflow } from "../packages/compiler/dataflow";
+import { compileProgram, type Program, type Evidence } from "../packages/schema-compiler";
+import { demoCatalog } from "../packages/schema-compiler/catalog";
+import { normalizeRecording } from "./normalize";
 import { download, fmt, pretty, type Recording } from "./model";
 import { Head, Json } from "./overview";
-import type { Workflow } from "../packages/workflow-ir";
 import "@xyflow/react/dist/style.css";
 
-export function Graph({ program }: { program: Workflow }) {
+function dataflow(program: Program) {
+  const nodes: { id: string; kind: string }[] = [];
+  const edges: { from: string; to: string; field: string }[] = [];
+  const input = (path: string[]) => {
+    const id = "input:" + JSON.stringify(path);
+    if (!nodes.some(n => n.id === id)) nodes.push({ id, kind: "input" });
+    return id;
+  };
+  program.steps.forEach((step, i) => {
+    const id = "step:" + i;
+    if (step.op === "select") edges.push({ from: "step:" + step.call, to: id, field: step.list + "." + step.by });
+    else for (const [name, b] of Object.entries(step.args)) {
+      if (b.source === "input") edges.push({ from: input(b.path), to: id, field: name });
+      if (b.source === "offset") {
+        edges.push({ from: input(b.date), to: id, field: name + " date" });
+        edges.push({ from: input(b.days), to: id, field: name + " days" });
+      }
+      if (b.source === "field") edges.push({ from: "step:" + b.selection, to: id, field: name + "." + b.field });
+    }
+    nodes.push({ id, kind: step.op });
+  });
+  return { nodes, edges };
+}
+export function Graph({ program }: { program: Program }) {
   const graph = dataflow(program);
-  const [focus, select] = useState("search");
+  const [focus, select] = useState("step:0");
   const level = new Map<string, number>();
   for (const n of graph.nodes)
     level.set(
@@ -21,11 +44,9 @@ export function Graph({ program }: { program: Workflow }) {
     const col = level.get(n.id)!;
     const peers = graph.nodes.filter((x) => level.get(x.id) === col);
     const text =
-      n.kind === "input"
-        ? JSON.parse(n.id.slice(6)).join(".")
-        : n.id.startsWith("arg:")
-          ? n.id.slice(4)
-          : n.id;
+      n.kind === "input" ? JSON.parse(n.id.slice(6)).join(".") :
+        program.steps[Number(n.id.slice(5))]?.op === "call"
+          ? (program.steps[Number(n.id.slice(5))] as Extract<Program["steps"][number], { op: "call" }>).tool : n.id;
     const offset = n.id === "choice" || n.id === "room" ? -116 : n.id === "arg:checkOut" ? -82 : 0;
     return {
       id: n.id,
@@ -71,7 +92,7 @@ export function Graph({ program }: { program: Workflow }) {
         <div className="eyebrow">Selected node · {focus}</div>
         <Json
           data={{
-            instruction: program.steps.find((s) => ("id" in s ? s.id : "return") === focus),
+            instruction: focus.startsWith("step:") ? program.steps[Number(focus.slice(5))] : undefined,
             dependencies: graph.edges.filter((e) => e.to === focus || e.from === focus),
           }}
         />
@@ -79,17 +100,18 @@ export function Graph({ program }: { program: Workflow }) {
     </>
   );
 }
-type Build = Awaited<ReturnType<typeof compileWorkflow>> & { ms: number };
+type Build = { workflow: Program; ms: number; trainingCount: number; heldOutCount: number; heldOutToolCalls: number; input: unknown };
 export default function Studio({
   records,
   save,
   run,
 }: {
   records: Recording[];
-  save: (name: string, w: Workflow) => Promise<void>;
-  run: (w: Workflow) => void;
+  save: (name: string, w: Program, input?: unknown) => Promise<void>;
+  run: (w: Program, input?: unknown) => void;
 }) {
   const [labels, setLabels] = useState(() => records.map((r) => pretty(r.input) ?? "{}"));
+  const [outputs, setOutputs] = useState(() => records.map(r => r.output === undefined ? "" : pretty(r.output)));
   const [roles, setRoles] = useState<string[]>(() =>
     records.map((r, i) =>
       r.source === "Scripted test" ? (i === records.length - 1 ? "Holdout" : "Training") : "Skip",
@@ -110,15 +132,16 @@ export default function Studio({
     reset();
     setPending(true);
     try {
-      const examples = (role: string): Example[] =>
-        records.flatMap(({ trace }, i) =>
-          roles[i] === role ? [{ trace, input: JSON.parse(labels[i]!) }] : [],
+      const examples = (role: string): Evidence[] =>
+        records.flatMap((record, i) =>
+          roles[i] === role ? [normalizeRecording(record, JSON.parse(labels[i]!), outputs[i]?.trim() ? JSON.parse(outputs[i]!) : undefined)] : [],
         );
       const training = examples("Training"),
         heldOut = examples("Holdout");
       const start = performance.now();
-      const result = await compileWorkflow(training, heldOut);
-      setBuild({ ...result, ms: performance.now() - start });
+      const workflow = await compileProgram(training, heldOut, demoCatalog);
+      setBuild({ workflow, ms: performance.now() - start, trainingCount: training.length,
+        heldOutCount: heldOut.length, heldOutToolCalls: heldOut.reduce((n, e) => n + e.calls.length, 0), input: heldOut[0]!.input });
     } catch (e) {
       setError(
         e instanceof SyntaxError
@@ -146,8 +169,7 @@ export default function Studio({
             <code>{records.length} traces</code>
           </div>
           <p className="hint">
-            Provide the original typed input for each trace. Select at least two training runs and one
-            holdout.
+            Provide the original typed input for each trace. Select at least two training runs and one holdout. Only reviewed native receipts are supported.
           </p>
           <div className="scroller">
             {records.map(({ trace, source }, i) => (
@@ -172,6 +194,7 @@ export default function Studio({
                   </select>
                 </div>
                 {roles[i] !== "Skip" && (
+                  <>
                   <textarea
                     disabled={pending}
                     aria-label={"Task input " + (i + 1)}
@@ -183,6 +206,14 @@ export default function Studio({
                       setLabels(labels.map((v, j) => (i === j ? e.target.value : v)));
                     }}
                   />
+                  {records[i]!.trace.origin.includes("localhost") || records[i]!.trace.spans.some(s => s.kind === "tool" && s.name === "website_find_departures") ? (
+                    <label>
+                      Observed structured goal (JSON)
+                      <textarea aria-label={"Observed goal " + (i + 1)} value={outputs[i]} placeholder={'"tour-id"'}
+                        onChange={e => { reset(); setOutputs(outputs.map((v, j) => j === i ? e.target.value : v)); }} />
+                    </label>
+                  ) : null}
+                  </>
                 )}
               </div>
             ))}
@@ -203,8 +234,8 @@ export default function Studio({
                   <code>{fmt(build.ms)} ms</code>
                 </div>
                 <div>
-                  {build.validation.trainingCount} training · {build.validation.heldOutCount} held out ·{" "}
-                  {build.validation.heldOutToolCalls} verified calls
+                  {build.trainingCount} training · {build.heldOutCount} held out ·{" "}
+                  {build.heldOutToolCalls} structurally checked held-out calls
                 </div>
                 <div className="row wrap">
                   <input
@@ -220,7 +251,7 @@ export default function Studio({
                     disabled={saved || !name.trim()}
                     onClick={async () => {
                       try {
-                        await save(name, build.workflow);
+                        await save(name, build.workflow, build.input);
                         setSaved(true);
                       } catch {
                         setError("Could not save to IndexedDB.");
@@ -234,14 +265,18 @@ export default function Studio({
                     <Download />
                     Export
                   </button>
-                  <button className="primary" onClick={() => run(build.workflow)}>
+                  <button className="primary" onClick={() => run(build.workflow, build.input)}>
                     <Play />
                     Run
                   </button>
                 </div>
                 <details>
                   <summary>Inferred parameters</summary>
-                  <Json data={build.workflow.steps[0].args} />
+                  <Json data={build.workflow.steps.filter(s => s.op === "call").map(s => s.args)} />
+                </details>
+                <details>
+                  <summary>Selection rules and dependencies</summary>
+                  <Json data={{ selections: build.workflow.steps.filter(s => s.op === "select"), ...dataflow(build.workflow) }} />
                 </details>
               </article>
               <article>
@@ -278,8 +313,8 @@ export default function Studio({
                 Infer bindings <ArrowRight /> Validate calls <ArrowRight /> Emit JSON
               </div>
               <p>
-                The default set includes three recorded training turns and one held-out turn from the scripted
-                browser test. All tool receipts came from the guesthouse.
+                The default set includes three scripted guesthouse training turns and one held-out turn.
+                Record Harbor Tours turns in its agent console and provide their observed structured goals to compile that family.
               </p>
               <p>Compile to inspect the inferred parameters, dependency graph and validation results.</p>
             </article>

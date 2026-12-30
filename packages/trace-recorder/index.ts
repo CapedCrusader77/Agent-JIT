@@ -1,7 +1,8 @@
 import {
-  guesthouse, MAX_DECISIONS, MAX_SPANS, quote, quoteArgs, quoteRef, search, searchArgs, searchRef,
-  toolName, tours, traceSchema, usage, usdCents, type Quote, type Search, type Span, type Trace,
+  guesthouse, tours, departuresRef, departureReceipt, departuresArgs, MAX_DECISIONS, MAX_SPANS, quote, quoteArgs, quoteRef, search, searchArgs, searchRef,
+  toolName, traceSchema, usage, usdCents, type Quote, type Search, type Span, type Trace,
 } from "./schema";
+import { projectDepartures } from "../schema-compiler/catalog";
 export { exportTrace, importTrace, traceSchema, guesthouse, tours, type Trace } from "./schema";
 
 // Structural subset of the starter, after boot() and the site's UI hooks.
@@ -26,7 +27,7 @@ type BusEvent = {
 };
 type Decision = Trace["consent"][number];
 type Tool = Extract<Span, { kind: "tool" }>;
-type Observation = Pick<Tool, "outcome" | "search" | "quote">;
+type Observation = Pick<Tool, "outcome" | "search" | "quote" | "departures">;
 const hosts = new Map(([guesthouse, tours] as const).map(origin => [new URL(origin).host, origin] as const));
 function site(host?: string): Span["origin"] {
   return hosts.get(host ?? "") ?? "unrecognized";
@@ -65,6 +66,13 @@ export function projectRead(action: string, args: unknown, result: unknown): Sea
 // receipt header, never the model call ID, dispatch order or result text.
 function observeReceipt(r: Receipt, args: unknown): Observation {
   if (r.status !== "succeeded") return { outcome: "unknown" };
+  if (r.action === departuresRef) {
+    try {
+      const input = departuresArgs.parse(args);
+      const departures = departureReceipt.parse({ args: input, result: projectDepartures(r.result, input.date) });
+      return { outcome: "returned", departures };
+    } catch { return { outcome: "unobserved" }; }
+  }
   if (r.action !== searchRef && r.action !== quoteRef) {
     const refused = r.result && typeof r.result === "object" && "ok" in r.result && r.result.ok === false;
     return { outcome: refused ? "refused" : "returned" };
@@ -83,7 +91,7 @@ class Turn {
   readonly receipts = new Map<string, Observation>();
   readonly consent: Decision[] = [];
   readonly executionId = crypto.randomUUID();
-  constructor(readonly id: string, readonly wall: number, readonly start: number) {}
+  constructor(readonly id: string, readonly wall: number, readonly start: number, readonly origin: typeof guesthouse | typeof tours) {}
 
   receipt(r: Receipt, plan: unknown) {
     if (this.receipts.size >= MAX_SPANS || !Array.isArray(plan) || plan.length !== 1) return;
@@ -151,7 +159,7 @@ class Turn {
     if (this.pending.size) throw new Error("Unfinished spans");
     const spans = [...this.spans.values()];
     return traceSchema.parse({
-      version: 1, executionId: this.executionId, runId: this.id, origin: guesthouse,
+      version: 1, executionId: this.executionId, runId: this.id, origin: this.origin,
       startedAt: this.wall, durationMs: e.durationMs, status: e.status,
       modelCallCount: spans.filter(s => s.kind === "model_call").length,
       spans, consent: this.consent,
@@ -162,9 +170,11 @@ class Turn {
 // One UI turn at a time. A recording failure discards the turn. It must
 // never turn a successful action into an error or cause a second dispatch.
 export function attachRecorder(engine: Engine, publish: (trace: Trace | null) => void) {
-  if (engine.top.base !== guesthouse || engine.top.network.name !== "tidewhistle_guesthouse" ||
+  const origin = engine.top.base;
+  if (!((origin === guesthouse && engine.top.network.name === "tidewhistle_guesthouse") ||
+        (origin === tours && engine.top.network.name === "marrow_point_harbor_tours")) ||
       typeof engine.onConsent !== "function" || typeof engine.onActionConfirm !== "function") {
-    throw new Error("Expected the mounted Tidewhistle example with consent UI");
+    throw new Error("Expected a reviewed mounted example with consent UI");
   }
   let turn: Turn | undefined;
   const active = new Set<string>();
@@ -179,7 +189,7 @@ export function attachRecorder(engine: Engine, publish: (trace: Trace | null) =>
         if (e.phase === "start") {
           active.add(e.id);
           if (active.size > 1) return discard();
-          turn = new Turn(e.id, e.wall, e.t);
+          turn = new Turn(e.id, e.wall, e.t, origin);
         } else if (e.phase === "end") {
           active.delete(e.id);
           if (turn?.id !== e.id) return;

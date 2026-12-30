@@ -959,6 +959,9 @@ pre {
   }
 }
 @media (max-width: 680px) {
+  header:after {
+    display: none;
+  }
   .crumb,
   .online,
   .crumb + b {

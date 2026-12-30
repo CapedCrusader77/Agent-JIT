@@ -6,6 +6,7 @@ import { offerHelp } from "../packages/agentic-web-adapter/fallback";
 import { mountRunner } from "./runner";
 import { resolveArgs, workflowSchema, type Workflow } from "../packages/workflow-ir";
 import { quoteRef } from "../packages/trace-recorder/schema";
+import { schemaReport, type Grant } from "../packages/schema-compiler/report";
 export { compileWorkflow } from "../packages/compiler";
 export { importWorkflow, exportWorkflow } from "../packages/workflow-ir";
 export { importTrace } from "../packages/trace-recorder";
@@ -103,6 +104,8 @@ export const bridge = {
   measure,
   run: (workflow: Workflow, input: unknown, options: Options) =>
     executeGuesthouse(JSON.parse(JSON.stringify(workflow)), JSON.parse(JSON.stringify(input)), options),
+  runSchema: (workflow: unknown, input: unknown, grants: Grant[], signal?: AbortSignal) =>
+    schemaReport(JSON.parse(JSON.stringify(workflow)), JSON.parse(JSON.stringify(input)), engine, grants, signal),
 };
 if (parent !== window) {
   Object.assign(window, { agentjitHost: bridge });

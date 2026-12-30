@@ -15,6 +15,7 @@ import {
 import { Head, History, Latency, Empty } from "./overview";
 import { resolveArgs } from "../packages/workflow-ir";
 import { searchPriceCents, type Trace } from "../packages/trace-recorder/schema";
+import { comparisonArtifact, comparisonReport, labels } from "./benchmark-report";
 
 // Never call a scripted, provider-unknown or unsuccessful trace a live baseline.
 // Use only a matching two-read trace. The quote is checked independently
@@ -43,6 +44,7 @@ function baseline(trace: Trace) {
     party: guests,
   };
   try {
+    if (original.workflow.version !== 1) return;
     resolveArgs(original.workflow.steps[0].args, input);
   } catch {
     return;
@@ -134,6 +136,31 @@ export default function Lab({
           </button>
         )}
       </Head>
+      <article>
+        <div className="bar wrap">
+          <h2>Versioned comparison</h2>
+          <button onClick={() => download("comparison-120", comparisonArtifact)}><Download /> Export raw comparison</button>
+        </div>
+        <p className="hint">
+          Synthetic 120-case regression artifact · {comparisonReport.generatedAt.slice(0, 10)}.
+          Correctness includes expected safe and compilation rejections. Task completion counts successful
+          executions among runtime cases. No live model results are included.
+        </p>
+        <div className="overflow">
+          <table>
+            <thead><tr>
+              <th>Mode</th><th>Applicable</th><th>Passed</th><th>Completed</th><th>Safe rejections</th><th>Expected compile rejections</th>
+              <th>Unexpected failures</th><th>Not applicable</th><th>Correctness</th><th>Task completion</th>
+            </tr></thead>
+            <tbody>{comparisonReport.modes.map(m => <tr key={m.mode}>
+              <td>{labels[m.mode]}</td><td>{m.applicable}</td><td>{m.correct}</td><td>{m.completed}</td><td>{m.safe}</td><td>{m.compilation}</td>
+              <td>{m.failed}</td><td>{m.na}</td>
+              <td>{m.correctnessRate === null ? "—" : fmt(m.correctnessRate) + "%"}</td>
+              <td>{m.completionRate === null ? "—" : fmt(m.completionRate) + "%"}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </article>
       {error && (
         <p className="error" role="alert">
           {error}

@@ -40,14 +40,19 @@ async function site(folder, host, record = false) {
     try {
       const schema = url === "/agentjit-schema.js";
       const inject = record && url === "/agentjit.js";
+      const toursInject = !record && url === "/agentjit-tours.js";
       const ui = record && url.startsWith("/dashboard/");
       const base = ui ? dashboard : root;
       const schemaBundle = join(import.meta.dirname, "../dist/agentjit-schema.js");
-      const file = await realpath(schema ? schemaBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
-      if (schema ? file !== schemaBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
+      const toursBundle = join(import.meta.dirname, "../dist/agentjit-tours.js");
+      const file = await realpath(schema ? schemaBundle : toursInject ? toursBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
+      if (schema ? file !== schemaBundle : toursInject ? file !== toursBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
       let body = await readFile(file);
       if (record && url === "/index.html") {
         body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
+      }
+      if (!record && url === "/index.html") {
+        body = body.toString().replace("</body>", '<script type="module" src="/agentjit-tours.js"></script></body>');
       }
       if (type === "application/json" || type.startsWith("text/")) {
         body = body.toString()

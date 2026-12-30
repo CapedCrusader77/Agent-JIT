@@ -32,18 +32,27 @@ test("inspect, compile, save and run a program with guesthouse reads", async ({ 
   await compile.click();
   await expect(page.getByRole("alert")).toContainText("holdout");
   await page.getByLabel("Role 4").selectOption("Holdout");
+  const first = page.getByLabel("Task input 1");
+  const second = page.getByLabel("Task input 2");
+  const original = await second.inputValue();
+  await second.fill(await first.inputValue());
+  await compile.click();
+  await expect(page.getByRole("alert")).toContainText("duplicate");
+  await second.fill(original);
   await compile.click();
   await expect(page.getByText("Validation passed")).toBeVisible();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await page.screenshot({ path: "test-results/studio.png", fullPage: true });
   await page.getByRole("button", { name: "JSON IR" }).click();
-  await expect(page.locator("main")).toContainText("ARG_MIN");
+  await expect(page.locator("main")).toContainText("select");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await nav(page, "Workflow library");
   await page.reload();
   await page.locator("article").filter({ hasText: "Room selection" }).getByText("Open runner").click();
   await page.getByLabel("nights").fill("4");
+  await page.getByLabel(/website_search_rooms/).check();
+  await page.getByLabel(/website_quote_stay/).check();
   await page.getByRole("button", { name: "Run workflow", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("0 model calls");
   await expect(page.getByRole("status")).toContainText("totalCents");
@@ -61,7 +70,7 @@ test("benchmark validates new results and renders on a phone", async ({ page }) 
   await page.getByLabel("Sample size").selectOption("12");
   await page.getByRole("button", { name: "Run benchmark" }).click();
   await expect(page.getByText("12/12 checks passed")).toBeVisible();
-  await expect(page.locator("tbody tr")).toHaveCount(12);
+  await expect(page.locator("article").filter({ has: page.getByRole("heading", { name: "Measured executions" }) }).locator("tbody tr")).toHaveCount(12);
   await expect(page.getByText("No matching model trace.", { exact: false })).toBeVisible();
   await nav(page, "Dashboard");
   await nav(page, "Benchmark lab");
@@ -81,7 +90,7 @@ test("runner respects native review and rejects an untrusted import", async ({ p
   await expect(page.getByRole("alert")).toContainText("Import failed");
   await expect(page.locator("article")).toHaveCount(1);
   await nav(page, "Workflow runner");
-  const site = page.frameLocator("iframe");
+  const site = page.frameLocator('iframe[title="Tidewhistle Guesthouse"]');
   const field = site.locator("#book-checkIn");
   const before = await field.inputValue();
   await page.getByLabel("Review filling the booking form").check();
@@ -117,7 +126,7 @@ test("agent console sends a recorded failed turn to the inspector", async ({ pag
   const errors = await open(page);
   await nav(page, "Trace inspector");
   await page.getByRole("button", { name: "Record trace" }).click();
-  const frame = page.frameLocator("iframe");
+  const frame = page.frameLocator('iframe[title="Tidewhistle Guesthouse"]');
   await frame.getByRole("checkbox", { name: /Record AgentJIT/ }).check();
   await frame.locator("body").evaluate(async (element) => {
     const site = element.ownerDocument.defaultView as unknown as {
@@ -125,7 +134,7 @@ test("agent console sends a recorded failed turn to the inspector", async ({ pag
     };
     await site.__nsweb.engine.runTurn("private-test").catch(() => undefined);
   });
-  await expect(page.locator("dialog.console")).toContainText("Trace captured");
+  await expect(page.locator("dialog.console[open]")).toContainText("Trace captured");
   await page.getByLabel("Close console").click();
   await expect(page.locator(".turn").first()).toContainText("Guesthouse");
   await expect(page.locator(".status")).toHaveText("error");

@@ -7,6 +7,7 @@ const define = {
 const config = { bundle: true, format: "esm", target: "es2022", minify: true, define };
 await Promise.all([
   build({ ...config, entryPoints: ["examples/guesthouse.ts"], outfile: "dist/agentjit.js" }),
+  build({ ...config, entryPoints: ["examples/tours.ts"], outfile: "dist/agentjit-tours.js" }),
   build({ ...config, entryPoints: ["examples/schema-api.ts"], outfile: "dist/agentjit-schema.js" }),
   build({
     ...config,

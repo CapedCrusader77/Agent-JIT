@@ -11,7 +11,7 @@
     "snapshot": "node scripts/snapshot.mjs",
     "evaluate": "node scripts/evaluate.mjs",
     "demo": "npm run build && node scripts/serve.mjs",
-    "test": "vitest run tests/recorder.test.ts tests/compiler.test.ts tests/schema-compiler.test.ts",
+    "test": "vitest run tests/recorder.test.ts tests/compiler.test.ts tests/schema-compiler.test.ts tests/native-v2.test.ts tests/benchmark-report.test.ts tests/live-evaluation.test.ts",
     "evaluate:compare": "node scripts/compare.mjs",
     "evaluate:live": "node scripts/live-evaluate.mjs",
     "deploy:prepare": "node scripts/prepare-deployment.mjs",

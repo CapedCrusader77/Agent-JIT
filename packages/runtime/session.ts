@@ -14,7 +14,7 @@ export interface Host {
 export type RunReport = {
   executionId: string; durationMs: number; modelCallCount: number;
   status: "completed" | "blocked" | "declined" | "cancelled" | "timeout" | "unknown" | "advice";
-  message: string; guard?: string; output?: Read; advice?: string;
+  message: string; guard?: string; output?: Read; schemaOutput?: unknown; advice?: string;
   events: { step: string; op: string; phase: string; atMs: number }[];
 };
 
