@@ -68,6 +68,7 @@ Stop the demo first so both ports are free. Run the browser checks sequentially.
 ```sh
 npm run check
 npm test
+npm run evaluate
 npm run test:browser
 npm run conformance
 ```
@@ -85,5 +86,7 @@ Inspect `test-results/keyless-run.json`, `test-results/compiled.workflow.json` a
 - [Version 1 schema](packages/trace-recorder/schema.ts) defines `Trace`, `exportTrace(trace)` and `importTrace(json)`. Import validates data and never runs it.
 - [Browser integration](examples/guesthouse.ts) attaches after the host's UI hooks. [Local server](scripts/serve.mjs) adds the module to the served guesthouse HTML in memory. The upstream checkout remains unchanged.
 - [Specification assessment and test results](docs/SPEC_COMPLIANCE.md) covers the official integration points and blockers. [Threat model](docs/THREAT_MODEL.md) explains what leaves the runtime and what stays private.
+- [Architecture](docs/ARCHITECTURE.md), [evaluation status](docs/EVALUATION.md), [benchmark boundaries](docs/BENCHMARKS.md), [deployment status](docs/DEPLOYMENT.md), and [limitations](docs/LIMITATIONS.md) describe the current implementation and evidence limits.
+- [Implementation audit](docs/IMPLEMENTATION_AUDIT.md) records current findings, severity, evidence, and release blockers. Its verified checks are from the current checkout; historical dashboard data and fixture-backed model runs are labeled separately.
 
 The demos and runtime come from the [official starter](https://github.com/cognizant-ai-labs/agentic-web/tree/7d00d2bb923befe3646601a513a8fcd0c816bb74). Their upstream licenses apply.

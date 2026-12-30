@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - name: Fetch pinned Agentic Web starter
+        run: |
+          git clone --filter=blob:none https://github.com/cognizant-ai-labs/agentic-web.git .upstream/agentic-web
+          git -C .upstream/agentic-web checkout --detach 7d00d2bb923befe3646601a513a8fcd0c816bb74
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npm run evaluate
+
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+
+      - run: npm run test:browser
+      - run: npm run conformance

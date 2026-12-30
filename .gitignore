@@ -4,4 +4,5 @@ dist/
 test-results/
 playwright-report/
 *.trace.json
+/benchmarks/results/latest.json
 .env*

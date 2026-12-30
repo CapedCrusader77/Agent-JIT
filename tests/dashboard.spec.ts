@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { guesthouse } from "../packages/trace-recorder/schema";
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -100,7 +101,7 @@ test("runner respects native review and rejects an untrusted import", async ({ p
 });
 
 test("agent console sends a recorded failed turn to the inspector", async ({ page }) => {
-  const origin = "http://127.0.0.1:8080";
+  const origin = guesthouse;
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();

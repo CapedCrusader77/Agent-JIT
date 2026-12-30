@@ -161,7 +161,8 @@ test("compiles browser traces and quotes unseen dates twice against changed inve
   }, examples);
   expect(compiled.workflow.steps[1].op).toBe("ARG_MIN");
   expect(compiled.validation.heldOutToolCalls).toBe(2);
-  expect(compiled.workflow).toEqual(JSON.parse(await readFile("examples/lowest-price.workflow.json", "utf8")));
+  const fixtureWorkflow = await readFile("examples/lowest-price.workflow.json", "utf8");
+  expect(compiled.workflow).toEqual(JSON.parse(fixtureWorkflow.replaceAll("http://127.0.0.1:8080", guesthouse)));
   await writeFile("test-results/compiled.workflow.json", JSON.stringify(compiled.workflow, null, 2));
 
   const input = { arrival: day(12), nights: 2, party: 1 };
@@ -201,7 +202,11 @@ test("compiles browser traces and quotes unseen dates twice against changed inve
 
 async function openRunner(page: Page) {
   await page.locator("#jit-summary").click();
-  await page.locator("#jit-file").setInputFiles("examples/lowest-price.workflow.json");
+  const workflow = (await readFile("examples/lowest-price.workflow.json", "utf8"))
+    .replaceAll("http://127.0.0.1:8080", guesthouse);
+  await page.locator("#jit-file").setInputFiles({
+    name: "lowest-price.workflow.json", mimeType: "application/json", buffer: Buffer.from(workflow),
+  });
   await expect(page.locator("#jit-status")).toContainText("loaded");
 }
 

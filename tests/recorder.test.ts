@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { TraceBus } from "../.upstream/agentic-web/skills/agentify-website/runtime/trace.js";
 import { attachRecorder, exportTrace, importTrace, projectRead, type Engine, type Trace } from "../packages/trace-recorder";
-import { guesthouse, MAX_SPANS, quoteRef, searchPriceCents, searchRef } from "../packages/trace-recorder/schema";
+import { guesthouse, tours, MAX_SPANS, quoteRef, searchPriceCents, searchRef } from "../packages/trace-recorder/schema";
 
 const origin = new URL(guesthouse).host;
 const secret = "private-input@example.org";
@@ -92,7 +92,7 @@ describe("TraceBus adapter", () => {
     const { onConsent, onActionConfirm } = engine;
     const detach = attachRecorder(engine, publish);
     const id = begin();
-    expect(await engine.onConsent({ kind: "network", peerOrigin: "localhost:8081" })).toBe("always");
+    expect(await engine.onConsent({ kind: "network", peerOrigin: new URL(tours).host })).toBe("always");
     expect(await engine.onActionConfirm([{ origin: guesthouse }])).toBe(false);
     await expect(engine.actions.execute([], onActionConfirm, "test")).rejects.toThrow("unknown outcome");
     expect(execute).toHaveBeenCalledTimes(1);

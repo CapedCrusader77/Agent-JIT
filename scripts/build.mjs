@@ -1,6 +1,10 @@
 import { build } from "esbuild";
 import { copyFile } from "node:fs/promises";
-const config = { bundle: true, format: "esm", target: "es2022", minify: true };
+const define = {
+  __AGENTJIT_GUESTHOUSE_ORIGIN__: JSON.stringify(process.env.AGENTJIT_GUESTHOUSE_ORIGIN ?? "http://127.0.0.1:8080"),
+  __AGENTJIT_TOURS_ORIGIN__: JSON.stringify(process.env.AGENTJIT_TOURS_ORIGIN ?? "http://localhost:8081"),
+};
+const config = { bundle: true, format: "esm", target: "es2022", minify: true, define };
 await Promise.all([
   build({ ...config, entryPoints: ["examples/guesthouse.ts"], outfile: "dist/agentjit.js" }),
   build({

@@ -52,19 +52,21 @@ The starter sets 4 remote attempts per turn, 1 per peer, 24 agent invocations an
 
 ## Verification and remaining checks
 
-The [official checker](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/README.md) requires Node 22+ and Chrome or Chromium. Run `npm run conformance` with ports 8080 and 8081 free. It builds the recorder, serves the examples and runs this command for each URL.
+The [official checker](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/README.md) requires Node 22+ and Chrome or Chromium. `npm run conformance` builds the app, serves both examples on local loopback origins (guesthouse defaults to port 18080 for this Windows environment; Harbor Tours uses 8081), then runs the local scripted checker against each site. The regular `npm run demo` still defaults to ports 8080 and 8081.
 
 ```sh
 node .upstream/agentic-web/conformance/check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only
 node .upstream/agentic-web/conformance/check_site.mjs http://localhost:8081/ --local-site --scripted-only
 ```
 
-Observed locally on Windows, Node 24.19 and Chrome 159. Recording defaults off in the checker. Playwright separately enables it.
+Observed locally on Windows, Node 24.15 and Chrome 159 on 2026-12-30. Recording defaults off in the checker. Playwright separately enables it.
 
 | Target | Official Stage 1 result | Qualifications |
 | --- | --- | --- |
 | Guesthouse with the recorder module | PASS | S2 warns for loopback HTTP. P2 skipped. |
 | Harbor Tours starter | PASS | S2 warns for loopback HTTP. P2 skipped. P4 warns about basket removal and could not verify the reservation actions after errors. |
+
+The repository pins the same upstream commit currently named by the upstream `main` branch at the time of this check (`7d00d2bb923befe3646601a513a8fcd0c816bb74`). The current [MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md) and [linking reference](https://github.com/cognizant-ai-labs/agentic-web/blob/main/skills/agentify-website/references/linking.md) were rechecked on 2026-12-30. The Playwright cross-origin read test passes after the local server rewrites both pinned demo origins, including Harbor Tours' bridge caller allowlist, in served text only. This local rewrite does not modify `.upstream/agentic-web`.
 
 The [Stage 1 criteria](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/README.md#how-stage-1-reads-the-spec) cover site discovery, manifest, CORS, network structure, references, grounding, private-context rules and secret checks. The page tests examine browser model execution, real model acceptance when configured, grounding, irreversible action review, partner consent and key handling. Stage 1 allows one agent, one site and a BYOK-only path. P5 can warn. A files-only run cannot yield an overall pass. Scripted checks substitute model replies, intercept MCP and do not exercise live partner calls.
 

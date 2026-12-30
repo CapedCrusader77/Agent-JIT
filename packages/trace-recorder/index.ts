@@ -2,7 +2,7 @@ import {
   guesthouse, MAX_DECISIONS, MAX_SPANS, quote, quoteArgs, quoteRef, search, searchArgs, searchRef,
   toolName, tours, traceSchema, usage, usdCents, type Quote, type Search, type Span, type Trace,
 } from "./schema";
-export { exportTrace, importTrace, traceSchema, type Trace } from "./schema";
+export { exportTrace, importTrace, traceSchema, guesthouse, tours, type Trace } from "./schema";
 
 // Structural subset of the starter, after boot() and the site's UI hooks.
 type Receipt = {
@@ -72,7 +72,9 @@ function observeReceipt(r: Receipt, args: unknown): Observation {
   const read = projectRead(r.action, args, r.result);
   if (!read) return { outcome: "unobserved" };
   const outcome = read.result.ok ? "returned" : "refused";
-  return read.action === searchRef ? { outcome, search: read } : { outcome, quote: read };
+  return read.action === searchRef
+    ? { outcome, search: read as Search }
+    : { outcome, quote: read as Quote };
 }
 
 class Turn {

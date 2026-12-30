@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+declare const __AGENTJIT_GUESTHOUSE_ORIGIN__: string | undefined;
+declare const __AGENTJIT_TOURS_ORIGIN__: string | undefined;
+
 export const MAX_SPANS = 256;
 export const MAX_DECISIONS = 64;
 const maxChars = 512 * 1024;
@@ -9,8 +12,14 @@ const spanId = z.string().regex(/^s\d{1,16}$/);
 
 // A reviewed data projection for the pinned Tidewhistle example. A new site
 // or a new payload needs its own review. Never serialize arbitrary tool data.
-export const guesthouse = "http://127.0.0.1:8080";
-export const tours = "http://localhost:8081";
+const guesthouseOrigin = typeof __AGENTJIT_GUESTHOUSE_ORIGIN__ === "undefined"
+  ? (typeof process === "undefined" ? undefined : process.env.AGENTJIT_GUESTHOUSE_ORIGIN)
+  : __AGENTJIT_GUESTHOUSE_ORIGIN__;
+const toursOrigin = typeof __AGENTJIT_TOURS_ORIGIN__ === "undefined"
+  ? (typeof process === "undefined" ? undefined : process.env.AGENTJIT_TOURS_ORIGIN)
+  : __AGENTJIT_TOURS_ORIGIN__;
+export const guesthouse = guesthouseOrigin ?? "http://127.0.0.1:8080";
+export const tours = toursOrigin ?? "http://localhost:8081";
 export const searchRef = `${guesthouse}/tidewhistle_guesthouse#search_rooms` as const;
 export const quoteRef = `${guesthouse}/tidewhistle_guesthouse#quote_stay` as const;
 const site = z.enum([guesthouse, tours, "unrecognized"]);

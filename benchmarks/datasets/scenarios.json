@@ -1,0 +1,1087 @@
+{
+  "version": 1,
+  "seed": "agentjit-eval-v1",
+  "count": 120,
+  "scenarios": [
+    {
+      "id": "AGJ-001",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2032-01-01",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-002",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-08",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-003",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-15",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-004",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-22",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-005",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-29",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-006",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-05",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-007",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-12",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-008",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-19",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-009",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-26",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-010",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-03-05",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-011",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-03-12",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-012",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-03-19",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-013",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-03-26",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-014",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-02",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-015",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-09",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-016",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-16",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-017",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-23",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-018",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-30",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-019",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-05-07",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-020",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-05-14",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-021",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-05-21",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-022",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-05-28",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-023",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-04",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-024",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-11",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-025",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-18",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-026",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-25",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-027",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-02",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-028",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-09",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-029",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-16",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-030",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-23",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-031",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-07-30",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-032",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-06",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-033",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-13",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-034",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-20",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-035",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-27",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-036",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-03",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-037",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-10",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-038",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-17",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-039",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-24",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-040",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-10-01",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-041",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-08",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-042",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-15",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-043",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-22",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-044",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-29",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-045",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-05",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-046",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-12",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-047",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-19",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-048",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-26",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-049",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-12-03",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-050",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-12-10",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-051",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2031-12-17",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-052",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2031-12-24",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-053",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2031-12-31",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-054",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-07",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-055",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-14",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-056",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-21",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-057",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-28",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-058",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-02-04",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-059",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-02-11",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-060",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-02-18",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-061",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-02-25",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-062",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-03",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-063",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-10",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-064",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-17",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-065",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-24",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-066",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-31",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-067",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-07",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-068",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-14",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-069",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-21",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-070",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-28",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-071",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-05",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-072",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-12",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-073",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-19",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-074",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-26",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-075",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-02",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-076",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-09",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-077",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-16",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-078",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-23",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-079",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-30",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-080",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-07-07",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-081",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-07-14",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-082",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-07-21",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-083",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-07-28",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-084",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-04",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-085",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-11",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-086",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-18",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-087",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-25",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-088",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-09-01",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-089",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-09-08",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-090",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-09-15",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-091",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-09-22",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-092",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-09-29",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-093",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-06",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-094",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-13",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-095",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-20",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-096",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-27",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-097",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-03",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-098",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-10",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-099",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-17",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-100",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-24",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-101",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-01",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-102",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-08",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-103",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-15",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-104",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-22",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-105",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-29",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-106",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-05",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-107",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-12",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-108",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-19",
+        "nights": 7,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-109",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-26",
+        "nights": 2,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-110",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-02-02",
+        "nights": 3,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-111",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-02-09",
+        "nights": 4,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-112",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-02-16",
+        "nights": 5,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-113",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-02-23",
+        "nights": 6,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-114",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-02",
+        "nights": 7,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-115",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-09",
+        "nights": 2,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-116",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-16",
+        "nights": 3,
+        "party": 4
+      }
+    },
+    {
+      "id": "AGJ-117",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-23",
+        "nights": 4,
+        "party": 1
+      }
+    },
+    {
+      "id": "AGJ-118",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-30",
+        "nights": 5,
+        "party": 2
+      }
+    },
+    {
+      "id": "AGJ-119",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-04-06",
+        "nights": 6,
+        "party": 3
+      }
+    },
+    {
+      "id": "AGJ-120",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-04-13",
+        "nights": 7,
+        "party": 4
+      }
+    }
+  ]
+}

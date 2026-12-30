@@ -47,6 +47,11 @@ async function site(folder, host, record = false) {
       if (record && url === "/index.html") {
         body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
       }
+      if (type === "application/json" || type.startsWith("text/")) {
+        body = body.toString()
+          .replaceAll("http://127.0.0.1:8080", guesthouseAddress.origin)
+          .replaceAll("http://localhost:8081", toursAddress.origin);
+      }
       // Match the official serve_site.mjs public artifact and sandbox policies.
       if (publicFiles.has(url)) res.setHeader("Access-Control-Allow-Origin", "*");
       if (url === "/runtime/sandbox-worker.js") {
@@ -64,13 +69,22 @@ async function listen(handler, host, port) {
   await once(createServer(handler).listen(port, host), "listening");
 }
 
-const guesthouse = await site("guesthouse_agentified", "127.0.0.1:8080", true);
-const tours = await site("harbor_tours_agentified", "localhost:8081");
-await listen(guesthouse, "127.0.0.1", 8080);
-await listen(tours, "127.0.0.1", 8081);
+function localOrigin(value, fallback, host) {
+  const url = new URL(value ?? fallback);
+  if (url.protocol !== "http:" || url.hostname !== host || url.pathname !== "/" || url.search || url.hash)
+    throw new Error(`Expected a local ${host} origin`);
+  return { origin: url.origin, host: url.host, port: Number(url.port) };
+}
+
+const guesthouseAddress = localOrigin(process.env.AGENTJIT_GUESTHOUSE_ORIGIN, "http://127.0.0.1:8080", "127.0.0.1");
+const toursAddress = localOrigin(process.env.AGENTJIT_TOURS_ORIGIN, "http://localhost:8081", "localhost");
+const guesthouse = await site("guesthouse_agentified", guesthouseAddress.host, true);
+const tours = await site("harbor_tours_agentified", toursAddress.host);
+await listen(guesthouse, "127.0.0.1", guesthouseAddress.port);
+await listen(tours, "127.0.0.1", toursAddress.port);
 try {
-  await listen(tours, "::1", 8081);
+  await listen(tours, "::1", toursAddress.port);
 } catch (error) {
   if (!["EAFNOSUPPORT", "EADDRNOTAVAIL"].includes(error.code)) throw error;
 }
-console.log("AgentJIT http://127.0.0.1:8080/dashboard/  •  Guesthouse http://127.0.0.1:8080/  •  Harbor Tours http://localhost:8081/");
+console.log(`AgentJIT ${guesthouseAddress.origin}/dashboard/  •  Guesthouse ${guesthouseAddress.origin}/  •  Harbor Tours ${toursAddress.origin}/`);

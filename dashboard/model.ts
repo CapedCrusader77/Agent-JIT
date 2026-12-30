@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { workflowSchema, addDays, type Workflow, type Path } from "../packages/workflow-ir";
-import { traceSchema, type Trace } from "../packages/trace-recorder";
+import { traceSchema, guesthouse, tours, type Trace } from "../packages/trace-recorder";
 import type { RunReport } from "../packages/runtime/session";
 import type { bridge } from "../examples/guesthouse";
 import example from "../examples/lowest-price.workflow.json";
@@ -19,10 +19,13 @@ export type Entry = {
   correct?: boolean;
   expected?: unknown;
 };
+const localFixture = (value: unknown) => JSON.parse(JSON.stringify(value)
+  .replaceAll("http://127.0.0.1:8080", guesthouse)
+  .replaceAll("http://localhost:8081", tours));
 export const original: Saved = {
   id: "builtin",
   name: "Lowest room price",
-  workflow: workflowSchema.parse(example),
+  workflow: workflowSchema.parse(localFixture(example)),
   at: 0,
 };
 export const reference = snapshot.rows.map((row) => ({
@@ -33,7 +36,7 @@ export const reference = snapshot.rows.map((row) => ({
 export const sourceLabel = "Chrome " + snapshot.browser.split(".")[0] + " · " + snapshot.today;
 export const recordings: Recording[] = [...captures.training, ...captures.heldOut].map((item) => ({
   input: item.input,
-  trace: traceSchema.parse(item.trace),
+  trace: traceSchema.parse(localFixture(item.trace)),
   source: "Scripted test",
 }));
 export const pretty = (value: unknown) => JSON.stringify(value, null, 2);
