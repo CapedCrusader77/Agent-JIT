@@ -5,4 +5,6 @@ test-results/
 playwright-report/
 *.trace.json
 /benchmarks/results/latest.json
+/benchmarks/results/comparison-latest.json
+/benchmarks/results/live-latest.json
 .env*

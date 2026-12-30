@@ -1,5 +1,7 @@
 # Compiling a guesthouse procedure
 
+This page describes the original v1 compiler. The independent schema compiler and its supported families are documented in [Schema compiler v2](SCHEMA_COMPILER.md).
+
 This prototype tests a specific question. Can we infer **which fresh search result supplied the next quote's room ID** when the room names, dates and prices change? The compiler uses a later tool call as observable evidence. It never reads an agent's reasoning or tries to reconstruct the final chat response.
 
 ## Reproduce the browser experiment

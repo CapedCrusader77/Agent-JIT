@@ -1,20 +1,26 @@
-# Deployment status
+# Deployment preparation
 
-## Current supported run mode
+The local demo continues to use configurable loopback origins. Set `AGENTJIT_GUESTHOUSE_ORIGIN` and `AGENTJIT_TOURS_ORIGIN` before both the build and local server when changing them. The local server accepts HTTP on its designated loopback hosts.
 
-The checked-in server is for local development and testing. It serves Tidewhistle at `http://127.0.0.1:8080/`, Harbor Tours at `http://localhost:8081/`, and the dashboard under `/dashboard/`. Hostnames and ports are part of the demo origin checks. Start with:
+## Prepare HTTPS sites
 
-```sh
-npm ci
-npm run demo
+Choose two distinct public HTTPS origins with no path. For example, in PowerShell:
+
+```powershell
+$env:AGENTJIT_GUESTHOUSE_ORIGIN = "https://guesthouse.example.com"
+$env:AGENTJIT_TOURS_ORIGIN = "https://tours.example.com"
+npm run deploy:prepare
+npm run deploy:verify
 ```
 
-The demo requires the pinned Agentic Web starter under `.upstream/agentic-web`. See the setup instructions in the [README](../README.md). `npm run build` creates local static bundles; it does not configure a production host.
+If a third Little Oven Pizza site is available, set `AGENTJIT_PIZZA_ORIGIN` to its HTTPS origin before preparation. Otherwise its peer entries are removed from the generated manifests, networks and bridge allowlists, and its sample HTML links are rendered as text. The command does not deploy any site.
 
-## Production readiness
+The output contains `dist/deployment/guesthouse`, `dist/deployment/tours`, and two nginx configuration templates. Each site is served at its origin root. The guesthouse includes the dashboard and both sites include the schema API. Rebuild when origins change. Source files in the pinned starter remain untouched.
 
-**Status: BLOCKED.** No production host, HTTPS origin, deployment pipeline, production manifest URLs, or production cross-origin policy is configured. The runtime adapter is intentionally tied to the local Tidewhistle demo. Do not publish this server directly or describe the application as production-ready.
+The generated nginx templates specify the root, certificate paths, public metadata CORS headers and worker policy. Adjust certificate paths and document roots for your host. Public manifests and network files allow cross-origin discovery. The upstream runtime retains its closed peer policy and visitor consent for peer calls. Serve JavaScript modules with a JavaScript MIME type and preserve the worker CSP. Review the upstream BYOK settings and use a spending-limited provider key if enabling live chat.
 
-Before a public deployment, choose and document a host and origin, build the supported website/runtime artifacts for that origin, verify every manifest and static asset URL, configure least-privilege CORS, and run the official conformance checker against the deployed HTTPS site without local or scripted-only flags. Verify graceful operation with no model key and test model credentials only through the upstream site's supported secure configuration. Keep real credentials out of the repository and CI.
+## Verification scope
 
-No external deployment or paid resource was created during this work.
+`npm run deploy:verify` opens the prepared sites at their configured HTTPS origins using intercepted local files. It checks native guesthouse and Tours reads, a denied permission, and a peer call declined and then approved using a scripted model. It simulates the generated public metadata headers. Chrome must be installed.
+
+After deploying to infrastructure you control, verify DNS and TLS, install and validate the nginx configuration, and run the official conformance checker against each actual HTTPS URL. Verify browser asset loading, peer consent, and native review on the real hosts. A real provider run needs separate authorization. Public hosting and live provider behavior remain unverified here.

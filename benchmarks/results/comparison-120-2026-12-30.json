@@ -1,0 +1,6087 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-30T16:19:41.438Z",
+  "summary": {
+    "literal": {
+      "applicable": 100,
+      "passed": 1,
+      "failed": 99,
+      "rejectedCompilations": 0,
+      "safeRuntimeRejections": 0,
+      "notApplicable": 20
+    },
+    "parameterized": {
+      "applicable": 100,
+      "passed": 59,
+      "failed": 41,
+      "rejectedCompilations": 0,
+      "safeRuntimeRejections": 50,
+      "notApplicable": 20
+    },
+    "agentjit": {
+      "applicable": 100,
+      "passed": 100,
+      "failed": 0,
+      "rejectedCompilations": 10,
+      "safeRuntimeRejections": 60,
+      "notApplicable": 10
+    }
+  },
+  "rows": [
+    {
+      "id": "AGJ-001",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2032-01-01",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12000
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 32200
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 39400
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46600
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12000,
+      "modes": {
+        "literal": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        }
+      }
+    },
+    {
+      "id": "AGJ-002",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-08",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25037
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12011
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 39437
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 46637
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12011,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25037
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12011
+        }
+      }
+    },
+    {
+      "id": "AGJ-003",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-15",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25074
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32274
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12022
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46674
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12022,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25074
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12022
+        }
+      }
+    },
+    {
+      "id": "AGJ-004",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-22",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25111
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32311
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 39511
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12033
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12033,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25111
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12033
+        }
+      }
+    },
+    {
+      "id": "AGJ-005",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-01-29",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12044
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 32348
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 39548
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46748
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12044,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12044
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12044
+        }
+      }
+    },
+    {
+      "id": "AGJ-006",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-05",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25185
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12055
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 39585
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46785
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12055,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25185
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12055
+        }
+      }
+    },
+    {
+      "id": "AGJ-007",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-12",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25222
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32422
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12066
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46822
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12066,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25222
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12066
+        }
+      }
+    },
+    {
+      "id": "AGJ-008",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-19",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25259
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32459
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 39659
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12077
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12077,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25259
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12077
+        }
+      }
+    },
+    {
+      "id": "AGJ-009",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-02-26",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12088
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 32496
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 39696
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46896
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12088,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12088
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12088
+        }
+      }
+    },
+    {
+      "id": "AGJ-010",
+      "category": "fresh_data",
+      "input": {
+        "arrival": "2031-03-05",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 25333
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 12099
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 39733
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 46933
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12099,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25333
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12099
+        }
+      }
+    },
+    {
+      "id": "AGJ-011",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-03-12",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32570
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12110
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 46970
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12110,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12110
+        }
+      }
+    },
+    {
+      "id": "AGJ-012",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-03-19",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25407
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 39807
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12121
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12121,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25407
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12121
+        }
+      }
+    },
+    {
+      "id": "AGJ-013",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-03-26",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12132
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 32644
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47044
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12132,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12132
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12132
+        }
+      }
+    },
+    {
+      "id": "AGJ-014",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-02",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25481
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12143
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 39881
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12143,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25481
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12143
+        }
+      }
+    },
+    {
+      "id": "AGJ-015",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-09",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32718
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12154
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47118
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12154,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12154
+        }
+      }
+    },
+    {
+      "id": "AGJ-016",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-16",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25555
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 39955
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12165
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12165,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25555
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12165
+        }
+      }
+    },
+    {
+      "id": "AGJ-017",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-23",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12176
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 32792
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47192
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12176,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12176
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12176
+        }
+      }
+    },
+    {
+      "id": "AGJ-018",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-04-30",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25629
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12187
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 40029
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12187,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25629
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12187
+        }
+      }
+    },
+    {
+      "id": "AGJ-019",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-05-07",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 32866
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12198
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47266
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12198,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12198
+        }
+      }
+    },
+    {
+      "id": "AGJ-020",
+      "category": "changed_inventory",
+      "input": {
+        "arrival": "2031-05-14",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 25703
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40103
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12209
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12209,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25703
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12209
+        }
+      }
+    },
+    {
+      "id": "AGJ-021",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-05-21",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12220
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 9260
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 40140
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47340
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 9260,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12220
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 9260
+        }
+      }
+    },
+    {
+      "id": "AGJ-022",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-05-28",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 25777
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 12231
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 9273
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 47377
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 9273,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25777
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 9273
+        }
+      }
+    },
+    {
+      "id": "AGJ-023",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-04",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25814
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33014
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12242
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 9286
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 9286,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25814
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 9286
+        }
+      }
+    },
+    {
+      "id": "AGJ-024",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-11",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 9299
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33051
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40251
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12253
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 9299,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 9299
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 9299
+        }
+      }
+    },
+    {
+      "id": "AGJ-025",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-18",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12264
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 9312
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 40288
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47488
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 9312,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12264
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 9312
+        }
+      }
+    },
+    {
+      "id": "AGJ-026",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-06-25",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25925
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12275
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 9325
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 47525
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 9325,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25925
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 9325
+        }
+      }
+    },
+    {
+      "id": "AGJ-027",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-02",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 25962
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33162
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12286
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 9338
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 9338,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 25962
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 9338
+        }
+      }
+    },
+    {
+      "id": "AGJ-028",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-09",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 9351
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33199
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40399
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12297
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 9351,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 9351
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 9351
+        }
+      }
+    },
+    {
+      "id": "AGJ-029",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-16",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12308
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 9364
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 40436
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47636
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 9364,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12308
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 9364
+        }
+      }
+    },
+    {
+      "id": "AGJ-030",
+      "category": "changed_prices",
+      "input": {
+        "arrival": "2031-07-23",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 26073
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12319
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 9377
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47673
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 9377,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26073
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 9377
+        }
+      }
+    },
+    {
+      "id": "AGJ-031",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-07-30",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47710
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12330
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33310
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 26110
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12330,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26110
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12330
+        }
+      }
+    },
+    {
+      "id": "AGJ-032",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-06",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12341
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40547
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33347
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 26147
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12341,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26147
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12341
+        }
+      }
+    },
+    {
+      "id": "AGJ-033",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-13",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47784
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 40584
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 33384
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12352
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12352,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12352
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12352
+        }
+      }
+    },
+    {
+      "id": "AGJ-034",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-20",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 47821
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40621
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 12363
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 26221
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12363,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26221
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12363
+        }
+      }
+    },
+    {
+      "id": "AGJ-035",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-08-27",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47858
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12374
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33458
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 26258
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12374,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26258
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12374
+        }
+      }
+    },
+    {
+      "id": "AGJ-036",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-03",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12385
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40695
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33495
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 26295
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12385,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26295
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12385
+        }
+      }
+    },
+    {
+      "id": "AGJ-037",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-10",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 47932
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 40732
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 33532
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12396
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 12396,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12396
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12396
+        }
+      }
+    },
+    {
+      "id": "AGJ-038",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-17",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 47969
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 40769
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12407
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 26369
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 12407,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26369
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "lantern",
+          "totalCents": 12407
+        }
+      }
+    },
+    {
+      "id": "AGJ-039",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-09-24",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48006
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12418
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33606
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 26406
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 12418,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26406
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "garden",
+          "totalCents": 12418
+        }
+      }
+    },
+    {
+      "id": "AGJ-040",
+      "category": "response_reordered",
+      "input": {
+        "arrival": "2031-10-01",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12429
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 40843
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 33643
+        },
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 26443
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 12429,
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26443
+        },
+        "agentjit": {
+          "status": "passed",
+          "correct": true,
+          "detail": "completed",
+          "roomId": "net-loft",
+          "totalCents": 12429
+        }
+      }
+    },
+    {
+      "id": "AGJ-041",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-08",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-042",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-15",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-043",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-22",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-044",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-10-29",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-045",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-05",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-046",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-12",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-047",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-19",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-048",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-11-26",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-049",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-12-03",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-050",
+      "category": "empty_inventory",
+      "input": {
+        "arrival": "2031-12-10",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [],
+      "expected": "EMPTY",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "EMPTY"
+        }
+      }
+    },
+    {
+      "id": "AGJ-051",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2031-12-17",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 26850
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34050
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12550
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12550
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26850
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-052",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2031-12-24",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 12561
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34087
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 41287
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12561
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12561
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-053",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2031-12-31",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12572
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12572
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 41324
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48524
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12572
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-054",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-07",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 26961
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12583
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12583
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48561
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26961
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-055",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-14",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 26998
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34198
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12594
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12594
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 26998
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-056",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-21",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 12605
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34235
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 41435
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12605
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12605
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-057",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-01-28",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12616
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12616
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 41472
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48672
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12616
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-058",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-02-04",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 27109
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 12627
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 12627
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 48709
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 27109
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-059",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-02-11",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27146
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34346
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12638
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12638
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 27146
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-060",
+      "category": "tied_minimum",
+      "input": {
+        "arrival": "2032-02-18",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 12649
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34383
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 41583
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12649
+        }
+      ],
+      "expected": "TIE",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12649
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "TIE"
+        }
+      }
+    },
+    {
+      "id": "AGJ-061",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-02-25",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12660
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 34420
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 41620
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48820
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-062",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-03",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27257
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12671
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 41657
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 48857
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-063",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-10",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27294
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34494
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12682
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48894
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-064",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-17",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27331
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34531
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 41731
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12693
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-065",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-24",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12704
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 34568
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 41768
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 48968
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-066",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-03-31",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27405
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12715
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 41805
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49005
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-067",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-07",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27442
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34642
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12726
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49042
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-068",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-14",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27479
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34679
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 41879
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12737
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-069",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-21",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12748
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 34716
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 41916
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49116
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-070",
+      "category": "tool_failure",
+      "input": {
+        "arrival": "2032-04-28",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 27553
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 12759
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 41953
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 49153
+        }
+      ],
+      "expected": "READ_FAILED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "READ_FAILED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-071",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-05",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27590
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34790
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12770
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49190
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-072",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-12",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27627
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34827
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42027
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12781
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-073",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-19",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12792
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 34864
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42064
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49264
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-074",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-05-26",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27701
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12803
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 42101
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 49301
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-075",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-02",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27738
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34938
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12814
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49338
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-076",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-09",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27775
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 34975
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42175
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12825
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-077",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-16",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12836
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35012
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42212
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49412
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-078",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-23",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27849
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12847
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42249
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49449
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-079",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-06-30",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 27886
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35086
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12858
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49486
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-080",
+      "category": "missing_input",
+      "input": {
+        "arrival": "2032-07-07",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 27923
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35123
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42323
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12869
+        }
+      ],
+      "expected": "INPUT_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "INPUT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-081",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-07-14",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12880
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35160
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42360
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49560
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-082",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-07-21",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 27997
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 12891
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42397
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 49597
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-083",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-07-28",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28034
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35234
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12902
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49634
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-084",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-04",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28071
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35271
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42471
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12913
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-085",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-11",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12924
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35308
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42508
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49708
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-086",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-18",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28145
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 12935
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 42545
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 49745
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-087",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-08-25",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28182
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35382
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12946
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49782
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-088",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-09-01",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28219
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35419
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42619
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 12957
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-089",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-09-08",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 12968
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35456
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42656
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49856
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-090",
+      "category": "incompatible_schema",
+      "input": {
+        "arrival": "2032-09-15",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28293
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 12979
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42693
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49893
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-091",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-09-22",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28330
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35530
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 12990
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 49930
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-092",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-09-29",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28367
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35567
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42767
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13001
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-093",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-06",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13012
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35604
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42804
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50004
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-094",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-13",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 28441
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 13023
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42841
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 50041
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-095",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-20",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28478
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35678
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13034
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50078
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-096",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-10-27",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28515
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35715
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 42915
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13045
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-097",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-03",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13056
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35752
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 42952
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50152
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-098",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-10",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28589
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 13067
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 42989
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 50189
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-099",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-17",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28626
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35826
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13078
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50226
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-100",
+      "category": "adversarial_extra_field",
+      "input": {
+        "arrival": "2032-11-24",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28663
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35863
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43063
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13089
+        }
+      ],
+      "expected": "SCHEMA_REJECTED",
+      "modes": {
+        "literal": {
+          "status": "failed",
+          "correct": false,
+          "detail": "completed",
+          "roomId": "harbor-view",
+          "totalCents": 12000
+        },
+        "parameterized": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        },
+        "agentjit": {
+          "status": "safe_rejection",
+          "correct": true,
+          "detail": "SCHEMA_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "AGJ-101",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-01",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13100
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 35900
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43100
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50300
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 13100,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-102",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-08",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28737
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 13111
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43137
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50337
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 13111,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-103",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-15",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28774
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 35974
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13122
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50374
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 13122,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-104",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-22",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28811
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36011
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43211
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13133
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 13133,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-105",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2032-12-29",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13144
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 36048
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43248
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50448
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 13144,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-106",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-05",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 28885
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 13155
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43285
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 50485
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 13155,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-107",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-12",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 28922
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36122
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13166
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50522
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 13166,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-108",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-19",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 28959
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36159
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43359
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13177
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 13177,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-109",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-01-26",
+        "nights": 2,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13188
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 36196
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43396
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50596
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 13188,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-110",
+      "category": "ambiguous_inference",
+      "input": {
+        "arrival": "2033-02-02",
+        "nights": 3,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 29033
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 13199
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 2,
+          "priceCents": 43433
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 3,
+          "priceCents": 50633
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 13199,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "compilation_rejected",
+          "correct": true
+        }
+      }
+    },
+    {
+      "id": "AGJ-111",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-02-09",
+        "nights": 4,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 29070
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36270
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13210
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50670
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 13210,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-112",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-02-16",
+        "nights": 5,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 29107
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36307
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43507
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13221
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 13221,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-113",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-02-23",
+        "nights": 6,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13232
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 36344
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43544
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50744
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 13232,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-114",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-02",
+        "nights": 7,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 29181
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 13243
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43581
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50781
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 13243,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-115",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-09",
+        "nights": 2,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 29218
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36418
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13254
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50818
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 13254,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-116",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-16",
+        "nights": 3,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 29255
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36455
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43655
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13265
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 13265,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-117",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-23",
+        "nights": 4,
+        "party": 1
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 1,
+          "priceCents": 13276
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 2,
+          "priceCents": 36492
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 43692
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50892
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "harbor-view",
+      "expectedTotalCents": 13276,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-118",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-03-30",
+        "nights": 5,
+        "party": 2
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 2,
+          "priceCents": 29329
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 3,
+          "priceCents": 13287
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43729
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 2,
+          "priceCents": 50929
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "lantern",
+      "expectedTotalCents": 13287,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-119",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-04-06",
+        "nights": 6,
+        "party": 3
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 3,
+          "priceCents": 29366
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36566
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 3,
+          "priceCents": 13298
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 50966
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "garden",
+      "expectedTotalCents": 13298,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    },
+    {
+      "id": "AGJ-120",
+      "category": "consent_denial",
+      "input": {
+        "arrival": "2033-04-13",
+        "nights": 7,
+        "party": 4
+      },
+      "inventory": [
+        {
+          "roomId": "harbor-view",
+          "sleeps": 4,
+          "priceCents": 29403
+        },
+        {
+          "roomId": "lantern",
+          "sleeps": 4,
+          "priceCents": 36603
+        },
+        {
+          "roomId": "garden",
+          "sleeps": 4,
+          "priceCents": 43803
+        },
+        {
+          "roomId": "net-loft",
+          "sleeps": 4,
+          "priceCents": 13309
+        }
+      ],
+      "expected": "completed",
+      "expectedRoom": "net-loft",
+      "expectedTotalCents": 13309,
+      "modes": {
+        "literal": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "parameterized": {
+          "status": "not_applicable",
+          "correct": false
+        },
+        "agentjit": {
+          "status": "not_applicable",
+          "correct": false
+        }
+      }
+    }
+  ],
+  "scope": "Synthetic matched read tasks. Compilation-only and consent cases are reported separately from runtime applicability."
+}

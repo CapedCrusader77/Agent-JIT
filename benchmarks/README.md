@@ -1,5 +1,7 @@
 # Deterministic evaluation artifacts
 
+Run `npm run evaluate:compare` for the matched three-mode comparison. The versioned raw result and interpretation are described in [Final validation](../docs/FINAL_VALIDATION.md). Run `npm run evaluate:live` for a provider dry run. See [Live evaluation](../docs/LIVE_EVALUATION.md) before authorizing requests.
+
 `datasets/scenarios.json` contains 120 versioned synthetic scenarios: ten each for fresh data, changed inventory, changed prices, reordered responses, empty inventory, tied minima, tool failures, missing input, incompatible schemas, adversarial extra fields, ambiguous compiler inference, and consent applicability.
 
 Run the fixture evaluation from the repository root:

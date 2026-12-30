@@ -38,11 +38,13 @@ async function site(folder, host, record = false) {
       return res.writeHead(404).end();
     }
     try {
+      const schema = url === "/agentjit-schema.js";
       const inject = record && url === "/agentjit.js";
       const ui = record && url.startsWith("/dashboard/");
       const base = ui ? dashboard : root;
-      const file = await realpath(inject ? bundle : join(base, ui ? url.slice(11) : url));
-      if (inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
+      const schemaBundle = join(import.meta.dirname, "../dist/agentjit-schema.js");
+      const file = await realpath(schema ? schemaBundle : inject ? bundle : join(base, ui ? url.slice(11) : url));
+      if (schema ? file !== schemaBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
       let body = await readFile(file);
       if (record && url === "/index.html") {
         body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');

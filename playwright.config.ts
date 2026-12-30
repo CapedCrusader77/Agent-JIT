@@ -7,5 +7,5 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.ts",
   use: { channel: "chrome", baseURL: process.env.AGENTJIT_GUESTHOUSE_ORIGIN },
-  webServer: { command: "npm run demo", url: process.env.AGENTJIT_GUESTHOUSE_ORIGIN + "/agentjit.js" },
+  globalSetup: "./scripts/playwright-setup.mjs",
 });

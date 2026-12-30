@@ -22,7 +22,7 @@ const end = (arrival: string, nights: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-function fixture(index: number, category = "fresh_data", chosen?: number, ambiguate = false) {
+export function fixture(index: number, category = "fresh_data", chosen?: number, ambiguate = false) {
   const arrival = end("2032-01-01", index * 3);
   const nights = 2 + index % 6;
   const guests = 1 + index % 4;
@@ -52,7 +52,7 @@ function fixture(index: number, category = "fresh_data", chosen?: number, ambigu
   return { input: { arrival, nights, party: guests }, args, search, quote };
 }
 
-function example(index: number, category = "fresh_data", chosen?: number, ambiguate = false): Example {
+export function example(index: number, category = "fresh_data", chosen?: number, ambiguate = false): Example {
   const f = fixture(index, category, chosen, ambiguate);
   const agent = { id: "s1", parent: "s0", kind: "agent" as const, origin: guesthouse, startMs: 0, durationMs: 6, status: "ok" as const };
   const base = { parent: "s1", origin: guesthouse, durationMs: 1, status: "ok" as const };

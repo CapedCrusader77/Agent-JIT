@@ -11,7 +11,11 @@
     "snapshot": "node scripts/snapshot.mjs",
     "evaluate": "node scripts/evaluate.mjs",
     "demo": "npm run build && node scripts/serve.mjs",
-    "test": "vitest run tests/recorder.test.ts tests/compiler.test.ts",
+    "test": "vitest run tests/recorder.test.ts tests/compiler.test.ts tests/schema-compiler.test.ts",
+    "evaluate:compare": "node scripts/compare.mjs",
+    "evaluate:live": "node scripts/live-evaluate.mjs",
+    "deploy:prepare": "node scripts/prepare-deployment.mjs",
+    "deploy:verify": "node scripts/verify-deployment.mjs",
     "test:browser": "playwright test",
     "conformance": "node scripts/check-sites.mjs"
   },

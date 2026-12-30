@@ -21,6 +21,10 @@ Compatible workflows can run without additional model calls while preserving saf
 
 Currently under development.
 
+The [schema compiler v2](docs/SCHEMA_COMPILER.md) also supports Harbor Tours departure selection using reviewed read contracts. The original dashboard and trace recorder remain available. See the [validation report](docs/FINAL_VALIDATION.md) for matched benchmark results, conformance findings and remaining blockers.
+
+Use `npm run evaluate:compare` for the three deterministic replay modes. The [optional provider command](docs/LIVE_EVALUATION.md) defaults to a dry run. [HTTPS deployment preparation](docs/DEPLOYMENT.md) creates local artifacts without publishing them.
+
 AgentJIT learns a read-only procedure from repeated browser turns on Cognizant's Tidewhistle Guesthouse example. It can compile a room search or a search followed by a quote. The program contains argument bindings and a selection rule. Each execution requests fresh results through the guesthouse's official runtime.
 
 **Automated proof** — with the starter and dependencies installed, run `npm run test:browser`. Chrome records three training examples and a separate holdout, then runs the exported workflow twice for the same unseen stay. The test changes a suite's price between runs and checks the chosen room changes without another model request. A separate test uses the unmodified model configuration with no key, blocks all external requests and checks all five instructions. See [compiler usage and limits](docs/COMPILER.md).

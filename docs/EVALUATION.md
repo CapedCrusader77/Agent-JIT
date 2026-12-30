@@ -1,5 +1,7 @@
 # Evaluation protocol and current evidence
 
+For the current matched literal, parameterized and inferred comparison, see [Final validation](FINAL_VALIDATION.md). The older v1 protocol below remains available as a regression reference. Optional live evaluation is documented in [Live evaluation](LIVE_EVALUATION.md).
+
 ## Reproduction commands
 
 Use Node.js 22.13+ and npm. The project imports a pinned Agentic Web starter revision (`7d00d2bb923befe3646601a513a8fcd0c816bb74`). Then run:
