@@ -1,6 +1,6 @@
 # Agent JIT
 
-AI agents often spend tokens solving tasks they have already solved before. Agent JIT aims to reduce this overhead by turning successful agent executions into reusable, parameterized programs.
+AI agents often spend tokens solving tasks they have already solved before. Agent  JIT aims to reduce this overhead by turning successful agent executions into reusable, parameterized programs.
 
 ## How it works
 
