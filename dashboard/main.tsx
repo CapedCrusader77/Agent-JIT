@@ -239,7 +239,6 @@ function App() {
           {visited.has("studio") && (
             <Activity mode={page === "studio" ? "visible" : "hidden"}>
               <Studio
-                key={records.map((r) => r.trace.executionId).join()}
                 records={records}
                 save={save}
                 run={(workflow, sampleInput) => {
@@ -326,8 +325,8 @@ function App() {
             This session to isolate your activity.
           </p>
           <p>
-            Compile the four scripted test recordings in Compiler studio. Save the program or run it
-            immediately. Workflow runner fetches current prices without a key.
+            Choose Guesthouse, Harbor Tours or Pizza in Compiler studio. Inspect the examples and holdout results,
+            then open the runner to request fresh reads. No provider key is needed for these examples.
           </p>
           <p>
             For live traces, configure a provider in Agent console, enable recording and ask for a search

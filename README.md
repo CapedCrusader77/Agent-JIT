@@ -27,7 +27,7 @@ Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://
 
 ## Use the application
 
-1. Open **Compiler studio** and select the supported example family. Inspect the examples, training and holdout roles, then compile. **Compile Pizza example** infers from synthetic, reviewed menu snapshots and holds out separate examples.
+1. Open **Compiler studio** and select Tidewhistle Guesthouse, Harbor Tours or Little Oven Pizza. Follow the walkthrough, inspect the recorded calls or synthetic menus and choose **Compile workflow**. Expand **Holdout results** to check what matched. **My traces** appears when you record or import a turn.
 2. Inspect the inferred bindings, selection rules, data dependencies and diagnostics. Save the validated workflow or open it in **Workflow runner**.
 3. Enter a new input and review the requested permissions. The runner retrieves fresh native data. Irreversible actions remain in the site's native review flow.
 4. To collect additional evidence, enable recording on the relevant demo site before a native agent turn. Live model turns may incur charges. Use synthetic task data and review the recorded evidence and structured inputs before compiling.

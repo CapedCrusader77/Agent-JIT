@@ -23,10 +23,22 @@ The comparison shows status, guard, latency and model calls. A benchmark check a
 
 ## Compile and run
 
-1. Open **Compiler studio**. The bundled guesthouse examples are scripted browser test recordings. Choose training and holdout roles and select **Compile workflow**.
-2. Inspect the inferred instructions, selection rules, dependency graph and any rejection message. Compilation needs at least two distinct training examples and a separate holdout.
-3. Open the draft in **Workflow runner** or save it to **Workflow library**. Review each requested permission before running. The runner retrieves fresh site data.
-4. Use **Tours console** to record native Harbor Tours turns. Enable recording before sending a request. In the studio supply the original structured inputs and the observed structured tour selection for each example. Select training and holdout roles for the Tours records and skip unrelated records. A successful Tours selection does not establish age eligibility.
+Choose a site in **Compiler studio** for a walkthrough. Each set uses the same v2 compiler. The play button on a site card compiles that set without running a site tool.
+
+| Guide | Evidence | Default split | Inferred task |
+| --- | --- | --- | --- |
+| Tidewhistle Guesthouse | Scripted Chrome recordings of native search and quote calls | 3 training, 1 holdout | Choose the cheapest available room and obtain its quote |
+| Harbor Tours | Projected departure reads from the local demo, labeled by lowest total price | 4 training, 2 holdouts | Return the cheapest fitting tour ID |
+| Little Oven Pizza | Synthetic menu snapshots with changing prices | 4 training, 2 holdouts | Select the cheapest menu item ID without changing the cart |
+
+1. Expand **Inspect tool calls** on an example to review the arguments and results. Change its role to Training, Holdout or Skip. Use two or more distinct training examples and at least one separate holdout.
+2. Select **Compile workflow**. **Holdout results** shows which tool calls and outputs matched. The compiler checks recorded results without contacting the sites or a model. These checks do not measure live model performance.
+3. To try a failure, change the goal of Harbor Tours example 5 to `"wrong"` and compile. Compare the observed and predicted IDs. **Review example 5** focuses the field. Restore the original goal or select **Reset set** to discard edits to this set. Other guides keep their edits until reload.
+4. Inspect the inferred parameters, selection rules, dependency graph or JSON IR. Open the draft in **Workflow runner** or save it to **Workflow library**. The guided Guesthouse and Tours workflows suggest a future date for fresh reads. Verify it and approve the listed permissions before running. A Tours selection does not establish age eligibility.
+
+**My traces** appears after recording or importing a turn. Use **Tours console** to record native Tours turns. Enable recording before sending a request. Supply original structured inputs and the observed goal for each example, including quotation marks around a string tour ID. Skip unrelated records. Keep consent events intact.
+
+To refresh the bundled Tours evidence, run `node scripts/capture-tours.mjs` in a second terminal while the default local demo is running. This uses an isolated Chrome context with GET requests restricted to the local Tours origin. It validates six projected reads and their price-based labels before replacing `dashboard/data/tours.json`. Dates and inventory can change. Rebuild the dashboard to use the new file.
 
 For additional guesthouse turns, use **Agent console** and enable recording before sending a request. The native site may require provider configuration and may charge for live requests. Use synthetic task data. The recorder projects reviewed fields and discards incomplete turns. Imported traces and workflows are untrusted and cannot establish provenance.
 

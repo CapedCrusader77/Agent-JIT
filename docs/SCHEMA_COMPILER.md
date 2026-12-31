@@ -14,6 +14,8 @@ The guesthouse family infers the selected room ID as the next quote's argument. 
 
 ## Execution boundary
 
+Compiler Studio separates JSON and dataset errors from inference and validation failures. For a failing receipt or replay, `EvidenceError` can identify the evidence ID, validation stage and zero-based call index. The studio displays the corresponding example and call numbers starting at one. A mismatched argument or output can include the observed and predicted values. These details stay local. A failed compilation emits no runnable program.
+
 Programs contain at most 16 instructions. References must point backward. The interpreter checks the complete graph, input paths, allowed tool effects and output before dispatch. It validates arguments and results, applies contextual guards and requires the host's permission callback for each call. The guesthouse quote guard checks the matching fresh search and price. No write or irreversible action can enter the IR.
 
 The [browser integration](../packages/schema-compiler/browser.ts) rechecks the mounted runtime, published network, local action effect and input schema before native dispatch. The host must provide permission UI and consent-aware dispatch. Importing a program does not establish that it was trained or approved.
