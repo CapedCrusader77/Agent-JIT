@@ -58,7 +58,22 @@ The v1 library entries remain executable through the v1 runner. Storage is versi
 
 **Benchmark lab** displays the [versioned matched comparison](../benchmarks/results/comparison-120-2026-12-30.json) and offers raw JSON export. The fixture comparison is deterministic and synthetic. Correctness includes successful tasks, expected safe runtime rejections and expected compilation rejections. Completion counts successful tasks only. Not-applicable scenarios are excluded. See the [validation report](FINAL_VALIDATION.md) for denominators.
 
-The session benchmark runs date-relative guesthouse cases against the local site. It measures execution and independently checks the selected room or expected guard. Browser timing depends on the machine. Session records and the bundled reference snapshot remain separate. Neither scripted model replies nor synthetic comparisons establish live model accuracy or cost savings.
+Open **Inspect failed fixture checks** below the table to see the mode, case ID, category, expected outcome and recorded result of a failed synthetic check. These failures belong to the versioned report. They do not affect the session benchmark.
+
+### Compare benchmark sessions
+
+1. Choose 6, 12 or 36 cases and select **Run benchmark**. Each case runs the compiled guesthouse workflow against the site. The reservation book independently supplies the expected lowest room and total, or the expected guard, after timing. An expected block passes the check and counts as guarded. Completion counts only completed runs.
+2. Run a second batch or compare with the pinned Chrome reference. The session selector retains the latest 20 local batches, rechecks and single agent comparisons in memory until reload. **Export results** saves the selected rows as JSON.
+3. Select **Compare sessions**, choose two distinct batches and use **Swap sessions** to reverse B minus A. The table shows the full sessions by default. **Matched only** limits both columns to the same workflow, arrival, night count and party size. Duplicate stays pair once in occurrence order. Dates are relative to the day of execution, so the reference may have no matches.
+4. Expand a matched stay for the two results. A pass turning into a failure with the same expectation is a regression. The reverse is a recovery. Changes to the expected room, price or guard appear separately. **Export** saves both source sessions, all and matched summaries, and the zero-based row indexes and latency difference for every pair.
+
+Rates use returned reports only. Check pass rate excludes unchecked reports. Total runtime sums individual execution durations, excluding inventory checks and time between executions. The p95 uses the nearest rank. Browser timing varies with machine and site state. Neither scripted model replies nor synthetic comparisons establish live model accuracy or cost savings.
+
+### Diagnose a failed check
+
+Select a segment above the charts or filter **Measured executions** by failed checks, passes or guards. The **Failed checks** panel shows the expected and observed results, runtime message, last recorded workflow step when available, and a suggested investigation. Open **Inspect execution** for the full report or a permission-reviewed rerun. **Recheck failed** runs fresh read-only checks for those inputs in a separate session. The original verdict stays attached to its original report.
+
+Stopping or leaving the lab interrupts the active batch. Only reports actually returned by the runtime are counted. An interrupted measurement identifies the missing case and preserves earlier results. Sessions with no reports cannot be compared.
 
 ## Reproduce
 

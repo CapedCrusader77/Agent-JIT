@@ -335,8 +335,9 @@ function App() {
             studio.
           </p>
           <p>
-            Benchmark lab checks fresh results against the reservation book. A comparison requires a matching
-            non-mock agent trace. Saved workflows and input presets persist in this browser. Run history clears on reload.
+              Benchmark lab checks fresh results against the reservation book. Compare sessions or inspect failed
+              checks. Only the agent comparison requires a matching non-mock trace. Saved workflows and input
+              presets persist in this browser. Run history and benchmark sessions clear on reload.
           </p>
           <button
             onClick={() => {

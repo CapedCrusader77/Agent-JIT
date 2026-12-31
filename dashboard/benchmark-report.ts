@@ -22,21 +22,22 @@ export function summarizeComparison(raw: unknown) {
   return {
     generatedAt,
     modes: modes.map(mode => {
-      let completed = 0, safe = 0, compilation = 0, failed = 0, na = 0, runtime = 0;
+      const failureIds: string[] = [];
+      let completed = 0, safe = 0, compilation = 0, na = 0, runtime = 0;
       for (const row of rows) {
         const o = row.modes[mode];
         if (o.status === "not_applicable") { na++; continue; }
         const compileCase = row.category === "ambiguous_inference";
         if (!compileCase) runtime++;
-        if (!o.correct || o.status === "failed") { failed++; continue; }
+        if (!o.correct || o.status === "failed") { failureIds.push(row.id); continue; }
         if (o.status === "passed" && !compileCase) completed++;
         else if (o.status === "safe_rejection" && !compileCase) safe++;
         else if (o.status === "compilation_rejected" && compileCase) compilation++;
-        else failed++;
+        else failureIds.push(row.id);
       }
       const applicable = rows.length - na;
       const correct = completed + safe + compilation;
-      return { mode, completed, safe, compilation, failed, na, runtime, applicable, correct,
+      return { mode, completed, safe, compilation, failed: failureIds.length, failureIds, na, runtime, applicable, correct,
         correctnessRate: applicable ? 100 * correct / applicable : null,
         completionRate: runtime ? 100 * completed / runtime : null };
     }),

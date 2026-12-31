@@ -35,6 +35,8 @@ import {
 import { clock, download, fmt, outcome, pretty, sourceLabel, stats, type Entry, type Saved } from "./model";
 import { checkInputs } from "./run-data";
 import { CompareButton } from "./comparison";
+import { CheckResult } from "./benchmark-check";
+import { diagnose, stayLabel } from "./benchmark-sessions";
 
 export const RunReview = createContext<{
   workflows: Saved[];
@@ -115,6 +117,7 @@ export function Details({ entry, close }: { entry: Entry; close: () => void }) {
           {report.message}
           {report.guard && <code> {report.guard}</code>}
         </div>
+        {entry.correct !== undefined && <CheckResult row={entry} />}
         <section>
           <h3>Task input</h3>
           <Json data={entry.input} />
@@ -154,7 +157,7 @@ export function Details({ entry, close }: { entry: Entry; close: () => void }) {
   );
 }
 
-export function History({ rows }: { rows: Entry[] }) {
+export function History({ rows, checks = false }: { rows: Entry[]; checks?: boolean }) {
   const [item, set] = useState<Entry>();
   if (!rows.length) return <Empty>No executions to show.</Empty>;
   return (
@@ -163,7 +166,7 @@ export function History({ rows }: { rows: Entry[] }) {
         <table>
           <thead>
             <tr>
-              <th>Workflow</th>
+              <th>{checks ? "Stay / check" : "Workflow"}</th>
               <th>Execution ID</th>
               <th>Status</th>
               <th>Source</th>
@@ -181,11 +184,13 @@ export function History({ rows }: { rows: Entry[] }) {
                   <td>
                     <button
                       className="link run-name"
-                      aria-label={row.name + " · " + report.executionId.slice(0, 8)}
+                      aria-label={(checks ? stayLabel(row.input) : row.name) + " · " + report.executionId.slice(0, 8)}
                     >
-                      <Workflow />
-                      {row.name}
+                      {checks ? stayLabel(row.input) : <><Workflow />{row.name}</>}
                     </button>
+                    {checks && <small className={row.correct === false ? "bad" : "check-verdict"}>
+                      {row.correct === false ? diagnose(row).issue : row.correct ? "Passed" : "Unchecked"}
+                    </small>}
                   </td>
                   <td>
                     <code>{report.executionId.slice(0, 8)}</code>
