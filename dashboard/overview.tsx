@@ -1,25 +1,5 @@
-import { createContext, useContext, useState, useId, type ReactNode } from "react";
-import {
-  X,
-  Play,
-  ArrowRight,
-  ArrowLeft,
-  ChevronRight,
-  Workflow,
-  Activity,
-  Cpu,
-  Timer,
-  Download,
-  Search,
-  ChartColumn,
-  ChartSpline,
-  Clock3,
-  CircleCheck,
-  ShieldAlert,
-  CircleDot,
-  ListFilter,
-  RotateCcw,
-} from "lucide-react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { X } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -63,13 +43,7 @@ export function Empty({ children }: { children: ReactNode }) {
 export function Status({ status }: { status: string }) {
   const ok = status === "completed" || status === "ok";
   const bad = status === "error" || status === "timeout" || status === "unknown";
-  const Icon = ok ? CircleCheck : bad ? CircleDot : ShieldAlert;
-  return (
-    <span className={"status " + (ok ? "good" : bad ? "bad" : "warn")}>
-      <Icon />
-      {status}
-    </span>
-  );
+  return <span className={"status" + (ok ? "" : bad ? " bad" : " warn")}>{status}</span>;
 }
 export function Details({ entry, close }: { entry: Entry; close: () => void }) {
   const { report } = entry;
@@ -113,7 +87,7 @@ export function Details({ entry, close }: { entry: Entry; close: () => void }) {
           </small>
           <code className="execution-id">{report.executionId}</code>
         </div>
-        <div className={report.status === "completed" ? "result-message" : "result-message warn"}>
+        <div className={report.status === "completed" ? undefined : "warn"}>
           {report.message}
           {report.guard && <code> {report.guard}</code>}
         </div>
@@ -134,11 +108,9 @@ export function Details({ entry, close }: { entry: Entry; close: () => void }) {
         </details>
         <div className="row wrap">
           <button className="primary" disabled={!workflow} onClick={reuse}>
-            <RotateCcw />
             Review rerun
           </button>
           <button onClick={() => download("execution", entry)}>
-            <Download />
             Export report
           </button>
         </div>
@@ -173,7 +145,6 @@ export function History({ rows, checks = false }: { rows: Entry[]; checks?: bool
               <th className="num">Model calls</th>
               <th className="num">Latency</th>
               <th className="num">Time</th>
-              <th aria-label="Inspect" />
             </tr>
           </thead>
           <tbody>
@@ -183,12 +154,12 @@ export function History({ rows, checks = false }: { rows: Entry[]; checks?: bool
                 <tr key={report.executionId} onClick={() => set(row)}>
                   <td>
                     <button
-                      className="link run-name"
+                      className="link"
                       aria-label={(checks ? stayLabel(row.input) : row.name) + " · " + report.executionId.slice(0, 8)}
                     >
-                      {checks ? stayLabel(row.input) : <><Workflow />{row.name}</>}
+                      {checks ? stayLabel(row.input) : row.name}
                     </button>
-                    {checks && <small className={row.correct === false ? "bad" : "check-verdict"}>
+                    {checks && <small className={row.correct === false ? "bad" : undefined}>
                       {row.correct === false ? diagnose(row).issue : row.correct ? "Passed" : "Unchecked"}
                     </small>}
                   </td>
@@ -203,9 +174,6 @@ export function History({ rows, checks = false }: { rows: Entry[]; checks?: bool
                   <td className="num">{fmt(report.durationMs)} ms</td>
                   <td className="num" title={new Date(row.at).toLocaleString()}>
                     {clock(row.at)}
-                  </td>
-                  <td>
-                    <ChevronRight />
                   </td>
                 </tr>
               );
@@ -229,25 +197,30 @@ function RunTip({ active, payload }: { active?: boolean; payload?: readonly { pa
   const item = active ? payload?.[0]?.payload : undefined;
   return item ? (
     <div className="tip">
-      <span>
-        Run #{item.run} · {item.status}
-      </span>
-      <b>{fmt(item.ms)} ms</b>
+      Run {item.run}: {fmt(item.ms)} ms, {item.status}
     </div>
   ) : null;
 }
 
-function Latency({ rows, line, p95 }: { rows: Entry[]; line: boolean; p95: number }) {
+function Latency({ rows, line }: { rows: Entry[]; line: boolean }) {
   const [item, set] = useState<Entry>();
-  const gradient = useId();
   const data = rows.map((r, i) => {
     const ms = r.report.durationMs;
     return { run: i + 1, ms, status: r.report.status, [outcome(r)]: ms };
   });
+  const { median, p95 } = stats(rows);
+  // The two labels would overlap when the values are close together.
+  const spread = p95 - median > 0.12 * Math.max(...data.map((d) => d.ms), 0);
+  const label = (name: string, ms: number) => ({
+    value: name + " " + fmt(ms),
+    position: "right" as const,
+    fill: "var(--dim)",
+    fontSize: 12,
+  });
   const Chart = line ? AreaChart : BarChart;
   return (
     <>
-      <div className="chart">
+      <div className={"chart" + (rows.length ? "" : " none")}>
         {!rows.length ? (
           <Empty>No timings available yet.</Empty>
         ) : (
@@ -255,32 +228,26 @@ function Latency({ rows, line, p95 }: { rows: Entry[]; line: boolean; p95: numbe
             {/* Resolve hover before a click in the same frame, including quick taps. */}
             <Chart
               data={data}
-              margin={{ left: 0, right: 10, top: 8, bottom: 2 }}
+              margin={{ left: 0, right: 76, top: 8, bottom: 0 }}
+              barCategoryGap="18%"
               throttledEvents={[]}
               onClick={(state) => {
                 if (state.isTooltipActive && state.activeTooltipIndex != null)
                   set(rows[Number(state.activeTooltipIndex)]);
               }}
             >
-              <defs>
-                <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--completed)" stopOpacity=".34" />
-                  <stop offset="100%" stopColor="var(--completed)" stopOpacity=".01" />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 4" />
+              <CartesianGrid vertical={false} stroke="var(--line)" />
               <XAxis
                 dataKey="run"
                 tick={{ fill: "var(--dim)" }}
                 tickLine={false}
-                axisLine={false}
-                tickMargin={10}
+                axisLine={{ stroke: "var(--edge)" }}
+                tickMargin={8}
                 minTickGap={22}
                 interval="preserveStartEnd"
-                tickFormatter={(n) => "#" + n}
               />
               <YAxis
-                width={62}
+                width={52}
                 tick={{ fill: "var(--dim)" }}
                 tickLine={false}
                 axisLine={false}
@@ -295,9 +262,9 @@ function Latency({ rows, line, p95 }: { rows: Entry[]; line: boolean; p95: numbe
               {line ? (
                 <Area
                   dataKey="ms"
-                  stroke="var(--accent)"
-                  strokeWidth={2.5}
-                  fill={"url(#" + gradient + ")"}
+                  stroke="var(--ink)"
+                  strokeWidth={1.5}
+                  fill="var(--hover)"
                   type="linear"
                   isAnimationActive={false}
                   dot={rows.length === 1}
@@ -310,13 +277,13 @@ function Latency({ rows, line, p95 }: { rows: Entry[]; line: boolean; p95: numbe
                     dataKey={key}
                     stackId="run"
                     fill={"var(--" + key + ")"}
-                    maxBarSize={26}
-                    radius={[3, 3, 0, 0]}
+                    maxBarSize={22}
                     isAnimationActive={false}
                   />
                 ))
               )}
-              <ReferenceLine y={p95} stroke="var(--purple)" strokeDasharray="5 4" strokeWidth={1.5} />
+              {spread && <ReferenceLine y={median} stroke="var(--dim)" label={label("median", median)} />}
+              <ReferenceLine y={p95} stroke="var(--dim)" strokeDasharray="4 4" label={label("p95", p95)} />
             </Chart>
           </ResponsiveContainer>
         )}
@@ -326,26 +293,26 @@ function Latency({ rows, line, p95 }: { rows: Entry[]; line: boolean; p95: numbe
   );
 }
 
+// The outcome rows double as the chart legend.
 function Metrics({ summary: s, count }: { summary: ReturnType<typeof stats>; count?: number }) {
-  const tiles = [
-    ...(count === undefined ? [] : [[Workflow, "Workflows", count, "teal"] as const]),
-    [Activity, "Executions", s.n, "blue"],
-    [Cpu, "Model calls", s.calls, "violet"],
-    [Timer, "Median latency", s.n ? fmt(s.median) : "—", "orange"],
-  ] as const;
+  const time = (ms: number) => (s.n ? fmt(ms) + " ms" : "—");
+  const lines: { label: string; value: ReactNode; swatch?: string }[] = [
+    ...(count === undefined ? [] : [{ label: "Workflows", value: count }]),
+    { label: "Executions", value: s.n },
+    ...outcomes.map(([key, label]) => ({ label, value: s[key], swatch: key })),
+    { label: "Completion", value: s.n ? s.rate + "%" : "—" },
+    { label: "Model calls", value: s.calls },
+    { label: "Median latency", value: time(s.median) },
+    { label: "p95 latency", value: time(s.p95) },
+  ];
   return (
     <dl className="metrics">
-      {tiles.map(([Icon, label, value, tint]) => (
+      {lines.map(({ label, value, swatch }) => (
         <div key={label}>
-          <dt>
-            <span className={"tile " + tint}>
-              <Icon />
-            </span>
-            {label}
-          </dt>
+          {swatch && <i className={swatch} />}
+          <dt>{label}</dt>
           <dd>
             <strong>{value}</strong>
-            {label === "Median latency" && !!s.n && <span> ms</span>}
           </dd>
         </div>
       ))}
@@ -354,85 +321,24 @@ function Metrics({ summary: s, count }: { summary: ReturnType<typeof stats>; cou
 }
 
 export function Runs({ rows, count }: { rows: Entry[]; count?: number }) {
-  const s = stats(rows);
   const [line, setLine] = useState(false);
-  let offset = 0;
   return (
     <div className="runs">
-      <Metrics summary={s} count={count} />
-      <div className="plots">
-        <section className="latency">
-          <div className="bar wrap">
-            <h2>Execution latency</h2>
-            <div className="row">
-              {!!s.n && <span className="percentile">p95 · {fmt(s.p95)} ms</span>}
-              <div className="segmented" role="group" aria-label="Latency chart style">
-                <button
-                  title="Bar chart"
-                  aria-label="Bar chart"
-                  aria-pressed={!line}
-                  onClick={() => setLine(false)}
-                >
-                  <ChartColumn />
-                </button>
-                <button
-                  title="Line chart"
-                  aria-label="Line chart"
-                  aria-pressed={line}
-                  onClick={() => setLine(true)}
-                >
-                  <ChartSpline />
-                </button>
-              </div>
-            </div>
+      <section>
+        <div className="bar wrap">
+          <h2>Execution latency</h2>
+          <div className="segmented" role="group" aria-label="Latency chart style">
+            <button aria-label="Bar chart" aria-pressed={!line} onClick={() => setLine(false)}>
+              Bar
+            </button>
+            <button aria-label="Line chart" aria-pressed={line} onClick={() => setLine(true)}>
+              Line
+            </button>
           </div>
-          <Latency rows={rows} line={line} p95={s.p95} />
-        </section>
-        <section className="outcomes">
-          <div className="bar">
-            <h2>Run outcomes</h2>
-          </div>
-          <div className="distribution">
-            <div className="ring">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle cx="60" cy="60" r="51" stroke="var(--well)" />
-                {outcomes.map(([key]) => {
-                  if (!s[key]) return null;
-                  const length = (s[key] * 100) / s.n;
-                  const start = offset;
-                  offset += length;
-                  return (
-                    <circle
-                      key={key}
-                      cx="60"
-                      cy="60"
-                      r="51"
-                      pathLength={100}
-                      stroke={"var(--" + key + ")"}
-                      strokeDasharray={Math.max(length * 0.8, length - (length === 100 ? 0 : 0.8)) + " 100"}
-                      strokeDashoffset={-start}
-                    />
-                  );
-                })}
-              </svg>
-              <div>
-                <b>{s.n ? s.rate + "%" : "—"}</b>Completion
-              </div>
-            </div>
-            <dl>
-              {outcomes.map(([key, label]) => (
-                <div key={key}>
-                  <dt>
-                    <i className={key} />
-                    {label}
-                  </dt>
-                  <dd>{s[key]}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-      </div>
+        </div>
+        <Latency rows={rows} line={line} />
+      </section>
+      <Metrics summary={stats(rows)} count={count} />
     </div>
   );
 }
@@ -469,17 +375,7 @@ function Recent({ rows }: { rows: Entry[] }) {
                 show(0);
               }}
             >
-              {expanded ? (
-                <>
-                  <ArrowLeft />
-                  Show recent
-                </>
-              ) : (
-                <>
-                  View all
-                  <ArrowRight />
-                </>
-              )}
+              {expanded ? "Show recent" : "View all"}
             </button>
           )}
         </div>
@@ -487,7 +383,6 @@ function Recent({ rows }: { rows: Entry[] }) {
       {expanded && (
         <div className="row wrap filters">
           <label className="search">
-            <Search />
             <input
               type="search"
               aria-label="Search executions"
@@ -515,7 +410,6 @@ function Recent({ rows }: { rows: Entry[] }) {
             ))}
           </select>
           <button disabled={!matching.length} onClick={() => download("executions", matching)}>
-            <Download />
             Export results
           </button>
         </div>
@@ -562,37 +456,23 @@ export function Overview({ rows, count, go }: { rows: Entry[]; count: number; go
       filter === "All runs" || (filter === "Reference" ? r.source === "Reference" : r.source !== "Reference"),
   );
   const reference = selected.filter((r) => r.source === "Reference").length;
-  const session = selected.length - reference;
-  const label = (n: number, source: string) => n + " " + source + (n === 1 ? " run" : " runs");
   return (
     <>
-      <Head
-        title="Dashboard"
-        sub={[
-          filter !== "This session" && label(reference, "reference"),
-          filter !== "Reference" && label(session, "session"),
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      >
-        <label className="source">
-          <ListFilter />
-          <select aria-label="Execution source" value={filter} onChange={(e) => choose(e.target.value)}>
-            <option>All runs</option>
-            <option>This session</option>
-            <option>Reference</option>
-          </select>
-        </label>
+      <Head title="Dashboard">
+        <select aria-label="Execution source" value={filter} onChange={(e) => choose(e.target.value)}>
+          <option>All runs</option>
+          <option>This session</option>
+          <option>Reference</option>
+        </select>
         <button className="primary" onClick={() => go("runner")}>
-          <Play fill="currentColor" />
           Run workflow
         </button>
       </Head>
       <Runs rows={selected} count={count} />
       <Recent key={filter} rows={selected} />
       <p className="foot">
-        <Clock3 />
-        {reference > 0 && "Reference data from " + sourceLabel + ". "}Session runs stay in this tab.
+        {reference > 0 && "Includes " + reference + " guesthouse reference runs measured in " + sourceLabel + ". "}
+        Session runs stay in this tab.
       </p>
     </>
   );

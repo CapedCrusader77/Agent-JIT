@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, Download, X } from "lucide-react";
+import { ArrowLeftRight, X } from "lucide-react";
 import { clock, download, fmt, type Entry } from "./model";
 import { compareSessions, sessionMetrics, stayLabel, type Session } from "./benchmark-sessions";
 import { CheckResult } from "./benchmark-check";
@@ -134,7 +134,6 @@ export function SessionComparison({
             aria-label="Export session comparison"
             onClick={() => download("benchmark-comparison", { sessionA: a, sessionB: b, difference: diff })}
           >
-            <Download />
             Export
           </button>
           <button className="icon" aria-label="Close session comparison" onClick={close}>

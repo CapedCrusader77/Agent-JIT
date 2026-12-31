@@ -54,6 +54,16 @@ For additional guesthouse turns, use **Agent console** and enable recording befo
 
 The v1 library entries remain executable through the v1 runner. Storage is versioned. Recompile from reviewed evidence to create a v2 workflow from a v1 procedure. No automatic conversion infers missing semantics.
 
+## Find and compare workflows
+
+Open **Workflow library** to search by name, ID, site, origin, tool, operation or input path. Terms match together and ignore case. Try `guesthouse quote_stay`. **Filters** narrows the list by site, bundled or saved source, IR format and whether the workflow takes inputs. Use **Clear filters** to reset the list.
+
+Select a star to favorite a workflow. Choose **Favorites** to show only starred entries, or sort by **Favorites first** to keep the rest visible. Favorites are stored in IndexedDB for this browser and origin. They follow the workflow ID, even when two saves have the same name. Removing a saved workflow also removes its star and input presets.
+
+Choose **Compare** on an entry to put it in **Version B**, or use **Compare versions** to start with the first result. Both selectors include the full library. Each save is a separate snapshot with a unique ID. IR v1 and v2 identify formats. The library does not infer revision history from names.
+
+Review the site, ordered tool calls, inputs, selection and result together. Field changes compare JSON paths from A to B, including step indexes. **Swap versions** reverses the direction. Moving a step can change several paths. **Export** includes both definitions and all changes, even when filtering the view. Sample inputs, favorites, permissions and presets are excluded. Check constants in the IR before sharing. Comparing workflows never executes them.
+
 ## Measurements
 
 **Benchmark lab** displays the [versioned matched comparison](../benchmarks/results/comparison-120-2026-12-30.json) and offers raw JSON export. The fixture comparison is deterministic and synthetic. Correctness includes successful tasks, expected safe runtime rejections and expected compilation rejections. Completion counts successful tasks only. Not-applicable scenarios are excluded. See the [validation report](FINAL_VALIDATION.md) for denominators.

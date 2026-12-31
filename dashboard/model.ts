@@ -129,11 +129,12 @@ export function importProgram(text: string): StoredWorkflow {
 }
 export function openLibrary() {
   return new Promise<IDBDatabase>((ok, fail) => {
-    const req = indexedDB.open("agentjit-console", 2);
+    const req = indexedDB.open("agentjit-console", 3);
     let blocked = false;
     req.onupgradeneeded = (e) => {
       if (e.oldVersion < 1) req.result.createObjectStore("programs", { keyPath: "id" });
       if (e.oldVersion < 2) req.result.createObjectStore("presets");
+      if (e.oldVersion < 3) req.result.createObjectStore("favorites");
     };
     req.onblocked = () => {
       blocked = true;
@@ -147,18 +148,25 @@ export function openLibrary() {
     req.onerror = () => fail(req.error);
   });
 }
-export async function library(mode: "get" | "put" | "delete", item?: Saved) {
+export type LibraryData = { items: Saved[]; favorites: Set<string> };
+export async function library(mode: "get" | "put" | "delete" | "favorite" | "unfavorite", item?: Saved) {
   const db = await openLibrary();
   try {
-    return await new Promise<Saved[]>((ok, fail) => {
-      const tx = db.transaction(mode === "delete" ? ["programs", "presets"] : "programs", "readwrite");
+    return await new Promise<LibraryData>((ok, fail) => {
+      const stores = ["programs", "favorites"];
+      if (mode === "delete") stores.push("presets");
+      const tx = db.transaction(stores, "readwrite");
       const store = tx.objectStore("programs");
+      const stars = tx.objectStore("favorites");
       if (mode === "put") store.put(storedSchema.parse({ ...item, storageVersion: 2 }));
       if (mode === "delete" && item) {
         store.delete(item.id);
         tx.objectStore("presets").delete(item.id);
+        stars.delete(item.id);
       }
+      if (mode === "unfavorite" && item) stars.delete(item.id);
       const req = store.getAll();
+      const favorites = new Set<string>();
       let items: Saved[] = [];
       req.onsuccess = () => {
         for (const raw of req.result) {
@@ -168,8 +176,17 @@ export async function library(mode: "get" | "put" | "delete", item?: Saved) {
             if (raw.storageVersion === undefined) store.put({ ...parsed, storageVersion: 2 });
           } catch { /* Preserve invalid records for recovery. */ }
         }
+        // Never restore a deleted workflow from a stale tab by starring it.
+        if (mode === "favorite" && item) {
+          if (item.id !== original.id && !items.some(s => s.id === item.id)) return tx.abort();
+          stars.put(true, item.id);
+        }
+        const keys = stars.getAllKeys();
+        keys.onsuccess = () => {
+          for (const key of keys.result) if (typeof key === "string") favorites.add(key);
+        };
       };
-      tx.oncomplete = () => ok(items.sort((a, b) => b.at - a.at));
+      tx.oncomplete = () => ok({ items: items.sort((a, b) => b.at - a.at), favorites });
       tx.onabort = () => fail(tx.error);
     });
   } finally {

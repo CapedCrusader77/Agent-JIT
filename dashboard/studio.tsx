@@ -1,20 +1,5 @@
 import { useState } from "react";
 import { Controls, ReactFlow, Position } from "@xyflow/react";
-import {
-  Workflow,
-  CircleCheck,
-  Play,
-  Save,
-  Download,
-  BedDouble,
-  Ship,
-  Pizza,
-  Route,
-  CircleAlert,
-  ArrowRight,
-  RotateCcw,
-  ShieldCheck,
-} from "lucide-react";
 import type { Program } from "../packages/schema-compiler";
 import {
   samplesFor,
@@ -94,7 +79,7 @@ export function Graph({ program }: { program: Program }) {
     id: String(i),
     source: e.from,
     target: e.to,
-    style: { stroke: e.from === focus || e.to === focus ? "var(--accent)" : "var(--edge)", strokeWidth: 1.5 },
+    style: { stroke: e.from === focus || e.to === focus ? "var(--ink)" : "var(--edge)", strokeWidth: 1.2 },
   }));
   return (
     <>
@@ -127,7 +112,6 @@ const guides = {
   guesthouse: {
     site: "Tidewhistle Guesthouse",
     short: "Guesthouse",
-    icon: BedDouble,
     name: "Room selection",
     task: "Quote the cheapest available room",
     origin: "Scripted browser recordings",
@@ -147,7 +131,6 @@ const guides = {
   tours: {
     site: "Harbor Tours",
     short: "Harbor Tours",
-    icon: Ship,
     name: "Lowest tour price",
     task: "Find the lowest-priced fitting tour",
     origin: "Local departure reads",
@@ -170,7 +153,6 @@ const guides = {
   pizza: {
     site: "Little Oven Pizza",
     short: "Pizza",
-    icon: Pizza,
     name: "Cheapest pizza menu item",
     task: "Pick the cheapest menu item",
     origin: "Synthetic menu snapshots",
@@ -187,7 +169,6 @@ const guides = {
   traces: {
     site: "My traces",
     short: "Traces",
-    icon: Route,
     name: "Recorded workflow",
     task: "Compile your own recordings",
     origin: "Session and scripted recordings",
@@ -227,20 +208,14 @@ function Guide({ family }: { family: Family }) {
         <small>{guide.origin}</small>
       </div>
       <ol>
-        {guide.steps.map(([title, detail], i) => (
+        {guide.steps.map(([title, detail]) => (
           <li key={title}>
-            <span>{i + 1}</span>
-            <div>
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </div>
+            <h3>{title}</h3>
+            <p>{detail}</p>
           </li>
         ))}
       </ol>
-      <div className="studio-note">
-        <ShieldCheck />
-        <span>{guide.note}</span>
-      </div>
+      <p>{guide.note}</p>
     </article>
   );
 }
@@ -353,10 +328,7 @@ function Diagnostics({ issues }: { issues: Issue[] }) {
   }
   return (
     <article className="pad stack diagnostics" role="alert">
-      <h2 className="row">
-        <CircleAlert />
-        Compilation rejected
-      </h2>
+      <h2>Compilation rejected</h2>
       {issues.map((issue, i) => (
         <div key={i}>
           <div className="row between wrap">
@@ -367,7 +339,6 @@ function Diagnostics({ issues }: { issues: Issue[] }) {
             {issue.row !== undefined && (
               <button className="link more" onClick={() => focus(issue)}>
                 Review example {issue.row + 1}
-                <ArrowRight />
               </button>
             )}
           </div>
@@ -400,10 +371,7 @@ function Validation({ build, rows }: { build: Build; rows: Sample[] }) {
   return (
     <>
       <div className="row between">
-        <h2 className="validation">
-          <CircleCheck />
-          Validation passed
-        </h2>
+        <h2>Validation passed</h2>
         <code>{fmt(build.ms)} ms</code>
       </div>
       <div>
@@ -416,10 +384,7 @@ function Validation({ build, rows }: { build: Build; rows: Sample[] }) {
           <div key={e.id}>
             <div className="row between wrap">
               <h3>Example {rows.findIndex((r) => r.id === e.id) + 1}</h3>
-              <small className="validation">
-                <CircleCheck />
-                Calls and output matched
-              </small>
+              <small>Calls and output matched</small>
             </div>
             <Json data={{ input: e.input, tools: e.calls.map((c) => c.tool), matchedOutput: e.output }} />
           </div>
@@ -509,31 +474,25 @@ export default function Studio({
   }
   return (
     <>
-      <Head
-        title="Compiler studio"
-        sub="Choose a guided example, inspect the evidence and validate a workflow."
-      >
+      <Head title="Compiler studio">
         {hasTraces && (
           <button
             aria-pressed={family === "traces"}
-            className="trace-source"
             disabled={busy}
             onClick={() => select("traces")}
           >
-            <Route />
             My traces
           </button>
         )}
         <button className="primary" onClick={() => compile(family)} disabled={busy}>
-          <Workflow />
           {pending ? "Compiling…" : "Compile workflow"}
         </button>
       </Head>
       <div className="guide-cards" role="group" aria-label="Guided examples">
         {families.map((id) => {
-          const { icon: Icon, site, task, short } = guides[id];
+          const { site, task, short } = guides[id];
           return (
-            <div key={id} className={"guide-choice " + id + (family === id ? " chosen" : "")}>
+            <div key={id} className={"guide-choice" + (family === id ? " chosen" : "")}>
               <button
                 className="guide-pick"
                 aria-label={site}
@@ -541,22 +500,18 @@ export default function Studio({
                 disabled={busy}
                 onClick={() => select(id)}
               >
-                <span className="site-icon">
-                  <Icon />
-                </span>
                 <span>
                   <b>{site}</b>
                   <small>{task}</small>
                 </span>
               </button>
               <button
-                className="icon quick-compile"
+                className="link more"
                 disabled={busy}
-                title={"Compile " + short + " example"}
                 aria-label={"Compile " + short + " example"}
                 onClick={() => compile(id)}
               >
-                <Play />
+                Compile
               </button>
             </div>
           );
@@ -574,7 +529,6 @@ export default function Studio({
                 show(false);
               }}
             >
-              <RotateCcw />
               Reset set
             </button>
           </div>
@@ -611,18 +565,15 @@ export default function Studio({
                     onChange={(e) => update({ name: e.target.value, saved: false, saveError: undefined })}
                   />
                   <button disabled={busy || saved || !name.trim()} onClick={persist}>
-                    <Save />
                     {saving ? "Saving…" : saved ? "Saved" : "Save"}
                   </button>
                   <button onClick={() => download("workflow", build.workflow)}>
-                    <Download />
                     Export
                   </button>
                   <button
                     className="primary"
                     onClick={() => run(build.workflow, runnerInput(family, build.input))}
                   >
-                    <Play />
                     Run
                   </button>
                 </div>

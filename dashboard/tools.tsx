@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { guesthouse, tours, pizza } from "../packages/trace-recorder";
-import { Download, Upload, Play, Trash2, ShieldCheck, RotateCcw } from "lucide-react";
 import { Presets } from "./presets";
 import { checkInputs, hasInputs } from "./run-data";
 import { demoCatalog } from "../packages/schema-compiler/catalog";
@@ -10,7 +9,6 @@ import {
   buildInput,
   download,
   fields,
-  importProgram,
   original,
   fmt,
   type Entry,
@@ -30,7 +28,6 @@ export function FileButton({
   return (
     <div>
       <label className="button file">
-        <Upload/>
         {label}
         <input
           type="file"
@@ -56,77 +53,6 @@ export function FileButton({
         </small>
       )}
     </div>
-  );
-}
-
-export function Library({
-  items,
-  save,
-  remove,
-  run,
-}: {
-  items: Saved[];
-  save: (name: string, w: Saved["workflow"]) => Promise<void>;
-  remove: (item: Saved) => void;
-  run: (item: Saved) => void;
-}) {
-  const [query, set] = useState("");
-  const shown = items.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()));
-  return (
-    <>
-      <Head title="Workflow library" sub="Open a bundled program or a workflow saved in this browser.">
-        <FileButton
-          label="Import workflow"
-          read={async (text, name) =>
-            save(name.replace(/\.json$/, "").slice(0, 60) || "Imported", importProgram(text))
-          }
-        />
-      </Head>
-      <input
-        type="search"
-        placeholder="Search workflows"
-        aria-label="Search workflows"
-        value={query}
-        onChange={(e) => set(e.target.value)}
-      />
-      {shown.map((s) => (
-        <article key={s.id}>
-          <div className="bar wrap">
-            <div>
-              <h2>
-                {s.name}
-              </h2>
-              <small>
-                {s.at ? new Date(s.at).toLocaleString() : "Bundled program"}, {s.workflow.steps.length} steps,
-                IR v{s.workflow.version}
-              </small>
-            </div>
-            <div className="actions">
-              {s.at > 0 && (
-                <button
-                  onClick={() => {
-                    if (confirm("Remove this saved workflow and its input presets?")) remove(s);
-                  }}
-                >
-                  <Trash2/>Remove
-                </button>
-              )}
-              <button onClick={() => download("workflow", s.workflow)}>
-                <Download/>Export
-              </button>
-              <button className="primary" onClick={() => run(s)}>
-                <Play/>Open runner
-              </button>
-            </div>
-          </div>
-          <details className="pad">
-            <summary>Inspect JSON IR</summary>
-            <Json data={s.workflow} />
-          </details>
-        </article>
-      ))}
-      {!shown.length && <Empty>No matching programs.</Empty>}
-    </>
   );
 }
 
@@ -275,7 +201,7 @@ export function Runner({
                   load={p => load(p.input, "preset “" + p.name + "”")} /> :
                 <small>Save this draft in Compiler studio to create input presets.</small>
             ) : <small>This workflow takes no inputs.</small>}
-            {loaded && <div className="review-note"><RotateCcw/> <span>Loaded {loaded}. Review inputs and permissions before running.</span></div>}
+            {loaded && <p className="review-note">Loaded {loaded}. Review inputs and permissions before running.</p>}
           </div>
           <form
             className="pad stack"
@@ -365,7 +291,7 @@ export function Runner({
             ) : (
               <button className="primary" disabled={chosen.workflow.version === 1 ? !host : dirty ||
                 !calls.length || calls.some(c => !c.origin || !approved.includes(c.i) || (c.origin === guesthouse && !host))}>
-                <Play/>Run workflow
+                Run workflow
               </button>
             )}
             {error && (
@@ -378,7 +304,7 @@ export function Runner({
         <div className="stack">
           <article>
             <div className="bar">
-              <h2>Execution output</h2><ShieldCheck className="permission-icon"/>
+              <h2>Execution output</h2>
             </div>
             {result ? (
               <div className="pad stack" role="status">
@@ -400,10 +326,10 @@ export function Runner({
                     load(current.input, "run " + result.executionId.slice(0, 8));
                     window.scrollTo(0, 0);
                   }}>
-                    <RotateCcw/>Review rerun
+                    Review rerun
                   </button>
                   <button onClick={() => download("execution", current)}>
-                    <Download/>Export report
+                    Export report
                   </button>
                 </div>
               </div>

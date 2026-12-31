@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, Download, GitCompareArrows, X } from "lucide-react";
+import { ArrowLeftRight, X } from "lucide-react";
 import { clock, download, fmt, type Entry } from "./model";
 import { compareRuns } from "./run-data";
 
@@ -12,7 +12,7 @@ export function ChangeList({
   title: string;
   rows: ReturnType<typeof compareRuns>["inputs"];
   empty: string;
-  subject?: "Run" | "Trace";
+  subject?: "Run" | "Trace" | "Version";
 }) {
   return (
     <section className="differences">
@@ -125,7 +125,6 @@ function Comparison({ rows, close }: { rows: Entry[]; close: () => void }) {
             aria-label="Export comparison"
             onClick={() => download("comparison", { runA: a, runB: b, difference: diff })}
           >
-            <Download />
             Export
           </button>
           <button className="icon" aria-label="Close comparison" onClick={close}>
@@ -198,7 +197,6 @@ export function CompareButton({ rows }: { rows: Entry[] }) {
         title={rows.length < 2 ? "Select at least two executions" : "Compare matching executions"}
         onClick={() => set(rows.slice())}
       >
-        <GitCompareArrows />
         Compare runs
       </button>
       {snapshot && <Comparison rows={snapshot} close={() => set(undefined)} />}
