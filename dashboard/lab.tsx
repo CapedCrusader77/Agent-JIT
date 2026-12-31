@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Download, Play, ScanLine } from "lucide-react";
+import { Download, Play } from "lucide-react";
 import { cases } from "./scenarios";
 import {
   download,
@@ -12,7 +12,7 @@ import {
   type Host,
   type Recording,
 } from "./model";
-import { Head, History, Latency, Empty } from "./overview";
+import { Head, History, Runs, Empty } from "./overview";
 import { resolveArgs } from "../packages/workflow-ir";
 import { searchPriceCents, type Trace } from "../packages/trace-recorder/schema";
 import { comparisonArtifact, comparisonReport, labels } from "./benchmark-report";
@@ -115,7 +115,7 @@ export default function Lab({
   }
   return (
     <>
-      <Head title="Benchmark lab" sub="Measure fresh room searches and quotes against guesthouse inventory.">
+      <Head title="Benchmark lab" sub="Check fresh guesthouse results and compare measured runs.">
         <select
           aria-label="Sample size"
           disabled={!!busy}
@@ -132,19 +132,57 @@ export default function Lab({
           <button onClick={() => busy.abort()}>Stop benchmark</button>
         ) : (
           <button className="primary" disabled={!host} onClick={() => measure(false)}>
-            <Play />
-            Run benchmark
+            <Play/>Run benchmark
           </button>
         )}
       </Head>
-      <LiveEvaluation />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <article>
+        <div className="bar wrap">
+          <h2>
+            {busy
+              ? "Measuring…"
+              : rows[0]?.source === "Reference"
+                ? "Reference benchmark"
+                : "Session benchmark"}
+          </h2>
+          <button disabled={!rows.length || !!busy} onClick={() => download("benchmark", rows)}>
+            <Download/>Export results
+          </button>
+        </div>
+        <p className="hint">
+          Fresh room searches and quotes, each checked against the site's reservation book after timing.
+          Expected empty stays pass only when the workflow blocks.{" "}
+          <span className={rows.every((r) => r.correct) ? undefined : "bad"}>
+            {rows.filter((r) => r.correct).length}/{rows.length} checks passed
+          </span>
+          , {summary.n ? summary.rate + "%" : "—"} completed.
+        </p>
+        <Runs rows={rows} />
+        <p className="hint">
+          Reference and session measurements use the local runtime. Scripted reference runs are not live model
+          evaluations.
+        </p>
+      </article>
+      <article>
+        <div className="bar">
+          <h2>Measured executions</h2>
+        </div>
+        <div className="scroller">
+          <History rows={rows} />
+        </div>
+      </article>
       <article>
         <div className="bar wrap">
           <h2>Deterministic versioned comparison</h2>
-          <button onClick={() => download("comparison-120", comparisonArtifact)}><Download /> Export raw comparison</button>
+          <button onClick={() => download("comparison-120", comparisonArtifact)}>Export raw comparison</button>
         </div>
         <p className="hint">
-          Synthetic 120-case regression artifact · {comparisonReport.generatedAt.slice(0, 10)}.
+          Synthetic 120-case regression artifact, {comparisonReport.generatedAt.slice(0, 10)}.
           Correctness includes expected safe and compilation rejections. Task completion counts successful
           executions among runtime cases. No live model results are included.
         </p>
@@ -163,46 +201,10 @@ export default function Lab({
           </table>
         </div>
       </article>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <article>
-        <div className="bar wrap">
-          <h2>
-            {busy
-              ? "Measuring…"
-              : rows[0]?.source === "Reference"
-                ? "Reference benchmark"
-                : "Session benchmark"}
-          </h2>
-          <button disabled={!rows.length || !!busy} onClick={() => download("benchmark", rows)}>
-            <Download />
-            Export results
-          </button>
-        </div>
-        <p className="hint">Browser reference and session measurements use the local runtime. Scripted reference runs are not live model evaluations.</p>
-        <div className="pad row wrap">
-          <code>{rows.length} runs</code>
-          <code>{summary.calls} model calls</code>
-          <code>Median {rows.length ? fmt(summary.median) : "—"} ms</code>
-          <code>p95 {rows.length ? fmt(summary.p95) : "—"} ms</code>
-          <code className={rows.every((r) => r.correct) ? "accent" : "error"}>
-            {rows.filter((r) => r.correct).length}/{rows.length} checks passed
-          </code>
-        </div>
-        <Latency rows={rows} />
-        <p className="pad">
-          Each run is checked against the site's reservation book after timing. Expected empty stays pass only
-          when the workflow blocks. Completion rate {summary.n ? summary.rate + "%" : "—"}.
-        </p>
-      </article>
       <article>
         <div className="bar wrap">
           <h2>Agent vs. compiled</h2>
           <button onClick={open}>
-            <ScanLine />
             Record agent turn
           </button>
         </div>
@@ -268,12 +270,7 @@ export default function Lab({
           <Empty>No matching model trace. Scripted recordings are excluded.</Empty>
         )}
       </article>
-      <article>
-        <div className="bar">
-          <h2>Measured executions</h2>
-        </div>
-        <History rows={rows} />
-      </article>
+      <LiveEvaluation />
     </>
   );
 }

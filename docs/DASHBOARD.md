@@ -1,6 +1,16 @@
 # Dashboard guide
 
-Start the demo as described in the [README](../README.md). Open the dashboard at the configured guesthouse origin. The application mounts both native sites in frames and checks message origins and sources.
+Start the demo as described in the [README](../README.md). Open the dashboard at the configured guesthouse origin. The application embeds the guesthouse, Harbor Tours and Little Oven Pizza in separate frames and checks message origins and sources.
+
+## Inspect executions
+
+Use **Execution source** to switch between the bundled Chrome reference snapshot, runs from this tab or both. The workflow count includes the built-in workflow and saved programs. The remaining metrics and charts reflect the selected runs. Session history holds up to 500 runs and clears on reload.
+
+Select a bar or a point in **Execution latency** to inspect that run. The dashed line marks the 95th percentile. **Run outcomes** counts completed runs, runs stopped by a guard and other outcomes. An expected guard can be a correct benchmark result even though the workflow did not complete.
+
+Choose **View all** to search by workflow, execution ID, status, guard code or source. **Export results** downloads all matching records across pages. Open a row to inspect its inputs, output when available and raw report, or export just that execution. Review exported data before sharing it.
+
+On small screens, the navigation uses shorter labels to keep all six sections visible. The theme switch follows your system preference until you choose a theme. The browser remembers this choice when local storage is available.
 
 ## Compile and run
 

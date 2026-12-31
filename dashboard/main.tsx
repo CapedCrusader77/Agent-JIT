@@ -1,22 +1,8 @@
 import { Activity, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  LayoutDashboard,
-  Route,
-  Workflow,
-  SquareTerminal,
-  FlaskConical,
-  Library,
-  PanelLeft,
-  ChevronRight,
-  X,
-  BookOpen,
-  Bot,
-  HardDrive,
-  ExternalLink,
-  Box,
-  Check,
-  ArrowUpRight,
+  X, LayoutDashboard, Route, Workflow, SquareTerminal, FlaskConical, Library,
+  Bot, Ship, ExternalLink, CircleHelp, Sun, Moon,
 } from "lucide-react";
 import { importTrace, tours, guesthouse, pizza } from "../packages/trace-recorder";
 import type { Grant } from "../packages/schema-compiler/report";
@@ -37,17 +23,27 @@ import "./style.css";
 const Studio = lazy(() => import("./studio"));
 const Lab = lazy(() => import("./lab"));
 const views = [
-  ["dashboard", "Dashboard", LayoutDashboard],
-  ["traces", "Trace inspector", Route],
-  ["studio", "Compiler studio", Workflow],
-  ["runner", "Workflow runner", SquareTerminal],
-  ["lab", "Benchmark lab", FlaskConical],
-  ["library", "Workflow library", Library],
+  ["dashboard", "Dashboard", LayoutDashboard, "Dashboard"],
+  ["traces", "Trace inspector", Route, "Trace"],
+  ["studio", "Compiler studio", Workflow, "Studio"],
+  ["runner", "Workflow runner", SquareTerminal, "Runner"],
+  ["lab", "Benchmark lab", FlaskConical, "Lab"],
+  ["library", "Workflow library", Library, "Library"],
 ] as const;
+const themeKey = "agentjit-theme";
+function initialTheme(): "light" | "dark" {
+  try {
+    const stored = localStorage.getItem(themeKey);
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    /* Storage can be blocked. Follow the system setting. */
+  }
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+document.documentElement.dataset.theme = initialTheme();
 function App() {
+  const [theme, setTheme] = useState(initialTheme);
   const [route, setRoute] = useState(location.hash.slice(1));
-  const [collapsed, collapse] = useState(false);
-  const [mobile, menu] = useState(false);
   const [host, connect] = useState<Host>();
   const [storage, setStorage] = useState(true);
   const [list, update] = useState<Saved[]>([]);
@@ -75,7 +71,16 @@ function App() {
   const append = (entry: Entry) => setRuns((old) => [...old, entry].slice(-500));
   const go = (path: string) => {
     location.hash = path;
-    menu(false);
+  };
+  const switchTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try {
+      localStorage.setItem(themeKey, next);
+    } catch {
+      /* The choice lasts for this tab only. */
+    }
   };
   const run = (item: Saved) => {
     choose(item);
@@ -169,143 +174,107 @@ function App() {
     document.title = title + " · AgentJIT";
   }, [title]);
   return (
-    <div className={"shell " + (collapsed ? "compact " : "") + (mobile ? "mobile" : "")}>
-      {mobile && <button className="scrim" aria-label="Close menu" onClick={() => menu(false)} />}
-      <aside>
-        <div className="brand">
-          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
-            <path fill="#36e4af" d="M1 26 14 4h8L9 26zM12 31 26 7l4 7-10 17zM24 31l8-14 4 7-4 7z" />
-          </svg>
-          <b>
-            Agent<span>JIT</span>
-          </b>
+    <>
+      <header>
+        <div className="topline">
+          <a className="brand" href="#dashboard" aria-label="AgentJIT home">
+            <svg width="33" height="33" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M1 29 15.4 4h6.8L7.8 29z" fill="currentColor"/>
+              <path d="M11.4 29 24 7.2l3.4 5.9L18.2 29z" fill="currentColor" opacity=".78"/>
+              <path d="M21.8 29 29.2 16.2 36 28h-6.4l-.7-1.2-1.3 2.2z" fill="currentColor"/>
+            </svg>
+            <b>Agent<span>JIT</span></b>
+          </a>
+          <span className={"runtime" + (host ? "" : " offline")} title={host ? "Guesthouse runtime connected" : "Guesthouse unavailable"}>
+            <i/>{host ? "Runtime connected" : "Runtime offline"}
+          </span>
+          <div className="links">
+            <button onClick={open} disabled={!host} aria-label="Agent console" title="Agent console">
+              <Bot/><span>Agent console</span>
+            </button>
+            <button onClick={() => toursDialog.current?.showModal()} aria-label="Tours console" title="Tours console">
+              <Ship/><span>Tours console</span>
+            </button>
+            <a href="/" target="_blank" rel="noreferrer" title="Open Guesthouse" aria-label="Guesthouse">
+              <span>Guesthouse</span><ExternalLink/>
+            </a>
+            <button className="icon" aria-label="Guide" title="Quick guide" onClick={() => docs.current?.showModal()}><CircleHelp/></button>
+            <button className="icon" onClick={switchTheme} aria-label={theme === "dark" ? "Light theme" : "Dark theme"}
+              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+              {theme === "dark" ? <Sun/> : <Moon/>}
+            </button>
+          </div>
         </div>
-        <nav>
-          <div className="eyebrow">Workspace</div>
-          {views.map(([id, label, Icon]) => (
-            <button
-              key={id}
-              title={label}
-              aria-label={label}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => go(id)}
-            >
-              <Icon />
-              <span>{label}</span>
+        <nav aria-label="Workspace">
+          {views.map(([id, label, Icon, short]) => (
+            <button key={id} aria-label={label} aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
+              <Icon/>
+              <span className="full-label">{label}</span>
+              <span className="short-label">{short}</span>
             </button>
           ))}
         </nav>
-        <div className="bottom">
-          <button onClick={() => docs.current?.showModal()} title="Quick guide">
-            <BookOpen />
-            <span>Quick guide</span>
-            <ArrowUpRight />
-          </button>
-          <a href="/" target="_blank" rel="noreferrer" title="Guesthouse">
-            <ExternalLink />
-            <span>Guesthouse</span>
-            <ArrowUpRight />
-          </a>
-          <div className="device">
-            <div className="tile">
-              <HardDrive />
-            </div>
-            <div>
-              Local workspace<small>{storage ? "Browser storage" : "Storage unavailable"}</small>
-            </div>
+      </header>
+      <main data-page={page}>
+        {!storage && <div className="error">Browser storage unavailable. Saving programs is disabled.</div>}
+        {notice && (
+          <div className="row between notice" role="status">
+            {notice}
+            <button className="icon" aria-label="Dismiss" onClick={() => notify("")}>
+              <X />
+            </button>
           </div>
-        </div>
-      </aside>
-      <div className="body">
-        <header>
-          <button
-            className="icon"
-            aria-label="Toggle navigation"
-            onClick={() => (window.innerWidth <= 850 ? menu(!mobile) : collapse(!collapsed))}
-          >
-            <PanelLeft />
-          </button>
-          <div className="crumb">
-            Workspace <ChevronRight size={14} />
-          </div>
-          <b>{title}</b>
-          <div className="spacer" />
-          <span className={"online " + (!host ? "offline" : "")}>
-            <i />
-            {host ? "Runtime connected" : "Runtime offline"}
-          </span>
-          <button onClick={open} disabled={!host}>
-            <Bot />
-            Agent console
-          </button>
-          <button onClick={() => toursDialog.current?.showModal()}>
-            <Bot /> Tours console
-          </button>
-        </header>
-        <main>
-          {!storage && <div className="error">Browser storage unavailable. Saving programs is disabled.</div>}
-          {notice && (
-            <div className="row between pad notice" role="status">
-              {notice}
-              <button className="icon" aria-label="Dismiss" onClick={() => notify("")}>
-                <X />
-              </button>
-            </div>
+        )}
+        <Suspense fallback={<p role="status">Loading {title}…</p>}>
+          {page === "dashboard" && (
+            <Overview rows={[...reference, ...runs]} count={programs.length} go={go} />
           )}
-          <Suspense fallback={<p role="status">Loading {title}…</p>}>
-            {page === "dashboard" && (
-              <Overview rows={[...reference, ...runs]} count={programs.length} go={go} />
-            )}
-            {page === "traces" && <Inspector records={records} add={add} open={open} />}
-            {visited.has("studio") && (
-              <Activity mode={page === "studio" ? "visible" : "hidden"}>
-                <Studio
-                  key={records.map((r) => r.trace.executionId).join()}
-                  records={records}
-                  save={save}
-                  run={(workflow, sampleInput) => run({ workflow, sampleInput, id: "draft", name: "Compiled draft", at: 0 })}
-                />
-              </Activity>
-            )}
-            {page === "library" && (
-              <Programs
-                items={programs}
+          {page === "traces" && <Inspector records={records} add={add} open={open} />}
+          {visited.has("studio") && (
+            <Activity mode={page === "studio" ? "visible" : "hidden"}>
+              <Studio
+                key={records.map((r) => r.trace.executionId).join()}
+                records={records}
                 save={save}
-                run={run}
-                remove={(s) => {
-                  library("delete", s)
-                    .then(update)
-                    .catch(() => notify("Unable to delete workflow."));
-                  if (s.id === chosen.id) choose(original);
-                }}
+                run={(workflow, sampleInput) => run({ workflow, sampleInput, id: "draft", name: "Compiled draft", at: 0 })}
               />
-            )}
-            {page === "runner" && (
-              <Runner
-                key={chosen.id}
-                items={chosen.id === "draft" ? [chosen, ...programs] : programs}
-                chosen={chosen}
-                choose={choose}
-                append={append}
-                host={host}
-                runSchema={runSchema}
-                review={(show) => (show ? open() : dialog.current?.close())}
-              />
-            )}
-            {visited.has("lab") && (
-              <Activity mode={page === "lab" ? "visible" : "hidden"}>
-                <Lab host={host} append={append} records={records} open={open} />
-              </Activity>
-            )}
-          </Suspense>
-        </main>
-      </div>
+            </Activity>
+          )}
+          {page === "library" && (
+            <Programs
+              items={programs}
+              save={save}
+              run={run}
+              remove={(s) => {
+                library("delete", s)
+                  .then(update)
+                  .catch(() => notify("Unable to delete workflow."));
+                if (s.id === chosen.id) choose(original);
+              }}
+            />
+          )}
+          {page === "runner" && (
+            <Runner
+              key={chosen.id}
+              items={chosen.id === "draft" ? [chosen, ...programs] : programs}
+              chosen={chosen}
+              choose={choose}
+              append={append}
+              host={host}
+              runSchema={runSchema}
+              review={(show) => (show ? open() : dialog.current?.close())}
+            />
+          )}
+          {visited.has("lab") && (
+            <Activity mode={page === "lab" ? "visible" : "hidden"}>
+              <Lab host={host} append={append} records={records} open={open} />
+            </Activity>
+          )}
+        </Suspense>
+      </main>
       <dialog ref={dialog} className="console" aria-label="Guesthouse agent console">
         <div className="bar">
-          <h2>
-            <Bot />
-            Guesthouse agent
-          </h2>
+          <h2>Guesthouse agent</h2>
           <button className="icon" aria-label="Close console" onClick={() => dialog.current?.close()}>
             <X />
           </button>
@@ -340,9 +309,6 @@ function App() {
           </button>
         </div>
         <div className="pad stack">
-          <h2>
-            <Box /> Explore a real workflow
-          </h2>
           <p>
             The dashboard includes {reference.length} recorded Chrome runs on a fictional guesthouse. Choose
             This session to isolate your activity.
@@ -366,12 +332,11 @@ function App() {
               go("studio");
             }}
           >
-            <Check />
             Open compiler studio
           </button>
         </div>
       </dialog>
-    </div>
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

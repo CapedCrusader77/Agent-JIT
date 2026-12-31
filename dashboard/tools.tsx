@@ -1,16 +1,6 @@
 import { useState } from "react";
-import {
-  ChevronRight,
-  Download,
-  Play,
-  ScanLine,
-  ShieldCheck,
-  Trash2,
-  Upload,
-  GitBranch,
-  CircleStop,
-} from "lucide-react";
-import { importTrace } from "../packages/trace-recorder";
+import { importTrace, guesthouse, tours, pizza } from "../packages/trace-recorder";
+import { Download, Upload, Play, Radio, Trash2, ShieldCheck } from "lucide-react";
 import { resolveArgs } from "../packages/workflow-ir";
 import { demoCatalog } from "../packages/schema-compiler/catalog";
 import type { Grant } from "../packages/schema-compiler/report";
@@ -40,7 +30,7 @@ export function FileButton({
   return (
     <div>
       <label className="button file">
-        <Upload />
+        <Upload/>
         {label}
         <input
           type="file"
@@ -86,7 +76,7 @@ export function Inspector({
     trace?.spans.find((s) => s.id === span) ?? trace?.spans.find((s) => s.kind === "tool") ?? trace?.spans[0];
   return (
     <>
-      <Head title="Trace inspector" sub="Explore agent turns and individual call spans.">
+      <Head title="Trace inspector" sub="Select a turn to inspect its tool calls, timing and consent decisions.">
         <FileButton
           label="Import trace"
           read={async (text) => {
@@ -97,8 +87,7 @@ export function Inspector({
           }}
         />
         <button className="primary" onClick={open}>
-          <ScanLine />
-          Record trace
+          <Radio/>Record trace
         </button>
       </Head>
       <div className="split narrow">
@@ -112,18 +101,18 @@ export function Inspector({
               <button
                 key={r.trace.executionId}
                 className={"turn " + (item === r ? "active" : "")}
+                aria-pressed={item === r}
                 onClick={() => {
                   set(r.trace.executionId);
                   select("");
                 }}
               >
                 <div>
-                  <code>{r.trace.executionId.slice(0, 8)}</code> · {clock(r.trace.startedAt)}
+                  <code>{r.trace.executionId.slice(0, 8)}</code> {clock(r.trace.startedAt)}
                   <small>
-                    {r.source} · {fmt(r.trace.durationMs)} ms
+                    {r.source}, {fmt(r.trace.durationMs)} ms
                   </small>
                 </div>
-                <ChevronRight />
               </button>
             ))}
           </div>
@@ -134,8 +123,7 @@ export function Inspector({
               <div className="bar">
                 <h2>Execution timeline</h2>
                 <button onClick={() => download(trace.executionId + ".trace", trace)}>
-                  <Download />
-                  Export
+                  <Download/>Export
                 </button>
               </div>
               <div className="pad row wrap">
@@ -147,6 +135,7 @@ export function Inspector({
               {trace.spans.map((s) => (
                 <button
                   className={"span " + (active === s ? "active" : "")}
+                  aria-pressed={active === s}
                   key={s.id}
                   onClick={() => select(s.id)}
                 >
@@ -207,7 +196,7 @@ export function Library({
   const shown = items.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()));
   return (
     <>
-      <Head title="Workflow library" sub="Inspect and manage programs saved in this browser.">
+      <Head title="Workflow library" sub="Open a bundled program or a workflow saved in this browser.">
         <FileButton
           label="Import workflow"
           read={async (text, name) =>
@@ -227,33 +216,28 @@ export function Library({
           <div className="bar wrap">
             <div>
               <h2>
-                <GitBranch />
                 {s.name}
               </h2>
               <small>
-                {s.at ? new Date(s.at).toLocaleString() : "Bundled program"} · {s.workflow.steps.length} steps
-                · IR v{s.workflow.version}
+                {s.at ? new Date(s.at).toLocaleString() : "Bundled program"}, {s.workflow.steps.length} steps,
+                IR v{s.workflow.version}
               </small>
             </div>
             <div className="actions">
               {s.at > 0 && (
                 <button
-                  className="icon"
-                  aria-label="Remove"
                   onClick={() => {
                     if (confirm("Remove this saved workflow?")) remove(s);
                   }}
                 >
-                  <Trash2 />
+                  <Trash2/>Remove
                 </button>
               )}
               <button onClick={() => download("workflow", s.workflow)}>
-                <Download />
-                Export
+                <Download/>Export
               </button>
               <button className="primary" onClick={() => run(s)}>
-                <Play />
-                Open runner
+                <Play/>Open runner
               </button>
             </div>
           </div>
@@ -294,6 +278,9 @@ export function Runner({
   const calls = chosen.workflow.version === 2
     ? chosen.workflow.steps.flatMap((s, i) => s.op === "call" ? [{ tool: s.tool, i, origin: demoCatalog[s.tool]?.origin }] : []) : [];
   const schemaFields: { path: string[]; value: unknown }[] = [];
+  const origin = chosen.workflow.version === 1 ? guesthouse : calls[0]?.origin;
+  const site = origin === tours ? "Harbor Tours" : origin === pizza ? "Little Oven Pizza" :
+    origin === guesthouse ? "Tidewhistle Guesthouse" : "Unknown site";
   function collect(value: unknown, path: string[]) {
     if (value && typeof value === "object" && !Array.isArray(value)) {
       Object.entries(value).forEach(([k, v]) => collect(v, [...path, k]));
@@ -346,7 +333,7 @@ export function Runner({
   const result = current?.report;
   return (
     <>
-      <Head title="Workflow runner" sub="Execute a validated workflow against its reviewed native site." />
+      <Head title="Workflow runner" sub={"Target site · " + site} />
       <div className="split">
         <article>
           <div className="bar">
@@ -446,14 +433,12 @@ export function Runner({
             </>}
             {pending ? (
               <button type="button" onClick={() => pending.abort()}>
-                <CircleStop />
                 Cancel execution
               </button>
             ) : (
               <button className="primary" disabled={chosen.workflow.version === 1 ? !host :
-                !calls.length || calls.some(c => !c.origin || !approved.includes(c.i))}>
-                <Play />
-                Run workflow
+                !calls.length || calls.some(c => !c.origin || !approved.includes(c.i) || (c.origin === guesthouse && !host))}>
+                <Play/>Run workflow
               </button>
             )}
             {error && (
@@ -466,8 +451,7 @@ export function Runner({
         <div className="stack">
           <article>
             <div className="bar">
-              <h2>Execution output</h2>
-              <ShieldCheck size={17} />
+              <h2>Execution output</h2><ShieldCheck className="permission-icon"/>
             </div>
             {result ? (
               <div className="pad stack" role="status">
@@ -485,7 +469,6 @@ export function Runner({
                   <Json data={result.events} />
                 </details>
                 <button onClick={() => download("execution", current)}>
-                  <Download />
                   Export report
                 </button>
               </div>
@@ -493,9 +476,9 @@ export function Runner({
               <Empty>
                 {pending
                   ? "Running…"
-                  : host
-                    ? "Ready to execute on Tidewhistle Guesthouse."
-                    : "Waiting for the runtime…"}
+                  : origin === guesthouse && !host ? "Waiting for the runtime…"
+                    : calls.some(c => !approved.includes(c.i)) ? "Approve each listed read to enable this run."
+                    : "Ready to execute on " + site + "."}
               </Empty>
             )}
           </article>
@@ -505,11 +488,14 @@ export function Runner({
               <code>{chosen.workflow.steps.length} steps</code>
             </div>
             <div className="pad stack">
-              {chosen.workflow.steps.map((s, i) => (
-                <code key={i}>
-                  0{i + 1}　{s.op}　{"tool" in s ? s.tool : "from" in s ? s.from : ""}
-                </code>
-              ))}
+              <ol className="program">
+                {chosen.workflow.steps.map((s, i) => (
+                  <li key={i}>
+                    <code>{s.op}</code>
+                    <code>{"tool" in s ? s.tool : "from" in s ? s.from : ""}</code>
+                  </li>
+                ))}
+              </ol>
               <details>
                 <summary>Review workflow JSON</summary>
                 <Json data={chosen.workflow} />

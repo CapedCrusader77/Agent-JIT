@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Background, Controls, ReactFlow, Position } from "@xyflow/react";
-import { ArrowRight, Braces, Download, Network, Save, Workflow as Flow, Play } from "lucide-react";
+import { Controls, ReactFlow, Position } from "@xyflow/react";
+import { Workflow, CircleCheck, Play, Save, Download } from "lucide-react";
 import { compileProgram, type Program, type Evidence } from "../packages/schema-compiler";
 import { demoCatalog } from "../packages/schema-compiler/catalog";
 import { pizzaExamples } from "../examples/pizza-training";
@@ -48,10 +48,9 @@ export function Graph({ program }: { program: Program }) {
       n.kind === "input" ? JSON.parse(n.id.slice(6)).join(".") :
         program.steps[Number(n.id.slice(5))]?.op === "call"
           ? (program.steps[Number(n.id.slice(5))] as Extract<Program["steps"][number], { op: "call" }>).tool : n.id;
-    const offset = n.id === "choice" || n.id === "room" ? -116 : n.id === "arg:checkOut" ? -82 : 0;
     return {
       id: n.id,
-      position: { x: offset + (peers.indexOf(n) - (peers.length - 1) / 2) * 164, y: col * 84 },
+      position: { x: (peers.indexOf(n) - (peers.length - 1) / 2) * 200, y: col * 96 },
       sourcePosition: Position.Bottom,
       targetPosition: Position.Top,
       data: {
@@ -69,14 +68,12 @@ export function Graph({ program }: { program: Program }) {
     id: String(i),
     source: e.from,
     target: e.to,
-    animated: e.from === focus || e.to === focus,
-    style: { stroke: e.from === focus || e.to === focus ? "#36dead" : "#657282", strokeWidth: 1.6 },
+    style: { stroke: e.from === focus || e.to === focus ? "var(--accent)" : "var(--edge)", strokeWidth: 1.5 },
   }));
   return (
     <>
       <div className="graph">
         <ReactFlow
-          className="dark"
           nodes={nodes}
           edges={edges}
           fitView
@@ -85,12 +82,11 @@ export function Graph({ program }: { program: Program }) {
           nodesDraggable={false}
           onNodeClick={(_, n) => select(n.id)}
         >
-          <Background />
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
       <div className="pad">
-        <div className="eyebrow">Selected node · {focus}</div>
+        <h3>Selected node: {focus}</h3>
         <Json
           data={{
             instruction: focus.startsWith("step:") ? program.steps[Number(focus.slice(5))] : undefined,
@@ -173,10 +169,9 @@ export default function Studio({
   }
   return (
     <>
-      <Head title="Compiler studio" sub="Infer a procedure and validate it on separate examples.">
+      <Head title="Compiler studio" sub="Infer a workflow from examples and validate it on held-out turns.">
         <button className="primary" onClick={compile} disabled={pending}>
-          <Flow />
-          {pending ? "Compiling…" : "Compile workflow"}
+          <Workflow/>{pending ? "Compiling…" : "Compile workflow"}
         </button>
         <button onClick={compilePizzaExample} disabled={pending}>Compile Pizza example</button>
       </Head>
@@ -191,7 +186,7 @@ export default function Studio({
           </p>
           <div className="scroller">
             {records.map(({ trace, source }, i) => (
-              <div className="sample" key={trace.executionId}>
+              <div className={"sample " + roles[i]!.toLowerCase()} key={trace.executionId}>
                 <div className="row between">
                   <div>
                     <code>{trace.executionId.slice(0, 8)}</code>
@@ -248,7 +243,7 @@ export default function Studio({
             <>
               <article className="pad stack">
                 <div className="row between">
-                  <h2 className="accent">Validation passed</h2>
+                  <h2 className="validation"><CircleCheck/>Validation passed</h2>
                   <code>{fmt(build.ms)} ms</code>
                 </div>
                 <div>
@@ -276,16 +271,13 @@ export default function Studio({
                       }
                     }}
                   >
-                    <Save />
-                    {saved ? "Saved" : "Save"}
+                    <Save/>{saved ? "Saved" : "Save"}
                   </button>
                   <button onClick={() => download("workflow", build.workflow)}>
-                    <Download />
-                    Export
+                    <Download/>Export
                   </button>
                   <button className="primary" onClick={() => run(build.workflow, build.input)}>
-                    <Play />
-                    Run
+                    <Play/>Run
                   </button>
                 </div>
                 <details>
@@ -301,17 +293,7 @@ export default function Studio({
                 <div className="bar">
                   <h2>{json ? "Workflow IR" : "Data flow"}</h2>
                   <button onClick={() => show(!json)}>
-                    {json ? (
-                      <>
-                        <Network />
-                        Graph
-                      </>
-                    ) : (
-                      <>
-                        <Braces />
-                        JSON IR
-                      </>
-                    )}
+                    {json ? "Graph" : "JSON IR"}
                   </button>
                 </div>
                 {json ? (
@@ -325,16 +307,15 @@ export default function Studio({
             </>
           ) : (
             <article className="pad stack">
-              <h2>Compilation plan</h2>
-              <div className="plan">
-                <Network />
-                Infer bindings <ArrowRight /> Validate calls <ArrowRight /> Emit JSON
-              </div>
+              <h2>Nothing compiled yet</h2>
               <p>
-                The default set includes three scripted guesthouse training turns and one held-out turn.
-                Record Harbor Tours turns in its agent console and provide their observed structured goals to compile that family.
+                The default set has three scripted guesthouse training turns and one held-out turn. Compile it to see
+                the inferred parameters, the dependency graph and the validation result.
               </p>
-              <p>Compile to inspect the inferred parameters, dependency graph and validation results.</p>
+              <p>
+                To compile Harbor Tours, record turns in its agent console and enter the structured goal you observed
+                for each one.
+              </p>
             </article>
           )}
         </div>

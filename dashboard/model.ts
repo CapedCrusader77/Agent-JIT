@@ -35,7 +35,7 @@ export const reference = snapshot.rows.map((row) => ({
   name: original.name,
   source: "Reference",
 })) as Entry[];
-export const sourceLabel = "Chrome " + snapshot.browser.split(".")[0] + " · " + snapshot.today;
+export const sourceLabel = "Chrome " + snapshot.browser.split(".")[0] + " on " + snapshot.today;
 export const recordings: Recording[] = [...captures.training, ...captures.heldOut].map((item) => ({
   input: item.input,
   trace: traceSchema.parse(localFixture(item.trace)),
@@ -45,11 +45,13 @@ export const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 export const fmt = (n: number) => n.toFixed(1);
 export const clock = (t: number) => new Date(t).toLocaleTimeString("en-GB");
 export const today = () => new Date().toISOString().slice(0, 10);
+export const outcome = (r: Entry) =>
+  r.report.status === "completed" ? "completed" : r.report.guard ? "guarded" : "other";
 export function stats(rows: Entry[]) {
   const sorted = rows.map((r) => r.report.durationMs).sort((a, b) => a - b);
   const n = rows.length;
-  const completed = rows.filter((r) => r.report.status === "completed").length;
-  const guarded = rows.filter((r) => r.report.guard && r.report.status !== "completed").length;
+  const completed = rows.filter((r) => outcome(r) === "completed").length;
+  const guarded = rows.filter((r) => outcome(r) === "guarded").length;
   const median = n ? (sorted[Math.floor(n / 2)]! + sorted[Math.floor((n - 1) / 2)]!) / 2 : 0;
   return {
     n,
