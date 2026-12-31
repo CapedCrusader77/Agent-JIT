@@ -2,26 +2,35 @@ import { chromium } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import assert from "node:assert/strict";
+import { expect as baseExpect } from "@playwright/test";
+import { configuredHeaders } from "./hosting.mjs";
+import { hosting, origins, published, verifyHosting } from "./verify-hosting.mjs";
 
-// Exercise the prepared static files at HTTPS origins without contacting them.
-// The route supplies the same CORS and worker headers as the nginx template.
-const { guest, tours, pizza } = JSON.parse(await readFile("dist/deployment/origins.json", "utf8"));
+const expect = baseExpect.configure({timeout: 30_000});
+await verifyHosting();
+const { guesthouse: guest, tours, pizza } = origins;
 assert(guest && tours && pizza && new Set([guest, tours, pizza]).size === 3);
 const roots = new Map([[guest, resolve("dist/deployment/guesthouse")], [tours, resolve("dist/deployment/tours")], [pizza, resolve("dist/deployment/pizza")]]);
 const mime = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
   ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain" };
 const seen = [];
+const unexpected = [];
+let scripted = true;
 assert((await readFile("dist/deployment/tours/index.html", "utf8")).includes('href="' + guest + '/"'));
 assert((await readFile("dist/deployment/guesthouse/index.html", "utf8")).includes('href="' + tours + '/"'));
 assert((await readFile("dist/deployment/pizza/index.html", "utf8")).includes('src="/agentjit-pizza.js"'));
 let calls = 0;
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({serviceWorkers: "block", timezoneId: "UTC"});
+  page.setDefaultTimeout(60_000);
+  page.on("console", m => { if (m.type() === "error") console.error(m.text().slice(0, 240)); });
+  page.on("pageerror", error => unexpected.push(error.message));
+  page.on("response", res => { if (res.status() >= 400) unexpected.push(res.status() + " " + res.url()); });
   await page.route("**/*", async route => {
     const url = new URL(route.request().url());
     seen.push(url.origin + url.pathname);
-    if (url.origin === guest && url.pathname === "/fixture/chat/completions") {
+    if (scripted && url.origin === guest && url.pathname === "/fixture/chat/completions") {
       const name = ["marrow_point_harbor_tours", "website_get_tours_state", null, null][calls++];
       const delta = name ? { tool_calls: [{ index: 0, type: "function", id: "call_" + calls,
         function: { name, arguments: JSON.stringify(name.startsWith("marrow") ? { request: "Read tour details" } : {}) } }] } : { content: "Done" };
@@ -30,19 +39,21 @@ try {
       }) + "\n\ndata: [DONE]\n\n" });
     }
     const root = roots.get(url.origin);
-    if (!root) return route.abort();
-    const path = url.pathname === "/" ? "/index.html" : url.pathname;
+    if (!root || route.request().method() !== "GET") {
+      unexpected.push(route.request().method() + " " + url.origin);
+      return route.abort();
+    }
+    const mockManifest = scripted && url.origin === guest && url.pathname === "/agent-manifest.json";
+    if (published && !mockManifest) return route.continue();
+    const path = url.pathname.endsWith("/") ? url.pathname + "index.html" : url.pathname;
     const file = resolve(root, "." + path);
     if (!file.startsWith(root + sep) || !mime[extname(file)]) return route.fulfill({ status: 404 });
     try {
       let body = await readFile(file);
-      const headers = { "Content-Type": mime[extname(file)] };
-      const origin = route.request().headers().origin;
-      if (/^\/(agent-manifest\.json|agent-mcp\.json|links\.json|[^/]+\.network\.json|\.well-known\/nsdeploy(?:-agent)?\.json)$/.test(path))
-        headers["Access-Control-Allow-Origin"] = "*";
-      if (path === "/runtime/sandbox-worker.js")
-        headers["Content-Security-Policy"] = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
-      if (url.origin === guest && path === "/agent-manifest.json") {
+      const config = hosting.find(site => origins[site.target] === url.origin);
+      const headers = Object.fromEntries(configuredHeaders(config, url.pathname));
+      headers["content-type"] = mime[extname(file)];
+      if (mockManifest) {
         const json = JSON.parse(body.toString());
         json.llm_router = { base_url: guest + "/fixture", mock: true };
         body = Buffer.from(JSON.stringify(json));
@@ -89,6 +100,8 @@ try {
   await page.evaluate(() => window.__verifyTurn);
   assert(seen.includes(tours + "/agent-manifest.json"));
   assert(seen.includes(tours + "/bridge/action-bridge.html"));
+  assert.equal(calls, 4);
+  scripted = false;
   await page.goto(tours + "/");
   const selected = await page.evaluate(async () => {
     const jit = await import("/agentjit-schema.js");
@@ -101,9 +114,11 @@ try {
       } },
       { op: "select", call: 0, list: "departures", by: "priceCents", mode: "min", tieField: "tourId" },
     ], output: { kind: "selection", index: 1, field: "tourId" } };
-    return jit.executeSchemaProgram(program, { day: date, people: 2 }, AssistantMount.engine, async () => true);
+    const input = { day: date, people: 2 };
+    const output = await jit.executeSchemaProgram(program, input, AssistantMount.engine, async () => true);
+    return {program, input, output};
   });
-  assert.equal(typeof selected, "string");
+  assert.equal(typeof selected.output, "string");
   await page.goto(pizza + "/");
   const pizzaSelected = await page.evaluate(async () => {
     const jit = await import("/agentjit-schema.js");
@@ -119,5 +134,54 @@ try {
     return jit.executeSchemaProgram(program, {}, AssistantMount.engine, async () => true);
   });
   assert.equal(typeof pizzaSelected, "string");
-  console.log("Prepared HTTPS sites passed static asset, guesthouse, Tours and Pizza reads, and cross-origin consent checks with a scripted provider.");
+  // Exercise the actual dashboard bundles, all three permission flows and both
+  // postMessage bridges. No provider or manifest override is active here.
+  await page.goto(guest + "/dashboard/");
+  const button = name => page.getByRole("button", {name, exact:true});
+  await expect(page.getByText("Runtime connected")).toBeVisible();
+  await button("Compiler studio").click();
+  await button("Compile workflow").click();
+  await expect(page.getByText("Validation passed")).toBeVisible();
+  await button("Run").click();
+  await page.getByLabel("arrival", {exact:true}).fill(new Date(Date.now()+80*86400000).toISOString().slice(0,10));
+  await page.getByLabel("nights", {exact:true}).fill("3");
+  await page.getByLabel("party", {exact:true}).fill("2");
+  const run = button("Run workflow");
+  await expect(run).toBeDisabled();
+  await page.getByLabel(/website_search_rooms/).check();
+  await expect(run).toBeDisabled();
+  await page.getByLabel(/website_quote_stay/).check();
+  await run.click();
+  const status = page.getByRole("status").filter({hasText:"0 model calls"});
+  await expect(status).toContainText("totalCents");
+  async function verifyPeer(title, tool, expected) {
+    const frame = page.frameLocator('iframe[title="' + title + '"]');
+    for (const approved of [false, true]) {
+      await expect(run).toBeDisabled();
+      await page.getByLabel(tool).check();
+      await run.click();
+      await frame.getByRole("button", {name: approved ? "Allow read" : "Decline read"}).click();
+      await expect(status).toContainText(approved ? "Workflow completed" : "Permission declined", {timeout:15000});
+      if (approved) await expect(status).toContainText(expected);
+    }
+  }
+  await button("Workflow library").click();
+  await page.getByLabel("Import workflow").setInputFiles({
+    name:"Departures.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(selected.program)),
+  });
+  await page.locator("article").filter({hasText:"Departures"}).getByText("Open runner").click();
+  await page.locator("summary").filter({hasText:"Task input JSON"}).click();
+  await page.getByLabel("Task input JSON").fill(JSON.stringify(selected.input));
+  await button("Apply input fields").click();
+  await verifyPeer("Harbor Tours", /website_find_departures/, selected.output);
+  await button("Compiler studio").click();
+  await button("Compile Pizza example").click();
+  await expect(page.getByText("Validation passed")).toBeVisible();
+  await button("Run").click();
+  await verifyPeer("Little Oven Pizza", /website_get_restaurant_state/, pizzaSelected);
+  assert.deepEqual(unexpected, []);
+  console.log(published ? "Public HTTPS" : "Intercepted local HTTPS", "passed all three dashboard workflows, read approvals, refusals and scripted partner consent. No provider contacted.");
+} catch (error) {
+  console.error("Unexpected requests or errors:",unexpected);
+  throw error;
 } finally { await browser.close(); }

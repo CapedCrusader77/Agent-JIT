@@ -1,22 +1,27 @@
 import { cp, mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
-import { join, extname } from "node:path";
-import { spawnSync } from "node:child_process";
+import { join, extname, sep } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { hostingSite, readOrigins } from "./hosting.mjs";
+import { writeNotices } from "./third-party.mjs";
 
-function origin(name) {
-  const value = process.env[name];
-  if (!value) throw new Error("Set " + name + " to a public HTTPS origin");
-  const u = new URL(value);
-  if (u.protocol !== "https:" || u.username || u.password || u.pathname !== "/" || u.search || u.hash ||
-      !/^[a-z0-9.-]+(?::\d+)?$/i.test(u.host) || !u.hostname.includes(".") ||
-      /^\d+(?:\.\d+){3}$/.test(u.hostname) || /(^localhost\.|\.(localhost|local|internal)$)/i.test(u.hostname))
-    throw new Error(name + " must be a public HTTPS origin");
-  return u.origin;
+const origins = readOrigins();
+const { guesthouse: guest, tours, pizza } = origins;
+const hosting = [];
+// Only distribute reviewed files. A local scratch JSON file next to a manifest
+// must never become public merely because it has an allowed extension.
+const upstream = ".upstream/agentic-web";
+const git = (...args) => execFileSync("git", ["-C", upstream, ...args], {encoding:"utf8"}).trimEnd();
+if (git("rev-parse", "HEAD") !== "7d00d2bb923befe3646601a513a8fcd0c816bb74" ||
+    git("diff", "--name-only", "HEAD", "--", "LICENSE", "examples")) {
+  throw Error("Restore the reviewed Agentic Web starter revision before packaging");
 }
-const guest = origin("AGENTJIT_GUESTHOUSE_ORIGIN");
-const tours = origin("AGENTJIT_TOURS_ORIGIN");
-const pizza = origin("AGENTJIT_PIZZA_ORIGIN");
-if (new Set([guest, tours, pizza]).size !== 3) throw new Error("Origins must be distinct");
-const build = spawnSync(process.execPath, ["scripts/build.mjs"], { stdio: "inherit", env: process.env });
+const tracked = new Set(git("ls-files", "-z", "--", "examples").split("\0"));
+// Bind both the compiled JS and the partner metadata to identical origins.
+for (const [name, value] of Object.entries(origins)) {
+  process.env["AGENTJIT_" + name.toUpperCase() + "_ORIGIN"] = value;
+}
+await rm("dist/deployment", { recursive: true, force: true });
+const build = spawnSync(process.execPath, ["scripts/build.mjs", "--deployment"], { stdio: "inherit", env: process.env });
 if (build.status !== 0) process.exit(build.status ?? 1);
 const replacements = [
   ["http://127.0.0.1:8080", guest], ["http://localhost:8081", tours], ["http://[::1]:8083", pizza],
@@ -44,14 +49,14 @@ async function copySite(folder, name) {
       if (["tests", "node_modules", ".git"].includes(entry.name) || entry.isSymbolicLink()) continue;
       const rel = join(relative, entry.name);
       if (entry.isDirectory()) { await walk(rel); continue; }
-      if (!entry.isFile() || !allowed.has(extname(entry.name))) continue;
+      if (!entry.isFile() || !allowed.has(extname(entry.name)) ||
+          !tracked.has("examples/" + folder + "/" + rel.split(sep).join("/"))) continue;
       const from = join(source, rel), to = join(dest, rel), ext = extname(entry.name);
       if (!textTypes.has(ext)) { await cp(from, to); continue; }
       let body = await readFile(from, "utf8");
       if (ext === ".json") body = JSON.stringify(rewrite(JSON.parse(body)), null, 2) + "\n";
       else {
-        if (!pizza) body = body.split("\n").filter(line => !line.includes(replacements[2][0])).join("\n");
-        for (const [old, next] of replacements) if (next) body = body.replaceAll(old, next);
+        for (const [old, next] of replacements) body = body.replaceAll(old, next);
         if (ext === ".html") {
           body = body.replaceAll("https://harbortours.example.com/", tours + "/");
           body = body.replaceAll("https://tidewhistle.example.com/", guest + "/");
@@ -68,13 +73,16 @@ async function copySite(folder, name) {
     }
   }
   await walk();
-  await cp("dist/agentjit-schema.js", join(dest, "agentjit-schema.js"));
+  const output = "dist/deployment/build";
+  await cp(join(output, "agentjit-schema.js"), join(dest, "agentjit-schema.js"));
   if (name === "guesthouse") {
-    await cp("dist/agentjit.js", join(dest, "agentjit.js"));
-    await cp("dist/dashboard", join(dest, "dashboard"), { recursive: true });
+    await cp(join(output, "agentjit.js"), join(dest, "agentjit.js"));
+    await cp(join(output, "dashboard"), join(dest, "dashboard"), { recursive: true });
   }
-  if (name === "tours") await cp("dist/agentjit-tours.js", join(dest, "agentjit-tours.js"));
-  if (name === "pizza") await cp("dist/agentjit-pizza.js", join(dest, "agentjit-pizza.js"));
+  if (name !== "guesthouse") await cp(join(output, "agentjit-" + name + ".js"), join(dest, "agentjit-" + name + ".js"));
+  const manifest = JSON.parse(await readFile(join(dest, "agent-manifest.json"), "utf8"));
+  hosting.push(hostingSite(name, origins, manifest));
+  await writeNotices(dest, name);
   const siteOrigin = new URL({ guesthouse: guest, tours, pizza }[name]);
   const config = [
     "# Install on the TLS terminating nginx server. Replace certificate paths and root.",
@@ -98,10 +106,15 @@ async function copySite(folder, name) {
   ].join("\n");
   await writeFile(join("dist/deployment", name + ".nginx.conf"), config);
 }
-await rm("dist/deployment", { recursive: true, force: true });
-await mkdir("dist/deployment", { recursive: true });
 await copySite("guesthouse_agentified", "guesthouse");
 await copySite("harbor_tours_agentified", "tours");
 await copySite("marrow_point_pizza_agentified", "pizza");
 await writeFile("dist/deployment/origins.json", JSON.stringify({ guest, tours, pizza }, null, 2) + "\n");
-console.log("Prepared static sites and nginx templates under dist/deployment. No deployment performed.");
+await writeFile("dist/deployment/firebase.json", JSON.stringify({hosting}, null, 2) + "\n");
+// Avoid the need for an account or real deployment targets in the local emulator.
+const local = {
+  hosting: hosting.map(({target, ...config}) => ({site: "demo-agentjit-" + target, ...config})),
+  emulators: { hosting: { host: "127.0.0.1", port: 15500 }, ui: { enabled: false } },
+};
+await writeFile("dist/deployment/firebase.emulator.json", JSON.stringify(local, null, 2) + "\n");
+console.log("Prepared Firebase Hosting sites and nginx templates under dist/deployment. No deployment performed.");

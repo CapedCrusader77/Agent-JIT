@@ -10,17 +10,21 @@ await mkdir("test-results", { recursive: true });
 const check = new SiteCheck(process.env.AGENTJIT_TOURS_ORIGIN + "/", { fetch, localHttp: true });
 await check.run();
 const evidenceFile = "test-results/tours-diagnostic.page.json";
-const result = await new PageCheck(check.facts(), { localSite: true, scriptedOnly: true, evidenceFile }).run();
+await new PageCheck(check.facts(), { localSite: true, scriptedOnly: true, evidenceFile }).run();
 const evidence = JSON.parse(await readFile(evidenceFile, "utf8"));
 const findings = [];
 for (const attempt of evidence.tries ?? []) {
   for (const visit of attempt.visits ?? []) {
     for (const call of visit.toolCalls ?? []) {
-      if (/reserve_basket|cancel_reservation/.test(call.tool)) findings.push({
+      if (/reserve_basket|cancel_reservation|remove_trip_from_basket/.test(call.tool)) findings.push({
         tool: call.tool, questions: call.questionIds?.length, result: call.result?.text,
       });
     }
   }
 }
-console.log(JSON.stringify({ checks: (result.verdict?.checks ?? result.checks ?? []).filter(c => c.id === "page.asks"), findings }, null, 2));
-process.exit(0);
+const checks = evidence.verdict?.checks ?? [];
+const review = checks.find(c => c.id === "page.asks");
+console.log(JSON.stringify({ evidenceFile, checks: checks.filter(c => c.id === "page.asks" ||
+  c.findings.some(f => f.status === "fail")), findings }, null, 2));
+if (!review) console.error("The checker never reached page.asks. Review page.runs and retry in isolation.");
+process.exit(!review || checks.some(c => c.findings.some(f => f.status === "fail")) ? 1 : 0);

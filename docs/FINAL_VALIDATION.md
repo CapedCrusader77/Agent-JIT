@@ -1,5 +1,7 @@
 # AgentJIT integration and release validation
 
+For the later release-candidate checks, see [release preparation](RELEASE.md) and [Harbor Tours review evidence](SPEC_COMPLIANCE.md#harbor-tours-release-investigation). The implementation results below are the original baseline. Live-model evaluation and public HTTPS verification remain pending.
+
 ## Implementation
 
 Compiler Studio compiles normalized, reviewed native receipts with the v2 schema compiler. The graph shows inferred bindings, selections and dependencies. Compilation errors appear in Studio. Guesthouse examples are scripted browser recordings. Harbor Tours can be recorded through its native console and compiled with explicitly supplied structured goals. The Pizza example trains on four synthetic menu snapshots and checks two separate held-out snapshots. Imported evidence has unverified provenance.

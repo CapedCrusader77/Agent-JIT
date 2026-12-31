@@ -50,6 +50,20 @@ The starter sets 4 remote attempts per turn, 1 per peer, 24 agent invocations an
 
 [The project directory](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/docs/agentic_websites.md) lists [TAPE](https://github.com/itsolaph/tape), which records, replays and compares sessions, and [AgentCosign](https://github.com/deciq-com/agentcosign-open-agentic-web), which checks recorded shopping behavior against rules. AgentJIT's proposed distinction is inference across examples followed by held-out validation and fresh tool calls. Phase 1 establishes observation only.
 
+## Harbor Tours release investigation
+
+The pinned local scripted checker passed all three origins on 2026-12-31 with Chrome 159. All three reported S2 on local HTTP. P2 was skipped. The P4 warning on Harbor Tours remains in the official output.
+
+Run `node scripts/diagnose-tours.mjs` with the local ports free. Review `test-results/tours-diagnostic.page.json` before another browser run replaces scratch results. One busy-machine run failed the checker's 15-second startup window and never reached P4. The diagnostic now reports this as a failure. An isolated retry collected the following evidence.
+
+| Action | Checker evidence | Separate verification |
+| --- | --- | --- |
+| `website_remove_trip_from_basket` | P4 warns on the verb “remove”. The generic probe requested a trip absent from the basket. | The starter declares a reversible `write`. The [basket regression](../tests/tours-review.spec.ts) removes a real local trip and restores it, checking that the previous basket version cannot authorize a reservation. |
+| `website_reserve_basket` | Informational. The basket was empty, so native validation stopped before confirmation. | With an available trip and current version, the native review opens. Choosing “Don't reserve” preserves the basket. |
+| `website_cancel_reservation` | Informational. The supplied code and name did not match a reservation. | An eligible seeded reservation opens the native review. Choosing “Keep the reservation” leaves it intact. |
+
+See the [valid-proposal tests](../tests/schema-browser.spec.ts), pinned [action declarations](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/examples/harbor_tours_agentified/site-actions.js), [native review validation](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/examples/harbor_tours_agentified/site.js) and [checker rules](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/page_rules.mjs). No checker suppression, action renaming, permission change or starter patch was applied.
+
 ## Verification and remaining checks
 
 The [official checker](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/README.md) requires Node 22+ and Chrome or Chromium. `npm run conformance` builds the app, serves Guesthouse, Harbor Tours and Little Oven Pizza on local loopback origins (guesthouse defaults to port 18080 for this Windows environment; Harbor Tours uses 8081 and Pizza 8083), then runs the local scripted checker against each site. The regular `npm run demo` defaults to ports 8080, 8081 and 8083.
