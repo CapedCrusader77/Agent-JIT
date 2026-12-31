@@ -1,5 +1,4 @@
 import { memo, useLayoutEffect, useRef, useState } from "react";
-import { Download, GitCompareArrows, Play, RotateCcw } from "lucide-react";
 import { cases } from "./scenarios";
 import {
   download,
@@ -244,7 +243,7 @@ export default function Lab({
   }
   return (
     <>
-      <Head title="Benchmark lab" sub="Check fresh guesthouse results and compare measured runs.">
+      <Head title="Benchmark lab">
         <select
           aria-label="Sample size"
           disabled={!!busy}
@@ -261,7 +260,6 @@ export default function Lab({
           <button onClick={() => busy.abort()}>Stop benchmark</button>
         ) : (
           <button className="primary" disabled={!host} onClick={() => measure("batch")}>
-            <Play />
             Run benchmark
           </button>
         )}
@@ -288,11 +286,9 @@ export default function Lab({
               disabled={!!busy || !rows.length || comparable.length < 2}
               onClick={() => showComparison(true)}
             >
-              <GitCompareArrows />
               Compare sessions
             </button>
             <button disabled={!rows.length || !!busy} onClick={() => download("benchmark", rows)}>
-              <Download />
               Export results
             </button>
           </div>
@@ -306,7 +302,7 @@ export default function Lab({
                     ? summary.passed + "/" + (summary.passed + summary.failed) + " checks passed"
                     : busy ? "Waiting for first check…" : "No checks returned"}
                 </b>
-                {failures.length > 0 && <span className="status bad">{failures.length} failed</span>}
+                {failures.length > 0 && <span className="bad">{failures.length} failed</span>}
                 {!!summary.unchecked && <small>{summary.unchecked} unchecked</small>}
                 <small>
                   {summary.guarded} guarded · {rows.length}/{session.planned} measured
@@ -373,7 +369,6 @@ export default function Lab({
           <div className="bar wrap">
             <h2>Failed checks · {failures.length}</h2>
             <button disabled={!host || !!busy} onClick={() => measure("retry")}>
-              <RotateCcw />
               Recheck failed
             </button>
           </div>

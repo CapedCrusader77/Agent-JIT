@@ -1,19 +1,4 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowUpDown,
-  Bot,
-  ChevronRight,
-  Clock3,
-  Download,
-  ListFilter,
-  Radio,
-  Search,
-  ShieldCheck,
-  Workflow,
-  X,
-  Braces,
-  CircleDot,
-} from "lucide-react";
 import { importTrace } from "../packages/trace-recorder";
 import { clock, download, fmt, type Recording } from "./model";
 import { Empty, Head, Json, Status } from "./overview";
@@ -53,7 +38,6 @@ function TraceFilters({
     <div className="trace-filters">
       <div className="row">
         <label className="search">
-          <Search />
           <input
             type="search"
             aria-label="Search traces"
@@ -69,12 +53,10 @@ function TraceFilters({
           aria-controls="trace-options"
           onClick={() => toggle(!expanded)}
         >
-          <ListFilter />
           Filters{count ? " · " + count : ""}
         </button>
         {(filters.query || count > 0) && (
           <button className="link more" onClick={() => change(defaultFilters)}>
-            <X />
             Clear filters
           </button>
         )}
@@ -158,7 +140,6 @@ function TurnList({
         </small>
       </div>
       <label className="trace-sort row">
-        <ArrowUpDown />
         <select aria-label="Sort traces" value={sort} onChange={(e) => order(e.target.value)}>
           <option value="recorded">Recording order</option>
           <option value="recent">Newest first</option>
@@ -178,13 +159,12 @@ function TurnList({
             >
               <span className="row between">
                 <span className="row">
-                  <i className={t.status} />
                   <code>{t.executionId.slice(0, 8)}</code>
                 </span>
                 <code>{fmt(t.durationMs)} ms</code>
               </span>
               <small>
-                {siteName(t.origin)} · {clock(t.startedAt)} · {t.status}
+                {siteName(t.origin)} · {clock(t.startedAt)} · <span className={t.status === "error" ? "bad" : undefined}>{t.status}</span>
               </small>
               <small>{source}</small>
             </button>
@@ -202,7 +182,6 @@ function Decisions({ trace }: { trace: Trace }) {
       {trace.consent.length ? (
         trace.consent.map((event, i) => (
           <div className="row wrap" key={i}>
-            <ShieldCheck />
             <code>+{fmt(event.atMs)} ms</code>
             <b>{event.kind}</b>
             <code>{event.origin}</code>
@@ -236,7 +215,6 @@ function SpanDetails({ trace, span, jump }: { trace: Trace; span: Span; jump: (i
           aria-controls="span-json"
           onClick={() => showRaw(!raw)}
         >
-          <Braces />
           {raw ? "Details" : "Raw JSON"}
         </button>
       </div>
@@ -266,7 +244,6 @@ function SpanDetails({ trace, span, jump }: { trace: Trace; span: Span; jump: (i
           {parent ? (
             <button className="link more" onClick={() => jump(parent.id)}>
               {parent.id} · {operation(parent)}
-              <ChevronRight />
             </button>
           ) : (
             <code>{span.parent} · Turn root</code>
@@ -394,7 +371,6 @@ function Timeline({ match }: { match: Match }) {
             <Status status={trace.status} />
           </div>
           <button className="compare-button" onClick={() => download(trace.executionId + ".trace", trace)}>
-            <Download />
             Export
           </button>
         </div>
@@ -405,19 +381,15 @@ function Timeline({ match }: { match: Match }) {
           <code className="execution-id">{trace.executionId}</code>
           <div className="row wrap trace-counts">
             <span>
-              <Clock3 />
               {fmt(trace.durationMs)} ms
             </span>
             <span>
-              <Workflow />
               {toolsIn(trace).length} tool calls
             </span>
             <span>
-              <Bot />
               {trace.modelCallCount} model calls
             </span>
             <span>
-              <CircleDot />
               {tokens === undefined ? "Tokens unavailable" : tokens + " tokens"}
             </span>
           </div>
@@ -537,7 +509,7 @@ export function Inspector({
   }
   return (
     <>
-      <Head title="Trace inspector" sub="Explore recorded turns, follow nested calls and compare traces.">
+      <Head title="Trace inspector">
         <CompareTraces records={matches.map((m) => m.record)} selected={match?.record} />
         <FileButton
           label="Import trace"
@@ -556,7 +528,6 @@ export function Inspector({
             open();
           }}
         >
-          <Radio />
           Record trace
         </button>
       </Head>

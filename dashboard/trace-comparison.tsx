@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeftRight, Download, GitCompareArrows, X } from "lucide-react";
+import { ArrowLeftRight, X } from "lucide-react";
 import { ChangeList } from "./comparison";
 import { clock, download, fmt, type Recording } from "./model";
 import { compareTraces, reportedTokens, siteName, toolsIn } from "./trace-data";
@@ -81,7 +81,6 @@ function TraceComparison({ records, close }: { records: Recording[]; close: () =
         <h2>Compare traces</h2>
         <div className="row">
           <button aria-label="Export trace comparison" onClick={exportData}>
-            <Download />
             Export
           </button>
           <button className="icon" aria-label="Close comparison" onClick={close}>
@@ -213,7 +212,6 @@ export function CompareTraces({ records, selected }: { records: Recording[]; sel
         title="Compare two matching recorded turns"
         onClick={() => selected && set([selected, ...records.filter((r) => r !== selected)])}
       >
-        <GitCompareArrows />
         Compare traces
       </button>
       {snapshot && <TraceComparison records={snapshot} close={() => set(undefined)} />}

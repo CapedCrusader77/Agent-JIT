@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bookmark, BookmarkPlus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { z } from "zod";
 import type { Saved } from "./model";
 import { presets, type Preset } from "./run-data";
@@ -76,7 +76,6 @@ export function Presets({
             fail("");
           }}
         >
-          <BookmarkPlus />
           Save preset
         </button>
       </div>
@@ -137,7 +136,6 @@ export function Presets({
                   load(p);
                 }}
               >
-                <Bookmark />
                 {p.name}
               </button>
               <button

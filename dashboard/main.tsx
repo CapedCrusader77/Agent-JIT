@@ -1,9 +1,6 @@
 import { Activity, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  X, LayoutDashboard, Route, Workflow, SquareTerminal, FlaskConical, Library,
-  Bot, Ship, ExternalLink, CircleHelp, Sun, Moon,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { importTrace, tours, guesthouse, pizza } from "../packages/trace-recorder";
 import type { Grant } from "../packages/schema-compiler/report";
 import type { RunReport } from "../packages/runtime/session";
@@ -14,22 +11,24 @@ import {
   library,
   type Entry,
   type Host,
+  type LibraryData,
   type Recording,
   type Saved,
 } from "./model";
 import { Overview, RunReview } from "./overview";
-import { Library as Programs, Runner } from "./tools";
+import { Runner } from "./tools";
 import { Inspector } from "./inspector";
 import "./style.css";
 const Studio = lazy(() => import("./studio"));
 const Lab = lazy(() => import("./lab"));
+const Programs = lazy(() => import("./library"));
 const views = [
-  ["dashboard", "Dashboard", LayoutDashboard, "Dashboard"],
-  ["traces", "Trace inspector", Route, "Trace"],
-  ["studio", "Compiler studio", Workflow, "Studio"],
-  ["runner", "Workflow runner", SquareTerminal, "Runner"],
-  ["lab", "Benchmark lab", FlaskConical, "Lab"],
-  ["library", "Workflow library", Library, "Library"],
+  ["dashboard", "Dashboard", "Dashboard"],
+  ["traces", "Trace inspector", "Trace"],
+  ["studio", "Compiler studio", "Studio"],
+  ["runner", "Workflow runner", "Runner"],
+  ["lab", "Benchmark lab", "Lab"],
+  ["library", "Workflow library", "Library"],
 ] as const;
 const themeKey = "agentjit-theme";
 function initialTheme(): "light" | "dark" {
@@ -47,7 +46,7 @@ function App() {
   const [route, setRoute] = useState(location.hash.slice(1));
   const [host, connect] = useState<Host>();
   const [storage, setStorage] = useState(true);
-  const [list, update] = useState<Saved[]>([]);
+  const [catalog, update] = useState<LibraryData>();
   const [chosen, choose] = useState(original);
   const [draft, setDraft] = useState<Saved>();
   const [reviewEntry, setReviewEntry] = useState<Entry>();
@@ -66,7 +65,7 @@ function App() {
   useEffect(() => {
     setVisited((old) => (old.has(page) ? old : new Set([...old, page])));
   }, [page]);
-  const programs = [original, ...list];
+  const programs = [original, ...(catalog?.items ?? [])];
   const runnable = draft ? [draft, ...programs] : programs;
   const add = (item: Recording) =>
     setRecords((old) =>
@@ -182,47 +181,34 @@ function App() {
   return (
     <>
       <header>
-        <div className="topline">
-          <a className="brand" href="#dashboard" aria-label="AgentJIT home">
-            <svg width="33" height="33" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <path d="M1 29 15.4 4h6.8L7.8 29z" fill="currentColor"/>
-              <path d="M11.4 29 24 7.2l3.4 5.9L18.2 29z" fill="currentColor" opacity=".78"/>
-              <path d="M21.8 29 29.2 16.2 36 28h-6.4l-.7-1.2-1.3 2.2z" fill="currentColor"/>
-            </svg>
-            <b>Agent<span>JIT</span></b>
-          </a>
-          <span className={"runtime" + (host ? "" : " offline")} title={host ? "Guesthouse runtime connected" : "Guesthouse unavailable"}>
-            <i/>{host ? "Runtime connected" : "Runtime offline"}
-          </span>
-          <div className="links">
-            <button onClick={open} disabled={!host} aria-label="Agent console" title="Agent console">
-              <Bot/><span>Agent console</span>
-            </button>
-            <button onClick={() => toursDialog.current?.showModal()} aria-label="Tours console" title="Tours console">
-              <Ship/><span>Tours console</span>
-            </button>
-            <a href="/" target="_blank" rel="noreferrer" title="Open Guesthouse" aria-label="Guesthouse">
-              <span>Guesthouse</span><ExternalLink/>
-            </a>
-            <button className="icon" aria-label="Guide" title="Quick guide" onClick={() => docs.current?.showModal()}><CircleHelp/></button>
-            <button className="icon" onClick={switchTheme} aria-label={theme === "dark" ? "Light theme" : "Dark theme"}
-              title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
-              {theme === "dark" ? <Sun/> : <Moon/>}
-            </button>
-          </div>
-        </div>
+        <a className="brand" href="#dashboard" aria-label="AgentJIT home">
+          AgentJIT
+        </a>
         <nav aria-label="Workspace">
-          {views.map(([id, label, Icon, short]) => (
+          {views.map(([id, label, short]) => (
             <button key={id} aria-label={label} aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
-              <Icon/>
               <span className="full-label">{label}</span>
               <span className="short-label">{short}</span>
             </button>
           ))}
         </nav>
+        <span className={"runtime" + (host ? "" : " offline")} title={host ? "Guesthouse runtime connected" : "Guesthouse unavailable"}>
+          {host ? "Runtime connected" : "Runtime offline"}
+        </span>
+        <div className="links">
+          <button onClick={open} disabled={!host}>
+            Agent console
+          </button>
+          <button onClick={() => toursDialog.current?.showModal()}>Tours console</button>
+          <a href="/" target="_blank" rel="noreferrer">
+            Guesthouse
+          </a>
+          <button onClick={() => docs.current?.showModal()}>Guide</button>
+          <button onClick={switchTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+        </div>
       </header>
       <main data-page={page}>
-        {!storage && <div className="error">Browser storage unavailable. Saving programs is disabled.</div>}
+        {!storage && <div className="error">Browser storage unavailable. Close older dashboard tabs and reload to save workflows and favorites.</div>}
         {notice && (
           <div className="row between notice" role="status">
             {notice}
@@ -253,6 +239,9 @@ function App() {
           {page === "library" && (
             <Programs
               items={programs}
+              favorites={catalog?.favorites}
+              loading={storage && !catalog}
+              favorite={async (item, value) => update(await library(value ? "favorite" : "unfavorite", item))}
               save={save}
               run={run}
               remove={(s) => {
