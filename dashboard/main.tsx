@@ -18,7 +18,8 @@ import {
   type Saved,
 } from "./model";
 import { Overview, RunReview } from "./overview";
-import { Inspector, Library as Programs, Runner } from "./tools";
+import { Library as Programs, Runner } from "./tools";
+import { Inspector } from "./inspector";
 import "./style.css";
 const Studio = lazy(() => import("./studio"));
 const Lab = lazy(() => import("./lab"));

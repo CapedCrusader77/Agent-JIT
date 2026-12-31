@@ -31,8 +31,9 @@ Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://
 2. Inspect the inferred bindings, selection rules, data dependencies and diagnostics. Save the validated workflow or open it in **Workflow runner**.
 3. Enter a new input and review the requested permissions. The runner retrieves fresh native data. Irreversible actions remain in the site's native review flow.
 4. To collect additional evidence, enable recording on the relevant demo site before a native agent turn. Live model turns may incur charges. Use synthetic task data and review the recorded evidence and structured inputs before compiling.
-5. Open **Benchmark lab** for the versioned deterministic comparison and current-session checks. The comparison uses synthetic fixtures and does not measure live model accuracy or cost.
-6. Save named input presets in **Workflow runner**. On **Dashboard**, open a run to review its inputs for a fresh execution, or choose **Compare runs** to inspect changed fields, guards, model calls and latency. Saved inputs never grant permission.
+5. Search **Trace inspector** by tool, ID or recorded value. Filter by site, source, status and consent, then choose **Compare traces** to review timing, tool receipts and consent changes side by side.
+6. Open **Benchmark lab** for the versioned deterministic comparison and current-session checks. The comparison uses synthetic fixtures and does not measure live model accuracy or cost.
+7. Save named input presets in **Workflow runner**. On **Dashboard**, open a run to review its inputs for a fresh execution, or choose **Compare runs** to inspect changed fields, guards, model calls and latency. Saved inputs never grant permission.
 
 See the [dashboard guide](docs/DASHBOARD.md), [compiler guide](docs/SCHEMA_COMPILER.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md) for boundaries and controls.
 

@@ -12,6 +12,16 @@ Choose **View all** to search by workflow, execution ID, status, guard code or s
 
 On small screens, the navigation uses shorter labels to keep all six sections visible. The theme switch follows your system preference until you choose a theme. The browser remembers this choice when local storage is available.
 
+## Inspect and compare traces
+
+Open **Trace inspector** and search for a trace or span ID, tool name, origin, date or recorded value. Try `quote_stay` to see only quote calls. Search ignores case. Combine terms to match trace metadata and a single span. **Filters** narrows turns by status, origin, source, tool and consent. Sort the matches by recording order, start time, duration or model calls.
+
+Choose a turn, then select a span in **Execution timeline**. Type and status filters affect the timeline only. **Show full trace** restores context without clearing your search. Follow parent or child links to explore nesting. Times are offsets from the start of the turn and nested spans can overlap. **Raw JSON** shows the selected span as recorded. Expand **Consent decisions** to check when and where a site requested permission.
+
+With two or more matching turns, choose **Compare traces**. The selected turn starts as Trace A. Choose Trace B or swap the pair. Numeric changes are B minus A. The inspector pairs calls by origin, operation and occurrence in recording order. Inserting another call to the same operation can shift subsequent matches. Expand a pair to review timing, argument and response changes. Consent events are compared in recorded order.
+
+The inspector only searches validated trace fields and source labels. Model prompts and reply text are excluded. Token totals require reported totals for every model call. Imported data has unverified provenance. **Export** includes the complete trace, or both complete traces and their differences in the comparison dialog, even when spans are filtered. Review the contents before sharing.
+
 ## Presets, reruns and comparisons
 
 1. In **Workflow runner**, select a saved workflow or the built-in guesthouse workflow. Fill the inputs, choose **Save preset**, give it a name and choose **Save inputs**. For v2 JSON edits, choose **Apply input fields** before saving or approving reads. Presets are available for workflows with parameters. Save a draft in Compiler studio first.

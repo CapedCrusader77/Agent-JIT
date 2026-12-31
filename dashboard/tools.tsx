@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { importTrace, guesthouse, tours, pizza } from "../packages/trace-recorder";
-import { Download, Upload, Play, Radio, Trash2, ShieldCheck, RotateCcw } from "lucide-react";
+import { guesthouse, tours, pizza } from "../packages/trace-recorder";
+import { Download, Upload, Play, Trash2, ShieldCheck, RotateCcw } from "lucide-react";
 import { Presets } from "./presets";
 import { checkInputs, hasInputs } from "./run-data";
 import { demoCatalog } from "../packages/schema-compiler/catalog";
@@ -8,7 +8,6 @@ import type { Grant } from "../packages/schema-compiler/report";
 import type { RunReport } from "../packages/runtime/session";
 import {
   buildInput,
-  clock,
   download,
   fields,
   importProgram,
@@ -16,7 +15,6 @@ import {
   fmt,
   type Entry,
   type Host,
-  type Recording,
   type Saved,
 } from "./model";
 import { Empty, Head, Json, Status } from "./overview";
@@ -58,128 +56,6 @@ export function FileButton({
         </small>
       )}
     </div>
-  );
-}
-
-export function Inspector({
-  records,
-  add,
-  open,
-}: {
-  records: Recording[];
-  add: (r: Recording) => void;
-  open: () => void;
-}) {
-  const [id, set] = useState("");
-  const [span, select] = useState("");
-  const item = records.find((r) => r.trace.executionId === id) ?? records[0];
-  const trace = item?.trace;
-  const active =
-    trace?.spans.find((s) => s.id === span) ?? trace?.spans.find((s) => s.kind === "tool") ?? trace?.spans[0];
-  return (
-    <>
-      <Head title="Trace inspector" sub="Select a turn to inspect its tool calls, timing and consent decisions.">
-        <FileButton
-          label="Import trace"
-          read={async (text) => {
-            const trace = importTrace(text);
-            add({ trace, source: "Imported · provenance unverified" });
-            set(trace.executionId);
-            select("");
-          }}
-        />
-        <button className="primary" onClick={open}>
-          <Radio/>Record trace
-        </button>
-      </Head>
-      <div className="split narrow">
-        <article>
-          <div className="bar">
-            <h2>Recorded turns</h2>
-            <code>{records.length}</code>
-          </div>
-          <div className="scroller">
-            {records.map((r) => (
-              <button
-                key={r.trace.executionId}
-                className={"turn " + (item === r ? "active" : "")}
-                aria-pressed={item === r}
-                onClick={() => {
-                  set(r.trace.executionId);
-                  select("");
-                }}
-              >
-                <div>
-                  <code>{r.trace.executionId.slice(0, 8)}</code> {clock(r.trace.startedAt)}
-                  <small>
-                    {r.source}, {fmt(r.trace.durationMs)} ms
-                  </small>
-                </div>
-              </button>
-            ))}
-          </div>
-        </article>
-        {trace ? (
-          <div className="stack">
-            <article>
-              <div className="bar">
-                <h2>Execution timeline</h2>
-                <button onClick={() => download(trace.executionId + ".trace", trace)}>
-                  <Download/>Export
-                </button>
-              </div>
-              <div className="pad row wrap">
-                <Status status={trace.status} />
-                <code>{trace.modelCallCount} model calls</code>
-                <code>{fmt(trace.durationMs)} ms</code>
-                <code>{trace.origin}</code>
-              </div>
-              {trace.spans.map((s) => (
-                <button
-                  className={"span " + (active === s ? "active" : "")}
-                  aria-pressed={active === s}
-                  key={s.id}
-                  onClick={() => select(s.id)}
-                >
-                  <code>{s.kind === "tool" ? s.name : s.kind}</code>
-                  <span className={"track " + s.kind}>
-                    <i
-                      style={{
-                        left: (100 * s.startMs) / (trace.durationMs || 1) + "%",
-                        width: (100 * s.durationMs) / (trace.durationMs || 1) + "%",
-                      }}
-                    />
-                  </span>
-                  <code>{fmt(s.durationMs)} ms</code>
-                </button>
-              ))}
-              <details className="pad">
-                <summary>Consent decisions ({trace.consent.length})</summary>
-                {trace.consent.length ? (
-                  <Json data={trace.consent} />
-                ) : (
-                  <p>No consent events were recorded for this turn.</p>
-                )}
-              </details>
-            </article>
-            {active && (
-              <article>
-                <div className="bar">
-                  <h2>Span {active.id}</h2>
-                  <code>Parent {active.parent}</code>
-                </div>
-                <div className="pad">
-                  <Json data={active} />
-                  <p>Parent IDs show call nesting. Data dependencies are inferred in Compiler studio.</p>
-                </div>
-              </article>
-            )}
-          </div>
-        ) : (
-          <Empty>Record or import a trace.</Empty>
-        )}
-      </div>
-    </>
   );
 }
 

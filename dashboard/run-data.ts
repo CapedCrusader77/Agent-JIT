@@ -103,7 +103,7 @@ function flatten(value: unknown) {
   visit(value, "");
   return result;
 }
-function changes(a: unknown, b: unknown) {
+export function changes(a: unknown, b: unknown) {
   const left = flatten(a),
     right = flatten(b);
   return [...new Set([...left.keys(), ...right.keys()])]

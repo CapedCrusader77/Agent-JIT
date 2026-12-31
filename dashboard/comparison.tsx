@@ -3,14 +3,16 @@ import { ArrowLeftRight, Download, GitCompareArrows, X } from "lucide-react";
 import { clock, download, fmt, type Entry } from "./model";
 import { compareRuns } from "./run-data";
 
-function ChangeList({
+export function ChangeList({
   title,
   rows,
   empty,
+  subject = "Run",
 }: {
   title: string;
   rows: ReturnType<typeof compareRuns>["inputs"];
   empty: string;
+  subject?: "Run" | "Trace";
 }) {
   return (
     <section className="differences">
@@ -22,8 +24,8 @@ function ChangeList({
           <thead>
             <tr>
               <th>Field</th>
-              <th>Run A</th>
-              <th>Run B</th>
+              <th>{subject} A</th>
+              <th>{subject} B</th>
             </tr>
           </thead>
           <tbody>
