@@ -13,6 +13,7 @@ import {
   type Recording,
 } from "./model";
 import { Head, History, Runs, Empty } from "./overview";
+import { CompareButton } from "./comparison";
 import { resolveArgs } from "../packages/workflow-ir";
 import { searchPriceCents, type Trace } from "../packages/trace-recorder/schema";
 import { comparisonArtifact, comparisonReport, labels } from "./benchmark-report";
@@ -101,7 +102,7 @@ export default function Lab({
           JSON.stringify(input),
           controller.signal,
         );
-        const item: Entry = { ...data, source: "Benchmark", name: original.name, input };
+        const item: Entry = { ...data, workflowId: original.id, source: "Benchmark", name: original.name, input };
         set((prev) => [...prev, item]);
         append(item);
         if (paired) compare(current!.trace.executionId);
@@ -169,8 +170,9 @@ export default function Lab({
         </p>
       </article>
       <article>
-        <div className="bar">
+        <div className="bar wrap">
           <h2>Measured executions</h2>
+          {!busy && rows.length > 1 && <CompareButton rows={rows.slice().reverse()}/>}
         </div>
         <div className="scroller">
           <History rows={rows} />

@@ -1,4 +1,4 @@
-import { useState, useId, type ReactNode } from "react";
+import { createContext, useContext, useState, useId, type ReactNode } from "react";
 import {
   X,
   Play,
@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   CircleDot,
   ListFilter,
+  RotateCcw,
 } from "lucide-react";
 import {
   BarChart,
@@ -31,7 +32,14 @@ import {
   Tooltip,
   ReferenceLine,
 } from "recharts";
-import { clock, download, fmt, outcome, pretty, sourceLabel, stats, type Entry } from "./model";
+import { clock, download, fmt, outcome, pretty, sourceLabel, stats, type Entry, type Saved } from "./model";
+import { checkInputs } from "./run-data";
+import { CompareButton } from "./comparison";
+
+export const RunReview = createContext<{
+  workflows: Saved[];
+  review: (item: Saved, entry: Entry) => void;
+} | null>(null);
 
 export function Json({ data }: { data: unknown }) {
   return <pre>{pretty(data)}</pre>;
@@ -63,6 +71,19 @@ export function Status({ status }: { status: string }) {
 }
 export function Details({ entry, close }: { entry: Entry; close: () => void }) {
   const { report } = entry;
+  const tools = useContext(RunReview);
+  const workflow = tools?.workflows.find((w) => w.id === entry.workflowId);
+  const [error, fail] = useState("");
+  function reuse() {
+    if (!tools || !workflow) return;
+    try {
+      checkInputs(workflow, entry.input);
+      close();
+      tools.review(workflow, entry);
+    } catch {
+      fail("These inputs no longer pass workflow validation.");
+    }
+  }
   const output = report.schemaOutput ?? report.output;
   return (
     <dialog
@@ -108,10 +129,26 @@ export function Details({ entry, close }: { entry: Entry; close: () => void }) {
           <summary>Raw execution report</summary>
           <Json data={entry} />
         </details>
-        <button onClick={() => download("execution", entry)}>
-          <Download />
-          Export report
-        </button>
+        <div className="row wrap">
+          <button className="primary" disabled={!workflow} onClick={reuse}>
+            <RotateCcw />
+            Review rerun
+          </button>
+          <button onClick={() => download("execution", entry)}>
+            <Download />
+            Export report
+          </button>
+        </div>
+        {error && (
+          <small className="error" role="alert">
+            {error}
+          </small>
+        )}
+        <small>
+          {workflow
+            ? "Opens the runner with these inputs. You’ll review permissions before any fresh reads."
+            : "The original workflow is no longer available."}
+        </small>
       </div>
     </dialog>
   );
@@ -417,27 +454,30 @@ function Recent({ rows }: { rows: Entry[] }) {
     <article className="recents">
       <div className="bar wrap">
         <h2>{expanded ? "Execution history" : "Recent executions"}</h2>
-        {!!rows.length && (
-          <button
-            className="link more"
-            onClick={() => {
-              expand(!expanded);
-              show(0);
-            }}
-          >
-            {expanded ? (
-              <>
-                <ArrowLeft />
-                Show recent
-              </>
-            ) : (
-              <>
-                View all
-                <ArrowRight />
-              </>
-            )}
-          </button>
-        )}
+        <div className="actions history-actions">
+          {rows.length > 1 && <CompareButton rows={expanded ? matching : rows.slice().reverse()} />}
+          {!!rows.length && (
+            <button
+              className="link more"
+              onClick={() => {
+                expand(!expanded);
+                show(0);
+              }}
+            >
+              {expanded ? (
+                <>
+                  <ArrowLeft />
+                  Show recent
+                </>
+              ) : (
+                <>
+                  View all
+                  <ArrowRight />
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
       {expanded && (
         <div className="row wrap filters">

@@ -13,6 +13,7 @@ export type StoredWorkflow = Workflow | Program;
 export type Saved = { name: string; workflow: StoredWorkflow; id: string; at: number; sampleInput?: unknown };
 export type Recording = { trace: Trace; input?: unknown; output?: unknown; source: string };
 export type Entry = {
+  workflowId: string;
   at: number;
   name: string;
   report: RunReport;
@@ -32,6 +33,7 @@ export const original: Saved = {
 };
 export const reference = snapshot.rows.map((row) => ({
   ...row,
+  workflowId: original.id,
   name: original.name,
   source: "Reference",
 })) as Entry[];
@@ -125,19 +127,37 @@ export function importProgram(text: string): StoredWorkflow {
   if (text.length > 512 * 1024) throw new Error("Workflow too large");
   return z.union([workflowSchema, programSchema]).parse(JSON.parse(text));
 }
-export async function library(mode: "get" | "put" | "delete", item?: Saved) {
-  const db = await new Promise<IDBDatabase>((ok, fail) => {
-    const req = indexedDB.open("agentjit-console", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("programs", { keyPath: "id" });
-    req.onsuccess = () => ok(req.result);
+export function openLibrary() {
+  return new Promise<IDBDatabase>((ok, fail) => {
+    const req = indexedDB.open("agentjit-console", 2);
+    let blocked = false;
+    req.onupgradeneeded = (e) => {
+      if (e.oldVersion < 1) req.result.createObjectStore("programs", { keyPath: "id" });
+      if (e.oldVersion < 2) req.result.createObjectStore("presets");
+    };
+    req.onblocked = () => {
+      blocked = true;
+      fail(new Error("Close older dashboard tabs and reload."));
+    };
+    req.onsuccess = () => {
+      if (blocked) return req.result.close();
+      req.result.onversionchange = () => req.result.close();
+      ok(req.result);
+    };
     req.onerror = () => fail(req.error);
   });
+}
+export async function library(mode: "get" | "put" | "delete", item?: Saved) {
+  const db = await openLibrary();
   try {
     return await new Promise<Saved[]>((ok, fail) => {
-      const tx = db.transaction("programs", "readwrite");
+      const tx = db.transaction(mode === "delete" ? ["programs", "presets"] : "programs", "readwrite");
       const store = tx.objectStore("programs");
       if (mode === "put") store.put(storedSchema.parse({ ...item, storageVersion: 2 }));
-      if (mode === "delete" && item) store.delete(item.id);
+      if (mode === "delete" && item) {
+        store.delete(item.id);
+        tx.objectStore("presets").delete(item.id);
+      }
       const req = store.getAll();
       let items: Saved[] = [];
       req.onsuccess = () => {

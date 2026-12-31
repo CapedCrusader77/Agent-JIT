@@ -100,10 +100,26 @@ function choose(result: unknown, c: Contract, list: string, by: string, mode: "m
 export type Dispatch = (tool: string, args: unknown, origin: string) => Promise<unknown>;
 export type Permission = (tool: string, origin: string) => Promise<boolean>;
 
-// Each call needs an affirmative host permission. Dispatch must recheck the live
-// manifest, schema and effect and use the site's native consent aware dispatcher.
-export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
-  permit: Permission, dispatch: Dispatch): Promise<unknown> {
+type Selections = Map<number, { value: unknown; fields: string[] }>;
+function resolveCall(step: Extract<Program["steps"][number], { op: "call" }>, input: unknown,
+  selections: Selections, c: Contract) {
+  const args: Record<string, unknown> = {};
+  for (const [name, b] of Object.entries(step.args)) {
+    if (b.source === "input") args[name] = read(input, b.path);
+    else if (b.source === "constant") args[name] = b.value;
+    else if (b.source === "offset") args[name] = offset(read(input, b.date), read(input, b.days));
+    else {
+      const s = selections.get(b.selection);
+      if (!s?.fields.includes(b.field)) throw new Error("Invalid selection reference");
+      args[name] = read(s.value, [b.field]);
+    }
+  }
+  return c.args.parse(args);
+}
+
+// Pure preflight for the runner and saved inputs. Later selections and
+// result-dependent arguments still require fresh reads at execution time.
+export function prepareProgram(raw: unknown, input: unknown, catalog: Catalog) {
   const program = programSchema.parse(raw);
   const inputPaths = leaves(input).map(l => JSON.stringify(l.path));
   const used = new Set<string>();
@@ -133,9 +149,20 @@ export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
   if (program.output.kind === "call" ? out?.kind !== "call" :
       out?.kind !== "select" || !out.fields.includes(program.output.field)) throw new Error("Invalid output");
   if (inputPaths.length !== used.size || inputPaths.some(p => !used.has(p))) throw new Error("Unexpected or missing input field");
+  const first = program.steps[0]!;
+  if (first.op !== "call") throw new Error("Invalid first step");
+  const firstArgs = resolveCall(first, input, new Map(), contract(catalog, first.tool));
+  return { program, firstArgs };
+}
+
+// Each call needs an affirmative host permission. Dispatch must recheck the live
+// manifest, schema and effect and use the site's native consent aware dispatcher.
+export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
+  permit: Permission, dispatch: Dispatch): Promise<unknown> {
+  const { program, firstArgs } = prepareProgram(raw, input, catalog);
   const values = new Map<number, unknown>();
   const calls = new Map<number, Contract>();
-  const selections = new Map<number, { value: unknown; fields: string[] }>();
+  const selections: Selections = new Map();
   const previous: RecordedCall[] = [];
   for (const [i, step] of program.steps.entries()) {
     if (step.op === "select") {
@@ -146,18 +173,7 @@ export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
       continue;
     }
     const c = contract(catalog, step.tool);
-    const args: Record<string, unknown> = {};
-    for (const [name, b] of Object.entries(step.args)) {
-      if (b.source === "input") args[name] = read(input, b.path);
-      else if (b.source === "constant") args[name] = b.value;
-      else if (b.source === "offset") args[name] = offset(read(input, b.date), read(input, b.days));
-      else {
-        const s = selections.get(b.selection);
-        if (!s?.fields.includes(b.field)) throw new Error("Invalid selection reference");
-        args[name] = read(s.value, [b.field]);
-      }
-    }
-    const parsed = c.args.parse(args);
+    const parsed = i === 0 ? firstArgs : resolveCall(step, input, selections, c);
     c.validateArgs?.(parsed, previous);
     if (!await permit(step.tool, c.origin)) throw new Error("Permission declined");
     const result = c.result.parse(await dispatch(step.tool, parsed, c.origin));

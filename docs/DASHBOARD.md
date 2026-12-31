@@ -12,6 +12,15 @@ Choose **View all** to search by workflow, execution ID, status, guard code or s
 
 On small screens, the navigation uses shorter labels to keep all six sections visible. The theme switch follows your system preference until you choose a theme. The browser remembers this choice when local storage is available.
 
+## Presets, reruns and comparisons
+
+1. In **Workflow runner**, select a saved workflow or the built-in guesthouse workflow. Fill the inputs, choose **Save preset**, give it a name and choose **Save inputs**. For v2 JSON edits, choose **Apply input fields** before saving or approving reads. Presets are available for workflows with parameters. Save a draft in Compiler studio first.
+2. Select a preset to refill the form. This clears read approvals, booking form review and model advice options. The browser stores up to 20 named input sets per workflow in IndexedDB. Avoid private values. Use the × next to a preset to remove it. Removing the workflow also deletes its presets. Presets stay local and are excluded from workflow exports.
+3. Open an execution from history, a chart or the runner and choose **Review rerun**. Review the loaded inputs, including any dates, and grant the required permissions again. Select **Run workflow** to make fresh reads. The original execution remains unchanged. Reruns use the workflow ID. A deleted workflow or superseded draft cannot be replaced by another workflow with the same name.
+4. On **Dashboard**, select **Compare runs** to inspect two executions from the selected source. Use **View all** first to narrow the options by search or outcome. The comparison includes matches across pages. Choose two different runs or swap them to reverse the difference. **Export** includes both reports and field changes. **Benchmark lab** also offers **Compare runs** under **Measured executions**.
+
+The comparison shows status, guard, latency and model calls. A benchmark check appears when available. Numeric differences are B minus A. Each pair represents two observations, which may use different workflows, data or environments. A missing output is distinct from a matching output. Outputs and inputs are compared by field and array position. Review exports before sharing them.
+
 ## Compile and run
 
 1. Open **Compiler studio**. The bundled guesthouse examples are scripted browser test recordings. Choose training and holdout roles and select **Compile workflow**.

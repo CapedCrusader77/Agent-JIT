@@ -17,7 +17,7 @@ import {
   type Recording,
   type Saved,
 } from "./model";
-import { Overview } from "./overview";
+import { Overview, RunReview } from "./overview";
 import { Inspector, Library as Programs, Runner } from "./tools";
 import "./style.css";
 const Studio = lazy(() => import("./studio"));
@@ -48,6 +48,8 @@ function App() {
   const [storage, setStorage] = useState(true);
   const [list, update] = useState<Saved[]>([]);
   const [chosen, choose] = useState(original);
+  const [draft, setDraft] = useState<Saved>();
+  const [reviewEntry, setReviewEntry] = useState<Entry>();
   const [runs, setRuns] = useState<Entry[]>([]);
   const [records, setRecords] = useState(recordings);
   const [notice, notify] = useState("");
@@ -64,6 +66,7 @@ function App() {
     setVisited((old) => (old.has(page) ? old : new Set([...old, page])));
   }, [page]);
   const programs = [original, ...list];
+  const runnable = draft ? [draft, ...programs] : programs;
   const add = (item: Recording) =>
     setRecords((old) =>
       [item, ...old.filter((r) => r.trace.executionId !== item.trace.executionId)].slice(0, 128),
@@ -82,7 +85,8 @@ function App() {
       /* The choice lasts for this tab only. */
     }
   };
-  const run = (item: Saved) => {
+  const run = (item: Saved, entry?: Entry) => {
+    setReviewEntry(entry);
     choose(item);
     go("runner");
   };
@@ -147,6 +151,7 @@ function App() {
       .then(update)
       .catch(() => setStorage(false));
     const onHash = () => {
+      if (location.hash !== "#runner") setReviewEntry(undefined);
       setRoute(location.hash.slice(1));
       window.scrollTo(0, 0);
     };
@@ -225,6 +230,7 @@ function App() {
             </button>
           </div>
         )}
+        <RunReview.Provider value={{ workflows: runnable, review: run }}>
         <Suspense fallback={<p role="status">Loading {title}…</p>}>
           {page === "dashboard" && (
             <Overview rows={[...reference, ...runs]} count={programs.length} go={go} />
@@ -236,7 +242,11 @@ function App() {
                 key={records.map((r) => r.trace.executionId).join()}
                 records={records}
                 save={save}
-                run={(workflow, sampleInput) => run({ workflow, sampleInput, id: "draft", name: "Compiled draft", at: 0 })}
+                run={(workflow, sampleInput) => {
+                  const item = { workflow, sampleInput, id: crypto.randomUUID(), name: "Compiled draft", at: 0 };
+                  setDraft(item);
+                  run(item);
+                }}
               />
             </Activity>
           )}
@@ -256,9 +266,10 @@ function App() {
           {page === "runner" && (
             <Runner
               key={chosen.id}
-              items={chosen.id === "draft" ? [chosen, ...programs] : programs}
+              items={runnable}
               chosen={chosen}
-              choose={choose}
+              initial={reviewEntry}
+              choose={item => { setReviewEntry(undefined); choose(item); }}
               append={append}
               host={host}
               runSchema={runSchema}
@@ -271,6 +282,7 @@ function App() {
             </Activity>
           )}
         </Suspense>
+        </RunReview.Provider>
       </main>
       <dialog ref={dialog} className="console" aria-label="Guesthouse agent console">
         <div className="bar">
@@ -324,7 +336,7 @@ function App() {
           </p>
           <p>
             Benchmark lab checks fresh results against the reservation book. A comparison requires a matching
-            non-mock agent trace. Only saved workflows persist across reloads.
+            non-mock agent trace. Saved workflows and input presets persist in this browser. Run history clears on reload.
           </p>
           <button
             onClick={() => {
