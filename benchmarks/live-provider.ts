@@ -3,15 +3,21 @@ import { readFileSync } from "node:fs";
 
 export const outputLimit = 512;
 export const inputByteLimit = 65536;
+export const ollamaBase = "http://127.0.0.1:11434/v1";
 export function providerConfig(env: NodeJS.ProcessEnv) {
   const root = ".upstream/agentic-web/examples/guesthouse_agentified/";
   const manifest = JSON.parse(readFileSync(root+"agent-manifest.json","utf8"));
   const network = JSON.parse(readFileSync(root+"tidewhistle_guesthouse.network.json","utf8"));
-  const url = new URL(env.AGENTJIT_PROVIDER_URL ?? manifest.llm_router.base_url);
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash)
+  const kind = env.AGENTJIT_PROVIDER_MODE ?? "https";
+  if (kind !== "https" && kind !== "ollama") throw new Error("Invalid provider mode");
+  const url = new URL(env.AGENTJIT_PROVIDER_URL ?? (kind === "ollama" ? ollamaBase : manifest.llm_router.base_url));
+  if (kind === "ollama" && url.href.replace(/\/$/, "") !== ollamaBase)
+    throw new Error("Ollama must use the local loopback endpoint");
+  if (kind === "https" && (url.protocol !== "https:" || url.username || url.password || url.search || url.hash))
     throw new Error("Provider URL must use HTTPS without credentials, query or fragment");
-  const model = env.AGENTJIT_MODEL ?? network.llm_config.model_name;
+  const model = env.AGENTJIT_MODEL ?? (kind === "ollama" ? "qwen3:4b-instruct" : network.llm_config.model_name);
   if (!/^[A-Za-z0-9_.:/-]{1,120}$/.test(model)) throw new Error("Invalid model identifier");
+  if (kind === "ollama" && /cloud/i.test(model)) throw new Error("Ollama mode requires a local model");
   function integer(name: string, fallback: number, max: number) {
     const n = Number(env[name] ?? fallback);
     if (!Number.isSafeInteger(n) || n < 1 || n > max) throw new Error("Invalid " + name);
@@ -21,14 +27,14 @@ export function providerConfig(env: NodeJS.ProcessEnv) {
   const maxRequests = integer("AGENTJIT_LIVE_LIMIT", 10, 200);
   const input = Number(env.AGENTJIT_INPUT_USD_PER_MILLION);
   const output = Number(env.AGENTJIT_OUTPUT_USD_PER_MILLION);
-  const pricing = Number.isFinite(input) && input > 0 && Number.isFinite(output) && output > 0
+  const pricing = kind === "ollama" ? { inputPerMillion: 0, outputPerMillion: 0 } : Number.isFinite(input) && input > 0 && Number.isFinite(output) && output > 0
     ? { inputPerMillion: input, outputPerMillion: output } : null;
   const budget = Number(env.AGENTJIT_MAX_USD);
-  const maxUsd = Number.isFinite(budget) && budget > 0 ? budget : null;
-  return { url: url.href.replace(/\/$/, ""), origin: url.origin, model, maxTasks, maxRequests, pricing, maxUsd };
+  const maxUsd = kind === "ollama" ? 0 : Number.isFinite(budget) && budget > 0 ? budget : null;
+  return { kind: kind as "https" | "ollama", url: url.href.replace(/\/$/, ""), origin: url.origin, model, maxTasks, maxRequests, pricing, maxUsd };
 }
 export function preview(c: ReturnType<typeof providerConfig>) {
-  return { mode: "dry_run", maxTasks: c.maxTasks, maxRequests: c.maxRequests, providerOrigin: c.origin, model: c.model,
+  return { mode: "dry_run", providerKind: c.kind, maxTasks: c.maxTasks, maxRequests: c.maxRequests, providerOrigin: c.origin, model: c.model,
     maxEstimatedUsd: cost((inputByteLimit + 256) * c.maxRequests, outputLimit * c.maxRequests, c.pricing),
     approvedBudgetUsd: c.maxUsd, basis: "Conservative byte-based input estimate and 512 output tokens per request" };
 }
@@ -38,7 +44,9 @@ export class Provider {
   requests = 0;
   constructor(readonly config: ReturnType<typeof providerConfig>, private key: string,
     private signal: AbortSignal, private fetcher: typeof fetch = fetch) {
-    if (!key || !config.pricing || !config.maxUsd) throw new Error("Key, rates and approved budget are required");
+    if (config.kind === "ollama" ? config.url !== ollamaBase || config.maxUsd !== 0 ||
+        config.pricing?.inputPerMillion !== 0 || config.pricing?.outputPerMillion !== 0 :
+        !key || !config.pricing || !config.maxUsd) throw new Error("Provider configuration is incomplete");
   }
   async request(raw: Record<string, unknown>, usage: Usage) {
     this.signal.throwIfAborted();
@@ -53,7 +61,7 @@ export class Provider {
     try {
       const response = await this.fetcher(this.config.url + "/chat/completions", {
         method: "POST", redirect: "error", signal: AbortSignal.any([this.signal, AbortSignal.timeout(60000)]),
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + this.key }, body,
+        headers: { "Content-Type": "application/json", ...(this.config.kind === "https" ? { Authorization: "Bearer " + this.key } : {}) }, body,
       });
       if (!response.ok) throw new Error("provider");
       const data = await response.json() as any;

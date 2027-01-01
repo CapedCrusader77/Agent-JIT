@@ -21,6 +21,7 @@ export const liveReportSchema = z.strictObject({
   source: z.enum(["live", "test"]), state: z.enum(["partial", "complete"]),
   startedAt: z.iso.datetime(), commit: z.string().regex(/^[a-f0-9]{7,40}$/).nullable(),
   providerOrigin: z.url().nullable(), model: identifier.nullable(),
+  providerKind: z.enum(["https", "ollama"]).optional(),
   pricing: pricingSchema.nullable(),
   config: z.strictObject({ maxTasks: count, maxRequests: count, maxUsd: nullable, maxOutputTokens: count }),
   environment: z.strictObject({ node: identifier, platform: identifier }),
@@ -33,7 +34,8 @@ export const liveReportSchema = z.strictObject({
   if (r.providerOrigin) {
     try {
       const u = new URL(r.providerOrigin);
-      if (u.protocol !== "https:" || u.origin !== r.providerOrigin) throw new Error();
+      if (u.origin !== r.providerOrigin || (r.providerKind === "ollama" ?
+        r.providerOrigin !== "http://127.0.0.1:11434" : u.protocol !== "https:")) throw new Error();
     } catch { ctx.addIssue({ code: "custom", message: "Invalid provider origin" }); }
   }
   if (r.source === "live" && (!r.providerOrigin || !r.model || !r.pricing))

@@ -12,6 +12,24 @@ This command makes no provider requests and requires no credentials. It prints t
 
 ## Configure an authorized run
 
+### Local Ollama
+
+Install [Ollama](https://docs.ollama.com/quickstart) and pull a local model with tool support. For example, `ollama pull qwen3:4b-instruct`. Start Ollama with cloud features disabled using `OLLAMA_NO_CLOUD=1` if running a separate server. The V3 local mode accepts only `http://127.0.0.1:11434/v1` and rejects model names containing `cloud`.
+
+```powershell
+$env:AGENTJIT_PROVIDER_MODE = "ollama"
+$env:AGENTJIT_MODEL = "qwen3:4b-instruct"
+$env:AGENTJIT_LIVE_LIMIT = "10"
+Remove-Item Env:AGENTJIT_PROVIDER_URL -ErrorAction SilentlyContinue
+npm run evaluate:live:v3
+# Explicitly start local inference after reviewing the preview.
+npm run evaluate:live:v3 -- --execute
+```
+
+Local mode requires no API key or paid token rates. The report records zero API charges and still enforces the request limit. Hardware, electricity and model download costs are outside that estimate. Reports identify the Ollama provider mode. The older `evaluate:live` command uses the HTTPS provider configuration.
+
+### HTTPS providers
+
 Set the following variables in the current process. Use a secret manager or secure prompt for the key. Use current prices for the selected model.
 
 | Variable | Meaning |

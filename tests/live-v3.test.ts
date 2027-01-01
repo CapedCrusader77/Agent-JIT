@@ -39,6 +39,30 @@ describe("V3 evaluation safeguards", () => {
     expect(() => new Provider({...c,maxUsd:null},"placeholder",signal)).toThrow();
     expect(() => new Provider({...c,pricing:null},"placeholder",signal)).toThrow();
   });
+  it("limits Ollama to the local endpoint and sends no credentials", async () => {
+    const local = providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_LIVE_LIMIT: "1" });
+    expect(preview(local)).toMatchObject({ providerKind: "ollama", maxEstimatedUsd: 0, approvedBudgetUsd: 0 });
+    expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_PROVIDER_URL: "http://example.com/v1" })).toThrow();
+    expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_MODEL: "model:cloud" })).toThrow();
+    expect(() => providerConfig({ AGENTJIT_PROVIDER_URL: "http://127.0.0.1:11434/v1" })).toThrow();
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }],
+      usage: { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 } })));
+    const provider = new Provider(local, "", new AbortController().signal, fetcher as typeof fetch);
+    const usage = emptyUsage();
+    await provider.request({ messages: [] }, usage);
+    expect(fetcher).toHaveBeenCalledWith("http://127.0.0.1:11434/v1/chat/completions", expect.objectContaining({
+      redirect: "error", headers: { "Content-Type": "application/json" },
+    }));
+    await expect(provider.request({}, usage)).rejects.toThrow("budget");
+    expect(usage.total).toBe(7);
+  });
+  it("accepts only the designated loopback origin for Ollama reports", () => {
+    const r = { ...report(), source: "live", providerKind: "ollama", providerOrigin: "http://127.0.0.1:11434",
+      model: "qwen3:4b-instruct", pricing: { inputPerMillion: 0, outputPerMillion: 0 } };
+    expect(liveReportSchema.safeParse(r).success).toBe(true);
+    expect(liveReportSchema.safeParse({ ...r, providerOrigin: "http://example.com" }).success).toBe(false);
+    expect(liveReportSchema.safeParse({ ...r, providerKind: "https" }).success).toBe(false);
+  });
   it("enforces request and budget limits without retries", async () => {
     const fetcher = vi.fn(async () => new Response(JSON.stringify({choices:[{message:{content:"ok"}}]})));
     const p = new Provider(providerConfig(env),"placeholder",new AbortController().signal,fetcher as typeof fetch);

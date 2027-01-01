@@ -117,7 +117,7 @@ export async function evaluateLive(args: string[], signal: AbortSignal,
   let commit: string | null = null;
   try { commit = execFileSync("git", ["rev-parse","HEAD"], { encoding:"utf8", stdio:["ignore","pipe","ignore"] }).trim(); } catch {}
   const report: LiveReport = { version: 1, datasetVersion, harnessVersion: "3.0", source: options?.test ? "test" : "live", state: "partial",
-    startedAt: new Date().toISOString(), commit, providerOrigin: config.origin, model: config.model, pricing: config.pricing,
+    startedAt: new Date().toISOString(), commit, providerOrigin: config.origin, providerKind: config.kind, model: config.model, pricing: config.pricing,
     config: { maxTasks: config.maxTasks, maxRequests: config.maxRequests, maxUsd: config.maxUsd, maxOutputTokens: 512 },
     environment: { node: process.version, platform: process.platform }, overhead: [], rows: [] };
   await persist(report);
