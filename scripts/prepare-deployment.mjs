@@ -1,12 +1,11 @@
 import { cp, mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import { join, extname, sep } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { hostingSite, readOrigins } from "./hosting.mjs";
+import { readOrigins, vercelConfig } from "./hosting.mjs";
 import { writeNotices } from "./third-party.mjs";
 
 const origins = readOrigins();
 const { guesthouse: guest, tours, pizza } = origins;
-const hosting = [];
 // Only distribute reviewed files. A local scratch JSON file next to a manifest
 // must never become public merely because it has an allowed extension.
 const upstream = ".upstream/agentic-web";
@@ -81,7 +80,7 @@ async function copySite(folder, name) {
   }
   if (name !== "guesthouse") await cp(join(output, "agentjit-" + name + ".js"), join(dest, "agentjit-" + name + ".js"));
   const manifest = JSON.parse(await readFile(join(dest, "agent-manifest.json"), "utf8"));
-  hosting.push(hostingSite(name, origins, manifest));
+  await writeFile(join(dest, "vercel.json"), JSON.stringify(vercelConfig(name, origins, manifest), null, 2) + "\n");
   await writeNotices(dest, name);
   const siteOrigin = new URL({ guesthouse: guest, tours, pizza }[name]);
   const config = [
@@ -110,11 +109,4 @@ await copySite("guesthouse_agentified", "guesthouse");
 await copySite("harbor_tours_agentified", "tours");
 await copySite("marrow_point_pizza_agentified", "pizza");
 await writeFile("dist/deployment/origins.json", JSON.stringify({ guest, tours, pizza }, null, 2) + "\n");
-await writeFile("dist/deployment/firebase.json", JSON.stringify({hosting}, null, 2) + "\n");
-// Avoid the need for an account or real deployment targets in the local emulator.
-const local = {
-  hosting: hosting.map(({target, ...config}) => ({site: "demo-agentjit-" + target, ...config})),
-  emulators: { hosting: { host: "127.0.0.1", port: 15500 }, ui: { enabled: false } },
-};
-await writeFile("dist/deployment/firebase.emulator.json", JSON.stringify(local, null, 2) + "\n");
-console.log("Prepared Firebase Hosting sites and nginx templates under dist/deployment. No deployment performed.");
+console.log("Prepared three Vercel sites and nginx templates under dist/deployment. No deployment performed.");

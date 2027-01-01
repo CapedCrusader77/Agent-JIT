@@ -11,6 +11,4 @@ playwright-report/
 /benchmarks/results/live-v3-*.md
 /benchmarks/results/*.tmp
 .env*
-.firebase/
-.firebaserc
-firebase-debug*.log
+.vercel/

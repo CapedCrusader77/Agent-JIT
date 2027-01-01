@@ -64,13 +64,14 @@ The live command defaults to a dry run. See [live evaluation](docs/LIVE_EVALUATI
 
 ## Prepare a release
 
-The release build produces three independent static sites and a Firebase Hosting configuration. Guesthouse serves the dashboard at `/dashboard/`. Tours and Pizza run at their own origin roots. The repository can remain private. The following PowerShell commands use sample names for an offline rehearsal.
+The release build produces three independent static sites, each with its own Vercel configuration. Guesthouse serves the dashboard at `/dashboard/`. Tours and Pizza run at their own origin roots. The repository can remain private. The following PowerShell commands use sample names for an offline rehearsal.
 
 ```powershell
-$env:AGENTJIT_GUESTHOUSE_ORIGIN = "https://agentjit-guesthouse.web.app"
-$env:AGENTJIT_TOURS_ORIGIN = "https://agentjit-tours.web.app"
-$env:AGENTJIT_PIZZA_ORIGIN = "https://agentjit-pizza.web.app"
+$env:AGENTJIT_GUESTHOUSE_ORIGIN = "https://agentjit-guesthouse.vercel.app"
+$env:AGENTJIT_TOURS_ORIGIN = "https://agentjit-tours.vercel.app"
+$env:AGENTJIT_PIZZA_ORIGIN = "https://agentjit-pizza.vercel.app"
 npm run deploy:prepare
+npm run deploy:check-vercel
 npm run deploy:verify
 ```
 

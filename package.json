@@ -19,6 +19,7 @@
     "evaluate:live:v3": "node scripts/evaluate-live-v3.mjs",
     "deploy:prepare": "node scripts/prepare-deployment.mjs",
     "deploy:verify": "node scripts/verify-deployment.mjs",
+    "deploy:check-vercel": "node scripts/check-vercel.mjs",
     "test:browser": "playwright test",
     "conformance": "node scripts/check-sites.mjs",
     "example:sdk": "node scripts/run-sdk-example.mjs"

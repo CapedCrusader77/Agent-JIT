@@ -4,7 +4,7 @@ import { resolve, extname, sep } from "node:path";
 import assert from "node:assert/strict";
 import { expect as baseExpect } from "@playwright/test";
 import { configuredHeaders } from "./hosting.mjs";
-import { hosting, origins, published, verifyHosting } from "./verify-hosting.mjs";
+import { configs, origins, published, verifyHosting } from "./verify-hosting.mjs";
 
 const expect = baseExpect.configure({timeout: 30_000});
 await verifyHosting();
@@ -50,8 +50,8 @@ try {
     if (!file.startsWith(root + sep) || !mime[extname(file)]) return route.fulfill({ status: 404 });
     try {
       let body = await readFile(file);
-      const config = hosting.find(site => origins[site.target] === url.origin);
-      const headers = Object.fromEntries(configuredHeaders(config, url.pathname));
+      const site = Object.keys(origins).find(name => origins[name] === url.origin);
+      const headers = Object.fromEntries(configuredHeaders(configs[site], url.pathname));
       headers["content-type"] = mime[extname(file)];
       if (mockManifest) {
         const json = JSON.parse(body.toString());
