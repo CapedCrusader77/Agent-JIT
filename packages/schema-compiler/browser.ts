@@ -1,17 +1,21 @@
 import { z } from "zod";
+import { verifyNativeImplementation } from "../agentic-web-adapter/native-pins";
+import { pinnedActionRegistry } from "../agentic-web-adapter/pinned-registry";
 import { guesthouseReader } from "../agentic-web-adapter";
 import { guesthouse, tours, pizza } from "../trace-recorder/schema";
 import { demoCatalog, projectDepartures, projectGuesthouse, projectPizza } from "./catalog";
 import { runProgram, type Permission } from "./index";
 
 const description = z.string();
-const ticket = z.strictObject({ type: z.literal("integer"), minimum: z.literal(0), maximum: z.literal(50), description });
+const ticket = (text: string) => z.strictObject({ type: z.literal("integer"), minimum: z.literal(0), maximum: z.literal(50), description: z.literal(text) });
 const toursSchema = z.strictObject({
   type: z.literal("object"), additionalProperties: z.literal(false),
   required: z.tuple([z.literal("date"), z.literal("adults"), z.literal("children"), z.literal("under4s")]),
   properties: z.strictObject({
-    adults: ticket, children: ticket, under4s: ticket,
-    date: z.strictObject({ type: z.literal("string"), format: z.literal("date"), description }),
+    adults: ticket("Adult tickets (16 and over), from the visitor."),
+    children: ticket("Child tickets (4 to 15), from the visitor."),
+    under4s: ticket("Free tickets for children under 4, from the visitor. They take no place."),
+    date: z.strictObject({ type: z.literal("string"), format: z.literal("date"), description: z.literal("Trip date as YYYY-MM-DD, worked out from today in website_get_tours_state.") }),
   }),
 });
 type Runtime = typeof import("../../.upstream/agentic-web/examples/harbor_tours_agentified/runtime/index.js");
@@ -51,7 +55,28 @@ export async function readTours(engine: unknown, args: unknown, signal?: AbortSi
   if (entry?.kind !== "website" || entry.ref !== ref) throw new Error("Tours tool unavailable");
   const parsed = demoCatalog.website_find_departures!.args.parse(args) as { date: string };
   signal?.throwIfAborted();
-  const receipt = await runner.dispatchToolCall(ctx, entry, parsed, null, []);
+  const current = actions.entries.get(ref);
+  if (engine.top !== top || top.network !== network || top.manifest !== manifest || current !== action ||
+      current.ref !== ref || current.name !== "find_departures" || current.base !== tours ||
+      current.network !== "marrow_point_harbor_tours" || current.effect !== "read" ||
+      current.availability !== "local-only" || current.outputSchema !== undefined ||
+      current.slyData.reads.length || current.slyData.writes.length || !toursSchema.safeParse(current.inputSchema).success)
+    throw new Error("Tours contract changed before dispatch");
+  verifyNativeImplementation("find_departures", current);
+  const checkContext = () => {
+    signal?.throwIfAborted();
+    const pub = manifest.networks?.[0], live = network.classifyTool(name);
+    if (location.origin !== tours || engine.top !== top || engine.actions !== actions || top.network !== network ||
+        top.manifest !== manifest || top.base !== tours || network.name !== "marrow_point_harbor_tours" ||
+        network.findFrontMan() !== "harbor_tours_assistant" || pub?.name !== network.name ||
+        pub.front_man !== "harbor_tours_assistant" || pub.hocon !== "./marrow_point_harbor_tours.network.json" ||
+        manifest.actions?.version !== 1 || manifest.actions.module !== "./site-actions.js" ||
+        !manifest.actions.agentTools.includes("find_departures") || !network.getAgentSpec("harbor_tours_assistant")?.tools.includes(name) ||
+        live.kind !== "toolbox" || live.spec?.toolbox !== name || live.spec.args?.url) throw new Error("Tours context changed");
+  };
+  checkContext();
+  const pinned = pinnedActionRegistry(ActionRegistry, actions, ref, current, "find_departures", checkContext);
+  const receipt = await runner.dispatchToolCall({ ...ctx, actions: pinned }, entry, parsed, null, []);
   signal?.throwIfAborted();
   if (receipt?.action !== ref || receipt.status !== "succeeded") throw new Error("Tours read failed");
   return projectDepartures(receipt.result, parsed.date);
@@ -90,7 +115,28 @@ export async function readPizza(engine: unknown, args: unknown, signal?: AbortSi
   if (entry?.kind !== "website" || entry.ref !== ref) throw new Error("Pizza tool unavailable");
   const parsed = demoCatalog.website_get_restaurant_state!.args.parse(args);
   signal?.throwIfAborted();
-  const receipt = await runner.dispatchToolCall(ctx, entry, parsed, null, []);
+  const current = actions.entries.get(ref);
+  if (engine.top !== top || top.network !== network || top.manifest !== manifest || current !== action ||
+      current.ref !== ref || current.name !== "get_restaurant_state" || current.base !== pizza ||
+      current.network !== "little_oven_pizza" || current.effect !== "read" ||
+      current.availability !== "local-only" || current.outputSchema !== undefined ||
+      current.slyData.reads.length || current.slyData.writes.length || !schema.safeParse(current.inputSchema).success)
+    throw new Error("Pizza contract changed before dispatch");
+  verifyNativeImplementation("get_restaurant_state", current);
+  const checkContext = () => {
+    signal?.throwIfAborted();
+    const pub = manifest.networks?.[0], live = network.classifyTool(name);
+    if (location.origin !== pizza || engine.top !== top || engine.actions !== actions || top.network !== network ||
+        top.manifest !== manifest || top.base !== pizza || network.name !== "little_oven_pizza" ||
+        network.findFrontMan() !== "little_oven_assistant" || pub?.name !== network.name ||
+        pub.front_man !== "little_oven_assistant" || pub.hocon !== "./little_oven_pizza.network.json" ||
+        manifest.actions?.version !== 1 || manifest.actions.module !== "./site-actions.js" ||
+        !manifest.actions.agentTools.includes("get_restaurant_state") || !network.getAgentSpec("little_oven_assistant")?.tools.includes(name) ||
+        live.kind !== "toolbox" || live.spec?.toolbox !== name || live.spec.args?.url) throw new Error("Pizza context changed");
+  };
+  checkContext();
+  const pinned = pinnedActionRegistry(ActionRegistry, actions, ref, current, "get_restaurant_state", checkContext);
+  const receipt = await runner.dispatchToolCall({ ...ctx, actions: pinned }, entry, parsed, null, []);
   signal?.throwIfAborted();
   if (receipt?.action !== ref || receipt.status !== "succeeded") throw new Error("Pizza read failed");
   return projectPizza(receipt.result);

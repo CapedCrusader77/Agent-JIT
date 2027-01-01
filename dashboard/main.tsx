@@ -9,6 +9,7 @@ import {
   recordings,
   reference,
   library,
+  updateStoredGovernance,
   type Entry,
   type Host,
   type LibraryData,
@@ -18,6 +19,7 @@ import {
 import { Overview, RunReview } from "./overview";
 import { Runner } from "./tools";
 import { Inspector } from "./inspector";
+import { currentSeal, type Governance } from "./governance-data";
 import "./style.css";
 const Studio = lazy(() => import("./studio"));
 const Lab = lazy(() => import("./lab"));
@@ -90,9 +92,17 @@ function App() {
     choose(item);
     go("runner");
   };
-  const save = async (name: string, workflow: Saved["workflow"], sampleInput?: unknown) => {
-    update(await library("put", { id: crypto.randomUUID(), at: Date.now(), name: name.trim(), workflow, sampleInput }));
+  const save = async (name: string, workflow: Saved["workflow"], sampleInput?: unknown, compiled = false) => {
+    const governance = compiled && workflow.version === 2 ? { seal: await currentSeal(workflow) } : undefined;
+    update(await library("put", { id: crypto.randomUUID(), at: Date.now(), name: name.trim(), workflow, sampleInput, governance }));
   };
+  async function updateGovernance(item: Saved, governance: Governance, signal?: AbortSignal) {
+    signal?.throwIfAborted();
+    const next = { ...item, governance };
+    if (item.at > 0) update(await updateStoredGovernance(item, governance, signal));
+    else setDraft(current => current?.id === item.id ? next : current);
+    choose(current => current.id === item.id ? next : current);
+  }
   async function runBridgeSchema(program: unknown, input: unknown, grants: Grant[], signal: AbortSignal,
     origin: string, target: Window, modal: HTMLDialogElement | null): Promise<RunReport> {
     const id = crypto.randomUUID();
@@ -227,11 +237,14 @@ function App() {
             <Activity mode={page === "studio" ? "visible" : "hidden"}>
               <Studio
                 records={records}
-                save={save}
-                run={(workflow, sampleInput) => {
-                  const item = { workflow, sampleInput, id: crypto.randomUUID(), name: "Compiled draft", at: 0 };
-                  setDraft(item);
-                  run(item);
+                save={(name, workflow, input) => save(name, workflow, input, true)}
+                run={async (workflow, sampleInput) => {
+                  try {
+                    const item = { workflow, sampleInput, id: crypto.randomUUID(), name: "Compiled draft", at: 0,
+                      governance: { seal: await currentSeal(workflow) } };
+                    setDraft(item);
+                    run(item);
+                  } catch { notify("Could not seal this workflow. Review its contracts."); }
                 }}
               />
             </Activity>
@@ -262,6 +275,8 @@ function App() {
               append={append}
               host={host}
               runSchema={runSchema}
+              updateGovernance={updateGovernance}
+              openCandidate={item => { choose(item); setReviewEntry(undefined); }}
               review={(show) => (show ? open() : dialog.current?.close())}
             />
           )}

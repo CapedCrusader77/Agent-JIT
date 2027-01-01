@@ -83,13 +83,17 @@ test("Harbor native evidence reaches Studio and runs fresh, permissioned reads w
   await page.getByLabel(/website_find_departures/).check();
   await page.getByLabel("date", { exact: true }).fill(nextDay(4));
   await expect(start).toBeDisabled(); // Changing input invalidates the approval.
-  await native.evaluate(() => {
-    const actions = (window as any).__nsweb.engine.actions;
-    const execute = actions.execute;
+  await native.evaluate(async () => {
+    // The guarded dispatcher uses a private registry. Observe the actual page
+    // read beneath its pinned native wrapper without changing the registry.
+    const modulePath = "/js/app.js";
+    const { App } = await import(modulePath);
+    const page = App.page;
+    const find = page.findDepartures;
     (window as any).__reads = [];
-    actions.execute = async function (...args: any[]) {
-      const result = await execute.apply(this, args);
-      (window as any).__reads.push(result);
+    page.findDepartures = async function (...args: any[]) {
+      const result = await find.apply(this, args);
+      (window as any).__reads.push([{ result }]);
       return result;
     };
   });

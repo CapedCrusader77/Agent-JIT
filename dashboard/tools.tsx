@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { guesthouse, tours, pizza } from "../packages/trace-recorder";
 import { Presets } from "./presets";
 import { checkInputs, hasInputs } from "./run-data";
@@ -16,6 +16,8 @@ import {
   type Saved,
 } from "./model";
 import { Empty, Head, Json, Status } from "./overview";
+import { GovernancePanel } from "./governance";
+import { currentSeal, demoReview, sealMatches, type Governance } from "./governance-data";
 
 export function FileButton({
   label,
@@ -65,6 +67,8 @@ export function Runner({
   runSchema,
   append,
   review,
+  updateGovernance,
+  openCandidate,
 }: {
   items: Saved[];
   chosen: Saved;
@@ -74,6 +78,8 @@ export function Runner({
   runSchema: (program: unknown, input: unknown, grants: Grant[], signal: AbortSignal) => Promise<RunReport>;
   append: (entry: Entry) => void;
   review: (open: boolean) => void;
+  updateGovernance: (item: Saved, governance: Governance) => Promise<void>;
+  openCandidate: (item: Saved) => void;
 }) {
   const defs = chosen.workflow.version === 1 ? fields(chosen.workflow) : [];
   const reuse = initial?.workflowId === chosen.id ? initial : undefined;
@@ -112,6 +118,26 @@ export function Runner({
   const [current, set] = useState<Entry>();
   const [error, fail] = useState("");
   const [pending, wait] = useState<AbortController>();
+  const [governanceBusy, setGovernanceBusy] = useState(false);
+  const [sealState, setSealState] = useState<"checking" | "current" | "review">("checking");
+  const [reviewedContracts, setReviewedContracts] = useState(false);
+  const [contractDetails, setContractDetails] = useState<unknown>();
+  useEffect(() => {
+    let active = true;
+    setSealState("checking"); setReviewedContracts(false);
+    if (chosen.workflow.version === 2) {
+      void sealMatches(chosen.workflow, chosen.governance?.seal).then(ok => { if (active) setSealState(ok ? "current" : "review"); });
+      void demoReview().then(value => { if (active) setContractDetails(value); }).catch(() => {});
+    }
+    return () => { active = false; };
+  }, [chosen.workflow, chosen.governance?.seal]);
+  async function reviewContracts() {
+    if (!reviewedContracts || chosen.workflow.version !== 2 || governanceBusy) return;
+    setGovernanceBusy(true); fail("");
+    try { await updateGovernance(chosen, { seal: await currentSeal(chosen.workflow) }); }
+    catch { fail("Contract review failed. Check the workflow and registered tools."); }
+    finally { setGovernanceBusy(false); }
+  }
   function readInput() {
     if (dirty) throw new Error("Apply your JSON edits first.");
     const input = chosen.workflow.version === 1 ? buildInput(defs, values) : JSON.parse(rawInput);
@@ -119,7 +145,7 @@ export function Runner({
     return input;
   }
   function load(input: unknown, source: string) {
-    if (pending) return;
+    if (pending || governanceBusy) return;
     setApproved([]);
     setHelp(false);
     setForm(false);
@@ -140,13 +166,15 @@ export function Runner({
     }
   }
   async function execute() {
-    if (pending) return;
+    if (pending || governanceBusy) return;
     const controller = new AbortController();
     fail("");
     set(undefined);
     wait(controller);
     try {
       const input = readInput();
+      if (chosen.workflow.version === 2 && (sealState !== "current" || !await sealMatches(chosen.workflow, chosen.governance?.seal)))
+        throw new Error("Contract review required");
       if (chosen.workflow.version === 2 && (!calls.length || calls.some(c => !c.origin || !approved.includes(c.i))))
         throw new Error("Approve every reviewed read before running.");
       if (form && chosen.workflow.version === 1) review(true);
@@ -184,7 +212,7 @@ export function Runner({
             <label>
               Workflow
               <select
-                disabled={!!pending}
+                disabled={!!pending || governanceBusy}
                 value={chosen.id}
                 onChange={(e) => choose(items.find((i) => i.id === e.target.value)!)}
               >
@@ -197,7 +225,7 @@ export function Runner({
             </label>
             {hasInputs(chosen) ? (
               chosen.id === original.id || chosen.at > 0 ?
-                <Presets workflow={chosen} read={readInput} disabled={!!pending}
+                <Presets workflow={chosen} read={readInput} disabled={!!pending || governanceBusy}
                   load={p => load(p.input, "preset “" + p.name + "”")} /> :
                 <small>Save this draft in Compiler studio to create input presets.</small>
             ) : <small>This workflow takes no inputs.</small>}
@@ -218,8 +246,8 @@ export function Runner({
                   min={f.type === "number" ? 1 : undefined}
                   max={f.max}
                   required
-                  disabled={!!pending}
                   value={values[i]}
+                  disabled={!!pending || governanceBusy}
                   onChange={(e) => {
                     setValues(values.map((v, j) => (i === j ? e.target.value : v)));
                     setLoaded(""); set(undefined); fail("");
@@ -229,10 +257,17 @@ export function Runner({
             ))}
             {chosen.workflow.version === 2 && (
               <>
+                {sealState === "review" && <div className="stack">
+                  <p role="status">This workflow requires a review of the current tool contracts.</p>
+                  <details><summary>Review registered contracts</summary><Json data={contractDetails} /></details>
+                  <label className="row"><input type="checkbox" checked={reviewedContracts}
+                    onChange={e => setReviewedContracts(e.target.checked)} /> I reviewed the current contracts</label>
+                  <button type="button" disabled={!reviewedContracts || governanceBusy} onClick={() => void reviewContracts()}>Seal reviewed workflow</button>
+                </div>}
                 {schemaFields.map(({ path, value }) => (
                   <label key={path.join(".")}>
                     {path.join(".")}
-                    <input disabled={!!pending || dirty} type={typeof value === "number" ? "number" :
+                    <input disabled={!!pending || governanceBusy || dirty} type={typeof value === "number" ? "number" :
                       typeof value === "boolean" ? "checkbox" : /^\d{4}-\d\d-\d\d$/.test(String(value)) ? "date" : "text"}
                       checked={typeof value === "boolean" ? value : undefined}
                       value={typeof value === "boolean" ? undefined : String(value)}
@@ -242,9 +277,9 @@ export function Runner({
                 ))}
                 <details>
                   <summary>Task input JSON</summary>
-                  <textarea aria-label="Task input JSON" value={rawInput} disabled={!!pending}
+                  <textarea aria-label="Task input JSON" value={rawInput} disabled={!!pending || governanceBusy}
                     onChange={e => { setRawInput(e.target.value); setDirty(true); setLoaded(""); setApproved([]); set(undefined); }} />
-                  <button type="button" disabled={!!pending} onClick={() => {
+                  <button type="button" disabled={!!pending || governanceBusy} onClick={() => {
                     try { load(JSON.parse(rawInput), "task JSON"); } catch { fail("Invalid task input JSON."); }
                   }}>Apply input fields</button>
                 </details>
@@ -253,7 +288,7 @@ export function Runner({
                   <legend>Approve native reads for this run</legend>
                   {calls.map(c => (
                     <label className="row" key={c.i}>
-                      <input type="checkbox" disabled={!!pending || dirty || !c.origin} checked={approved.includes(c.i)}
+                      <input type="checkbox" disabled={!!pending || governanceBusy || dirty || !c.origin} checked={approved.includes(c.i)}
                         onChange={e => setApproved(e.target.checked ? [...approved, c.i] : approved.filter(i => i !== c.i))} />
                       {c.tool} · {c.origin ?? "Unreviewed tool"}
                     </label>
@@ -289,7 +324,7 @@ export function Runner({
                 Cancel execution
               </button>
             ) : (
-              <button className="primary" disabled={chosen.workflow.version === 1 ? !host : dirty ||
+              <button className="primary" disabled={chosen.workflow.version === 1 ? !host : dirty || governanceBusy || sealState !== "current" ||
                 !calls.length || calls.some(c => !c.origin || !approved.includes(c.i) || (c.origin === guesthouse && !host))}>
                 Run workflow
               </button>
@@ -302,6 +337,9 @@ export function Runner({
           </form>
         </article>
         <div className="stack">
+          {chosen.workflow.version === 2 && sealState === "current" && <GovernancePanel chosen={chosen} items={items}
+            input={readInput} inputRevision={rawInput + String(dirty)} execute={runSchema}
+            update={updateGovernance} open={openCandidate} busy={governanceBusy || !!pending} onBusy={setGovernanceBusy} />}
           <article>
             <div className="bar">
               <h2>Execution output</h2>

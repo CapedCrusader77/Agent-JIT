@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { projectRead } from "../trace-recorder";
 import { GuardError } from "../runtime";
+import { pinnedActionRegistry } from "./pinned-registry";
 import {
   guesthouse, quoteArgs, quoteRef, searchArgs, searchRef, type Quote, type Search,
 } from "../trace-recorder/schema";
@@ -12,11 +13,11 @@ type Reader = (name: ReadName, args: Args) => Promise<Search | Quote>;
 // Pin the starter's registered JSON Schema, including optional fields. We
 // intentionally accept a narrower argument set (no extras) from workflows.
 const string = z.literal("string");
-const description = z.string();
-const date = z.strictObject({ type: string, format: z.literal("date"), description });
+const date = (description: string) => z.strictObject({ type: string, format: z.literal("date"), description: z.literal(description) });
 const stay = {
-  checkIn: date, checkOut: date,
-  guests: z.strictObject({ type: z.literal("integer"), minimum: z.literal(0), maximum: z.literal(20), description }),
+  checkIn: date("Check-in date the visitor wants, YYYY-MM-DD."),
+  checkOut: date("Check-out date the visitor wants, YYYY-MM-DD."),
+  guests: z.strictObject({ type: z.literal("integer"), minimum: z.literal(0), maximum: z.literal(20), description: z.literal("Number of guests the visitor gave, counted as the house policies say.") }),
 };
 const fields = [z.literal("checkIn"), z.literal("checkOut"), z.literal("guests")] as const;
 const object = { type: z.literal("object"), additionalProperties: z.literal(false) };
@@ -26,11 +27,11 @@ export const quoteSchema = z.strictObject({
   properties: z.strictObject({
     ...stay,
     roomId: z.strictObject({
-      type: string, description,
+      type: string, description: z.literal("Room id from website_get_guesthouse_state."),
       enum: z.tuple([z.literal("harbor-view"), z.literal("lantern"), z.literal("garden"), z.literal("net-loft")]),
     }),
     extras: z.strictObject({
-      type: z.literal("array"), description, maxItems: z.literal(10),
+      type: z.literal("array"), description: z.literal("Extra ids from website_get_guesthouse_state, each once. Leave out for none."), maxItems: z.literal(10),
       items: z.strictObject({ type: string, enum: z.tuple([z.literal("breakfast"), z.literal("parking"), z.literal("late-checkout")]) }),
     }),
   }),
@@ -92,7 +93,33 @@ export function guesthouseReader(engine: unknown, signal?: AbortSignal): Reader 
     // Native dispatch rechecks visibility, then runs ActionRegistry.prepare
     // and execute with the site's own validation, timeout and receipt handling.
     signal?.throwIfAborted();
-    const receipt = await runner.dispatchToolCall(ctx, entry, args, null, []);
+    // The registry can change while the native tool table is being built.
+    const current = actions.entries.get(ref);
+    if (engine.top !== top || top.network !== network || top.manifest !== manifest ||
+        current !== action || current.ref !== ref || current.name !== actionName ||
+        current.base !== guesthouse || current.network !== networkName || current.effect !== "read" ||
+        current.availability !== "local-only" || current.outputSchema !== undefined ||
+        current.slyData.reads.length || current.slyData.writes.length ||
+        !(isSearch ? searchSchema : quoteSchema).safeParse(current.inputSchema).success)
+      throw new GuardError("SCHEMA", "Guesthouse contract changed before dispatch");
+    const checkContext = () => {
+      signal?.throwIfAborted();
+      const published = manifest.networks?.[0];
+      const liveTool = network.classifyTool(name);
+      if (globalThis.location?.origin !== guesthouse || engine.top !== top || engine.actions !== actions ||
+          top.network !== network || top.manifest !== manifest || top.base !== guesthouse ||
+          network.name !== networkName || network.findFrontMan() !== front ||
+          published?.name !== networkName || published.front_man !== front ||
+          published.hocon !== "./tidewhistle_guesthouse.network.json" ||
+          manifest.actions?.version !== 1 || manifest.actions.module !== "./site-actions.js" ||
+          !manifest.actions.agentTools.includes(actionName) || !network.getAgentSpec(front)?.tools.includes(name) ||
+          liveTool.kind !== "toolbox" || liveTool.spec?.toolbox !== name || liveTool.spec.args?.url)
+        throw new GuardError("POLICY", "Guesthouse context changed before invocation");
+    };
+    checkContext();
+    const pinned = pinnedActionRegistry(ActionRegistry, actions, ref, current,
+      actionName as "search_rooms" | "quote_stay", checkContext);
+    const receipt = await runner.dispatchToolCall({ ...ctx, actions: pinned }, entry, args, null, []);
     signal?.throwIfAborted();
     if (receipt?.action !== ref || receipt.status !== "succeeded") throw new Error("Guesthouse read failed");
     if (receipt.result?.ok === true &&

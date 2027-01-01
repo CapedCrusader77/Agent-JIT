@@ -1,0 +1,18 @@
+{
+  "search_rooms": {
+    "description": "Find the rooms that are free for a stay and fit the guests, each with its price for the nights, cleaning fee and tourist tax, without extras. Changes nothing on the page. Returns ok false with the site's reason when the dates or guests break a booking rule.",
+    "handler": "searchRooms(args){returnApp.page.searchRooms(args);}"
+  },
+  "quote_stay": {
+    "description": "Price a stay in one room with extras, line by line, after checking the booking rules and that the room is free. Changes nothing on the page. Returns ok false with the site's reason otherwise.",
+    "handler": "quoteStay(args){returnApp.page.quoteStay(args);}"
+  },
+  "find_departures": {
+    "description": "List every departure on a date for a party: places left, the party's price, or the problem if it does not fit, and the trip's age limit. The site does not check children's ages against an age limit: check each child against it before you offer or add a trip. Changes nothing.",
+    "handler": "findDepartures(args){returnApp.page.findDepartures(args);}"
+  },
+  "get_restaurant_state": {
+    "description": "Read the menu (ids, prices, ingredients, dietary labels, allergens), the cart with its version, the latest demo order in this tab, today's date and time, and the page's facts with links: size, fees, kitchen, delivery, order times, address, phone, opening hours and neighbors. Call it before answering about any of these, and again in each turn that needs it: the visitor can also use the page.",
+    "handler": "readState(){returnApp.page.getState();}"
+  }
+}

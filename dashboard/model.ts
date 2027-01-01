@@ -7,10 +7,11 @@ import type { bridge } from "../examples/guesthouse";
 import example from "../examples/lowest-price.workflow.json";
 import captures from "./data/recordings.json";
 import snapshot from "./data/snapshot.json";
+import { governanceSchema, type Governance } from "./governance-data";
 
 export type Host = typeof bridge;
 export type StoredWorkflow = Workflow | Program;
-export type Saved = { name: string; workflow: StoredWorkflow; id: string; at: number; sampleInput?: unknown };
+export type Saved = { name: string; workflow: StoredWorkflow; id: string; at: number; sampleInput?: unknown; governance?: Governance };
 export type Recording = { trace: Trace; input?: unknown; output?: unknown; source: string };
 export type Entry = {
   workflowId: string;
@@ -111,6 +112,7 @@ const savedSchema = z.strictObject({
   at: z.int().positive(),
   workflow: z.union([workflowSchema, programSchema]),
   sampleInput: z.unknown().optional(),
+  governance: governanceSchema.optional(),
 });
 const storedSchema = savedSchema.extend({ storageVersion: z.literal(2) });
 // Legacy records keep their original v1 program. Conversion requires new
@@ -149,6 +151,36 @@ export function openLibrary() {
   });
 }
 export type LibraryData = { items: Saved[]; favorites: Set<string> };
+// Compare and update in one transaction so a stale tab cannot restore a
+// deleted workflow or overwrite a newer review.
+export async function updateStoredGovernance(item: Saved, governance: Governance, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  const db = await openLibrary();
+  try {
+    await new Promise<void>((ok, fail) => {
+      const tx = db.transaction("programs", "readwrite");
+      const store = tx.objectStore("programs");
+      let error: Error | undefined;
+      const abort = () => { try { tx.abort(); } catch { /* Transaction already finished. */ } };
+      const cleanup = () => signal?.removeEventListener("abort", abort);
+      signal?.addEventListener("abort", abort, { once: true });
+      const req = store.get(item.id);
+      req.onsuccess = () => {
+        try {
+          signal?.throwIfAborted();
+          const current = req.result && parseStored(req.result);
+          if (!current || JSON.stringify(current) !== JSON.stringify(savedSchema.parse(item)))
+            throw new Error("Workflow changed or was deleted. Reload before reviewing.");
+          store.put(storedSchema.parse({ ...current, governance, storageVersion: 2 }));
+        } catch (e) { error = e instanceof Error ? e : new Error("Workflow update failed"); abort(); }
+      };
+      tx.oncomplete = () => { cleanup(); ok(); };
+      tx.onabort = () => { cleanup(); fail(error ?? signal?.reason ?? tx.error ?? new Error("Workflow update cancelled")); };
+      if (signal?.aborted) abort();
+    });
+  } finally { db.close(); }
+  return library("get");
+}
 export async function library(mode: "get" | "put" | "delete" | "favorite" | "unfavorite", item?: Saved) {
   const db = await openLibrary();
   try {

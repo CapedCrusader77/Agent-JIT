@@ -34,8 +34,14 @@ Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://
 5. Search **Trace inspector** by tool, ID or recorded value. Filter by site, source, status and consent, then choose **Compare traces** to review timing, tool receipts and consent changes side by side.
 6. Open **Benchmark lab** to [compare measured sessions](docs/DASHBOARD.md#compare-benchmark-sessions), inspect failed checks and recheck failed stays. The separate versioned comparison uses synthetic fixtures and does not measure live model accuracy or cost.
 7. Save named input presets in **Workflow runner**. On **Dashboard**, open a run to review its inputs for a fresh execution, or choose **Compare runs** to inspect changed fields, guards, model calls and latency. Saved inputs never grant permission.
+8. In the runner, use **Workflow governance** to compare a fresh read with independently reviewed expected JSON. A successful review expires after 24 hours. Select a saved v2 candidate for shadow comparisons, approve the reads, and compare two distinct inputs before explicitly approving the candidate.
 
-See the [dashboard guide](docs/DASHBOARD.md), [compiler guide](docs/SCHEMA_COMPILER.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md) for boundaries and controls.
+See the [dashboard guide](docs/DASHBOARD.md), [compiler guide](docs/SCHEMA_COMPILER.md), [architecture](docs/ARCHITECTURE.md), [governance and SDK guide](docs/governance.md), [host shadow guide](docs/shadow-host.md) and [threat model](docs/THREAT_MODEL.md) for boundaries and controls.
+
+The runner checks sealed contracts before execution, and native adapters recheck
+registered actions at invocation. Run `npm run example:sdk` for the local
+inventory SDK example. Shadow promotion evidence is advisory and requires trusted
+host review.
 
 ## Verify
 

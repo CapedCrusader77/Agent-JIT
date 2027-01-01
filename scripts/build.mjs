@@ -11,6 +11,7 @@ await Promise.all([
   build({ ...config, entryPoints: ["examples/guesthouse.ts"], outfile: dest + "/agentjit.js" }),
   build({ ...config, entryPoints: ["examples/tours.ts"], outfile: dest + "/agentjit-tours.js" }),
   build({ ...config, entryPoints: ["examples/pizza.ts"], outfile: dest + "/agentjit-pizza.js" }),
+  build({ ...config, entryPoints: ["examples/governance-api.ts"], outfile: dest + "/agentjit-governance.js" }),
   build({ ...config, entryPoints: ["examples/schema-api.ts"], outfile: dest + "/agentjit-schema.js" }),
   dest === "dist" && build({ ...config, entryPoints: ["examples/evaluation-api.ts"], outfile: dest + "/agentjit-eval.js" }),
   build({

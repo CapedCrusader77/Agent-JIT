@@ -173,10 +173,12 @@ export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
       continue;
     }
     const c = contract(catalog, step.tool);
+    const origin = c.origin;
     const parsed = i === 0 ? firstArgs : resolveCall(step, input, selections, c);
     c.validateArgs?.(parsed, previous);
-    if (!await permit(step.tool, c.origin)) throw new Error("Permission declined");
-    const result = c.result.parse(await dispatch(step.tool, parsed, c.origin));
+    if (!await permit(step.tool, origin)) throw new Error("Permission declined");
+    if (catalog[step.tool] !== c || c.origin !== origin || c.effect !== "read") throw new Error("Tool changed during permission");
+    const result = c.result.parse(await dispatch(step.tool, parsed, origin));
     c.validate?.(parsed, result, previous);
     values.set(i, result);
     previous.push({ tool: step.tool, args: parsed, result });
