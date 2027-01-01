@@ -28,6 +28,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: npm run build:public-demo
       - run: npm run evaluate
       - run: npm run evaluate:compare
       - run: npm run evaluate:live

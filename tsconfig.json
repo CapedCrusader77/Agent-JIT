@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["packages", "examples", "dashboard", "tests", "benchmarks", "playwright.config.ts"]
+  "include": ["packages", "examples", "dashboard", "public-demo", "tests", "benchmarks", "playwright.config.ts"]
 }

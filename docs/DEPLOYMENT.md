@@ -21,6 +21,12 @@ The sample names are for local rehearsal only. No availability check or registra
 - Set `Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'` on `/runtime/sandbox-worker.js`. The generated Firebase rules add `nosniff`, revalidation and a referrer policy. Native pages and bridges allow framing by the configured sites. The dashboard cannot be framed. Avoid global `X-Frame-Options` or opener restrictions that break partner reviews.
 - Keep the closed peer policy, exact peer URLs, visitor approval, dashboard read grants, native review windows and fallback checks. Never ship a provider secret. Starter chat is visitor-configured and can cost money. Use fictional data only.
 
+## Public compiler playground
+
+The GitHub Pages workflow publishes a browser playground from `dist/public-demo`. It runs the actual schema compiler against reviewed synthetic examples and fresh local fixture data. Visitors can inspect the inferred program, grant or decline each read, and test ties or empty inventory. It makes no model requests and does not connect to the native demonstration sites. The full native integration requires the three origins described below.
+
+Build it locally with `npm run build:public-demo`. Serve `dist/public-demo` from any static HTTP server. To publish, enable GitHub Actions as the Pages source and run the `Publish compiler playground` workflow from `main`. The workflow is manual so forks can choose when to publish. Pages publishes the generated browser assets and training fixtures.
+
 The local demo continues to use configurable loopback origins. Set `AGENTJIT_GUESTHOUSE_ORIGIN`, `AGENTJIT_TOURS_ORIGIN` and `AGENTJIT_PIZZA_ORIGIN` before both the build and local server when changing them. The local server accepts HTTP on its designated loopback hosts.
 
 ## Prepare HTTPS sites

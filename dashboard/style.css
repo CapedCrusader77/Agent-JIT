@@ -1350,7 +1350,9 @@ dialog::backdrop {
   .links {
     order: 1;
     width: 100%;
-    gap: 16px;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 8px 16px;
   }
   .links a,
   nav .full-label {
@@ -1358,6 +1360,8 @@ dialog::backdrop {
   }
   nav {
     order: 2;
+    min-width: 0;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
   }
@@ -1397,7 +1401,7 @@ dialog::backdrop {
     height: 340px;
   }
   .span {
-    grid-template-columns: minmax(0, 1.5fr) 1fr 66px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 66px;
     gap: 10px;
     padding-inline: 6px;
   }

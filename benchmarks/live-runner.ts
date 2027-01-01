@@ -10,6 +10,7 @@ import { tasks, datasetVersion, type Task } from "./live-dataset";
 import { compileFamily, replay, prompt } from "./live-workflows";
 import { cost, liveReportSchema, markdown, methods, summarize, type LiveReport, type LiveRow } from "./live-report";
 import { Provider, emptyUsage, preview, providerConfig } from "./live-provider";
+import { configureEvaluationDeadline } from "./live-deadline";
 
 type Observation = { name: string; args: any; result: any };
 function errorKind(task: Task): LiveRow["error"] {
@@ -117,7 +118,7 @@ export async function evaluateLive(args: string[], signal: AbortSignal,
   let commit: string | null = null;
   try { commit = execFileSync("git", ["rev-parse","HEAD"], { encoding:"utf8", stdio:["ignore","pipe","ignore"] }).trim(); } catch {}
   const report: LiveReport = { version: 1, datasetVersion, harnessVersion: "3.0", source: options?.test ? "test" : "live", state: "partial",
-    startedAt: new Date().toISOString(), commit, providerOrigin: config.origin, model: config.model, pricing: config.pricing,
+    startedAt: new Date().toISOString(), commit, providerOrigin: config.origin, providerKind: config.kind, model: config.model, pricing: config.pricing,
     config: { maxTasks: config.maxTasks, maxRequests: config.maxRequests, maxUsd: config.maxUsd, maxOutputTokens: 512 },
     environment: { node: process.version, platform: process.platform }, overhead: [], rows: [] };
   await persist(report);
@@ -164,6 +165,15 @@ export async function evaluateLive(args: string[], signal: AbortSignal,
       }
       const context = await browser.newContext({ timezoneId:"UTC", serviceWorkers:"block" });
       const page = await context.newPage();
+      const turn = new AbortController();
+      let inFlight = 0;
+      page.on("requestfailed", req => {
+        if (new URL(req.url()).pathname === "/__agentjit_eval/chat/completions" && inFlight) {
+          usage.failure = "timeout";
+          turn.abort();
+        }
+      });
+      page.on("close", () => turn.abort());
       let calls: Observation[] = [];
       try {
         await context.route("**/*", async route => {
@@ -172,13 +182,23 @@ export async function evaluateLive(args: string[], signal: AbortSignal,
           if (url.pathname !== "/__agentjit_eval/chat/completions") return route.continue();
           try {
             if (method !== "standard") throw new Error("unexpected");
-            const chunk = await provider.request(route.request().postDataJSON(), usage);
-            return route.fulfill({ contentType:"text/event-stream", body:"data: "+JSON.stringify(chunk)+"\n\ndata: [DONE]\n\n" });
-          } catch { return route.fulfill({ status:503, body:"Evaluation request stopped" }); }
+            inFlight++;
+            let chunk;
+            try { chunk = await provider.request(route.request().postDataJSON(), usage, turn.signal); }
+            finally { inFlight--; }
+            return await route.fulfill({ contentType:"text/event-stream", body:"data: "+JSON.stringify(chunk)+"\n\ndata: [DONE]\n\n" });
+          } catch { await route.fulfill({ status:503, body:"Evaluation request stopped" }).catch(() => {}); }
         });
         const origin = task.family === "guesthouse" ? guesthouse : tours;
         await page.goto(origin + "/", { timeout:30000 });
         await page.waitForFunction(() => !!(window as any).__nsweb?.engine?.top, { timeout:30000 });
+        if (method === "standard" && config.kind === "ollama") {
+          const engine = await page.evaluateHandle(() => (window as any).__nsweb.engine);
+          try {
+            await page.evaluate(configureEvaluationDeadline, { engine,
+              timeoutMs: Math.min(1800000, Math.max(90000, config.requestTimeoutSeconds * 1000 * config.maxRequests)) });
+          } finally { await engine.dispose(); }
+        }
         await page.evaluate(({ category, model, origin }) => {
           const w = window as any, engine = w.__nsweb.engine;
           engine.onConsent = async () => "decline";
@@ -248,6 +268,7 @@ export async function evaluateLive(args: string[], signal: AbortSignal,
             try { return { text:(await (window as any).__nsweb.engine.runTurn(text)).text }; }
             catch { return { text:null }; }
           }, prompt(task));
+          if (inFlight) { usage.failure = "timeout"; turn.abort(); }
           try { answer = JSON.parse(result.text ?? "null"); } catch { answer = null; }
           rejected = answer?.status === "rejected";
         } else {
@@ -305,7 +326,7 @@ export async function evaluateLive(args: string[], signal: AbortSignal,
       } catch {
         row.error = signal.aborted ? "timeout" : "provider";
         row.outcome = signal.aborted ? "interrupted" : "failed";
-      } finally { await context.close(); }
+      } finally { turn.abort(); await context.close(); }
       row.latencyMs = performance.now()-start;
       row.modelRequests = usage.requests; row.modelMs = usage.ms; row.usageReports = usage.reports;
       // Zero calls have known zero usage. Missing provider usage remains null.

@@ -12,6 +12,34 @@ This command makes no provider requests and requires no credentials. It prints t
 
 ## Configure an authorized run
 
+### Local Ollama
+
+Install [Ollama](https://docs.ollama.com/quickstart) and pull a local model with tool support. For example, `ollama pull qwen3:4b-instruct`. Quit any existing Ollama server, then start a new server with cloud features disabled. In a separate PowerShell window, run the following commands.
+
+```powershell
+$env:OLLAMA_NO_CLOUD = "1"
+$env:OLLAMA_CONTEXT_LENGTH = "8192"
+ollama serve
+```
+
+The V3 local mode accepts only `http://127.0.0.1:11434/v1` and rejects model names containing `cloud`. Before each inference request it also requires `GET /api/status` to report `cloud.disabled: true`. Use an Ollama version that supports this endpoint. The controller connects directly to loopback without using environment proxies. If the status endpoint is unavailable or cloud is enabled, inference is refused. The agent sends tool definitions and conversation history, so allocate at least 8192 context tokens and increase the setting if the model reports a context overflow. Larger contexts require additional memory. The isolated evaluation page extends its top-level turn deadline for Ollama to accommodate multiple requests, with a 30-minute ceiling. Closing or aborting the browser turn cancels outstanding requests.
+
+```powershell
+$env:AGENTJIT_PROVIDER_MODE = "ollama"
+$env:AGENTJIT_MODEL = "qwen3:4b-instruct"
+$env:AGENTJIT_LIVE_LIMIT = "10"
+# Optional, for slower CPU inference. Default 600 seconds, maximum 1800.
+$env:AGENTJIT_OLLAMA_TIMEOUT_SECONDS = "600"
+Remove-Item Env:AGENTJIT_PROVIDER_URL -ErrorAction SilentlyContinue
+npm run evaluate:live:v3
+# Explicitly start local inference after reviewing the preview.
+npm run evaluate:live:v3 -- --execute
+```
+
+Local mode requires no API key or paid token rates. The report records zero API charges and still enforces the request limit. Hardware, electricity and model download costs are outside that estimate. Reports identify the Ollama provider mode. The older `evaluate:live` command uses the HTTPS provider configuration.
+
+### HTTPS providers
+
 Set the following variables in the current process. Use a secret manager or secure prompt for the key. Use current prices for the selected model.
 
 | Variable | Meaning |
@@ -40,7 +68,7 @@ Remove-Item Env:AGENTJIT_PROVIDER_KEY
 Remove-Variable secret
 ```
 
-Execution requires a key, positive prices and a positive budget. The Node controller checks the request limit and reserves a conservative byte-based input estimate plus 512 output tokens before each request. It reconciles higher provider-reported usage and stops on an overage. A single provider response may exceed the estimate, and provider billing may differ. Set a provider-side spending limit as well. Requests time out after 60 seconds, redirects are rejected, and the harness does not retry. Ctrl+C stops further requests and preserves the last completed report.
+HTTPS execution requires a key, positive prices and a positive budget. The Node controller checks the request limit and reserves a conservative byte-based input estimate plus 512 output tokens before each request. It reconciles higher provider-reported usage and stops on an overage. A single provider response may exceed the estimate, and provider billing may differ. Set a provider-side spending limit as well. HTTPS requests time out after 60 seconds. Ollama requests use the configurable local timeout. Redirects are rejected, and the harness does not retry. Ctrl+C stops further requests and preserves the last completed report.
 
 The provider key stays in Node. The browser and local server receive a scrubbed environment. The browser talks to an intercepted local endpoint, and only the standard agent method can request a provider completion. Native writes and peer contact are denied. Use the local Chrome installation and stop other demos using the configured ports first. The harness defaults to separate loopback origins on ports 18080 and 18081. Set the two AgentJIT origin variables to change them.
 
@@ -59,6 +87,31 @@ Token counts come from provider usage. Missing counts and costs remain unavailab
 ## Artifacts
 
 The command writes ignored `benchmarks/results/live-v3-latest.json`, `live-v3-latest.md` and `live-v3-summary.json`. A partial report is saved before startup and after each row. The summary JSON contains derived aggregates. Benchmark Lab imports the validated report locally and can export JSON or Markdown. Imported provenance remains unverified. Scripted smoke reports use a separate `live-v3-test` prefix and are labeled test data. No prompts, provider keys or unrestricted provider responses are saved.
+
+### Recorded local Ollama sample
+
+The [raw live report](../benchmarks/published/ollama-qwen3-4b-sample.json) records one `guesthouse-normal` task with `qwen3:4b-instruct` on Ollama 0.40.26. The model layer SHA-256 was `85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9`. The report identifies the code commit and records the measured values.
+
+| Method | Outcome | Model requests | Reported tokens | Latency |
+| --- | --- | ---: | ---: | ---: |
+| Standard agent | Completed | 4 | 19,124 | 196.8 s |
+| Literal replay | Failed correctness check | 0 | 0 | 1.62 s |
+| Parameterized replay | Failed correctness check | 0 | 0 | 1.40 s |
+| AgentJIT | Completed | 0 | 0 | 1.39 s |
+
+This is one local observation. It does not establish general accuracy or speed. Ollama sampling and hardware can change results. API cost is zero in local mode and excludes hardware and electricity. To repeat the sample, start the cloud-disabled server as above, then use the following commands.
+
+```powershell
+ollama pull qwen3:4b-instruct
+$env:AGENTJIT_PROVIDER_MODE = "ollama"
+$env:AGENTJIT_MODEL = "qwen3:4b-instruct"
+$env:AGENTJIT_MAX_TASKS = "1"
+$env:AGENTJIT_LIVE_LIMIT = "4"
+$env:AGENTJIT_OLLAMA_TIMEOUT_SECONDS = "600"
+Remove-Item Env:AGENTJIT_PROVIDER_URL -ErrorAction SilentlyContinue
+npm run evaluate:live:v3
+npm run evaluate:live:v3 -- --execute
+```
 
 ## Verification
 
