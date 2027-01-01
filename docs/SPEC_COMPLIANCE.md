@@ -64,6 +64,8 @@ Run `node scripts/diagnose-tours.mjs` with the local ports free. Review `test-re
 
 See the [valid-proposal tests](../tests/schema-browser.spec.ts), pinned [action declarations](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/examples/harbor_tours_agentified/site-actions.js), [native review validation](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/examples/harbor_tours_agentified/site.js) and [checker rules](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/page_rules.mjs). No checker suppression, action renaming, permission change or starter patch was applied.
 
+The [approved action regression](../tests/harbor-review.spec.ts) also confirms a valid reservation and cancellation through the native review callback. It checks that declining the cancellation preserves the reservation before approving it.
+
 ## Verification and remaining checks
 
 The [official checker](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/README.md) requires Node 22+ and Chrome or Chromium. `npm run conformance` builds the app, serves Guesthouse, Harbor Tours and Little Oven Pizza on local loopback origins (guesthouse defaults to port 18080 for this Windows environment; Harbor Tours uses 8081 and Pizza 8083), then runs the local scripted checker against each site. The regular `npm run demo` defaults to ports 8080, 8081 and 8083.
