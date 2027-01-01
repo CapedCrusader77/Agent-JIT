@@ -23,7 +23,8 @@ test("Harbor native review protects valid reservations and cancellations", async
     const action = state.engine.actions.entries.get(location.origin + "/marrow_point_harbor_tours#" + name);
     if (!action || action.effect !== "irreversible") throw new Error("Missing irreversible action");
     const plan = state.engine.actions.prepare({ kind: "action", action: action.ref, arguments: args ?? state.reserve });
-    state.pending = state.engine.actions.execute(plan, state.engine.onActionConfirm, crypto.randomUUID());
+    state.pending = state.engine.actions.execute(plan,
+      (items: unknown[]) => state.engine.askVisitor(() => state.engine.onActionConfirm(items)), crypto.randomUUID());
   }, { name, args });
   const result = () => page.evaluate(() => (window as any).__harborReview.pending);
   const basket = () => page.evaluate(() => (window as any).__harborReview.App.page.getState().basket);
@@ -41,6 +42,7 @@ test("Harbor native review protects valid reservations and cancellations", async
   await expect(page.getByRole("dialog")).toContainText("Cancel this reservation?");
   await page.getByRole("button", { name: "Keep the reservation" }).click();
   expect(await result()).toBeNull();
+  expect(await page.evaluate(code => (window as any).__harborReview.App.page.lookUpReservation(code, "Visitor").ok, code)).toBe(true);
   await start("cancel_reservation", { code, lastName: "Visitor" });
   await page.getByRole("button", { name: "Cancel the reservation" }).click();
   expect((await result())[0].result.ok).toBe(true);

@@ -100,10 +100,26 @@ function choose(result: unknown, c: Contract, list: string, by: string, mode: "m
 export type Dispatch = (tool: string, args: unknown, origin: string) => Promise<unknown>;
 export type Permission = (tool: string, origin: string) => Promise<boolean>;
 
-// Each call needs an affirmative host permission. Dispatch must recheck the live
-// manifest, schema and effect and use the site's native consent aware dispatcher.
-export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
-  permit: Permission, dispatch: Dispatch): Promise<unknown> {
+type Selections = Map<number, { value: unknown; fields: string[] }>;
+function resolveCall(step: Extract<Program["steps"][number], { op: "call" }>, input: unknown,
+  selections: Selections, c: Contract) {
+  const args: Record<string, unknown> = {};
+  for (const [name, b] of Object.entries(step.args)) {
+    if (b.source === "input") args[name] = read(input, b.path);
+    else if (b.source === "constant") args[name] = b.value;
+    else if (b.source === "offset") args[name] = offset(read(input, b.date), read(input, b.days));
+    else {
+      const s = selections.get(b.selection);
+      if (!s?.fields.includes(b.field)) throw new Error("Invalid selection reference");
+      args[name] = read(s.value, [b.field]);
+    }
+  }
+  return c.args.parse(args);
+}
+
+// Pure preflight for the runner and saved inputs. Later selections and
+// result-dependent arguments still require fresh reads at execution time.
+export function prepareProgram(raw: unknown, input: unknown, catalog: Catalog) {
   const program = programSchema.parse(raw);
   const inputPaths = leaves(input).map(l => JSON.stringify(l.path));
   const used = new Set<string>();
@@ -133,9 +149,20 @@ export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
   if (program.output.kind === "call" ? out?.kind !== "call" :
       out?.kind !== "select" || !out.fields.includes(program.output.field)) throw new Error("Invalid output");
   if (inputPaths.length !== used.size || inputPaths.some(p => !used.has(p))) throw new Error("Unexpected or missing input field");
+  const first = program.steps[0]!;
+  if (first.op !== "call") throw new Error("Invalid first step");
+  const firstArgs = resolveCall(first, input, new Map(), contract(catalog, first.tool));
+  return { program, firstArgs };
+}
+
+// Each call needs an affirmative host permission. Dispatch must recheck the live
+// manifest, schema and effect and use the site's native consent aware dispatcher.
+export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
+  permit: Permission, dispatch: Dispatch): Promise<unknown> {
+  const { program, firstArgs } = prepareProgram(raw, input, catalog);
   const values = new Map<number, unknown>();
   const calls = new Map<number, Contract>();
-  const selections = new Map<number, { value: unknown; fields: string[] }>();
+  const selections: Selections = new Map();
   const previous: RecordedCall[] = [];
   for (const [i, step] of program.steps.entries()) {
     if (step.op === "select") {
@@ -146,18 +173,7 @@ export async function runProgram(raw: unknown, input: unknown, catalog: Catalog,
       continue;
     }
     const c = contract(catalog, step.tool);
-    const args: Record<string, unknown> = {};
-    for (const [name, b] of Object.entries(step.args)) {
-      if (b.source === "input") args[name] = read(input, b.path);
-      else if (b.source === "constant") args[name] = b.value;
-      else if (b.source === "offset") args[name] = offset(read(input, b.date), read(input, b.days));
-      else {
-        const s = selections.get(b.selection);
-        if (!s?.fields.includes(b.field)) throw new Error("Invalid selection reference");
-        args[name] = read(s.value, [b.field]);
-      }
-    }
-    const parsed = c.args.parse(args);
+    const parsed = i === 0 ? firstArgs : resolveCall(step, input, selections, c);
     c.validateArgs?.(parsed, previous);
     if (!await permit(step.tool, c.origin)) throw new Error("Permission declined");
     const result = c.result.parse(await dispatch(step.tool, parsed, c.origin));
@@ -179,28 +195,59 @@ function unique<T>(items: T[], label: string): T {
   if (items.length !== 1) throw new Error((items.length ? "Ambiguous " : "Unsupported ") + label);
   return items[0]!;
 }
+
+// Attach the failing evidence to a rejection without exposing the rest of the
+// dataset or changing which programs are accepted.
+export class EvidenceError extends Error {
+  constructor(readonly evidenceId: string, readonly stage: "Evidence" | "Training" | "Holdout",
+    message: string, readonly callIndex?: number,
+    readonly mismatch?: { observed: unknown; predicted: unknown }) {
+    super(message);
+    this.name = "EvidenceError";
+  }
+}
+
+function evidenceFailure(error: unknown) {
+  if (error instanceof z.ZodError) {
+    const path = error.issues[0]?.path.join(".");
+    return path ? "Invalid schema field " + path : "Invalid input or receipt schema";
+  }
+  return error instanceof Error ? error.message : "Invalid evidence";
+}
+
 export async function compileProgram(training: Evidence[], holdout: Evidence[], catalog: Catalog): Promise<Program> {
   if (training.length < 2 || !holdout.length || training.length + holdout.length > 128)
     throw new Error("Require two training examples and a holdout");
   const ids = new Set<string>();
   const inputs = new Set<string>();
   for (const e of [...training, ...holdout]) {
-    const inputLeaves = leaves(e.input);
-    const input = JSON.stringify(inputLeaves);
-    if (!e.id || ids.has(e.id) || (inputLeaves.length > 0 && inputs.has(input)) || e.status !== "ok" || e.consent.length ||
-        !e.calls.length || e.calls.length > 7) throw new Error("Invalid or duplicate evidence");
-    ids.add(e.id);
-    if (inputLeaves.length) inputs.add(input);
-    for (const call of e.calls) {
-      const c = contract(catalog, call.tool);
-      c.args.parse(call.args); c.result.parse(call.result);
+    let callIndex: number | undefined;
+    try {
+      const inputLeaves = leaves(e.input);
+      const input = JSON.stringify(inputLeaves);
+      if (!e.id || ids.has(e.id)) throw new Error("Missing or duplicate evidence ID");
+      if (inputLeaves.length > 0 && inputs.has(input)) throw new Error("Found duplicate task input");
+      if (e.consent.length) throw new Error("Consent decisions cannot be compiled");
+      if (e.status !== "ok" || !e.calls.length || e.calls.length > 7) throw new Error("Invalid tool sequence");
+      ids.add(e.id);
+      if (inputLeaves.length) inputs.add(input);
+      for (const [index, call] of e.calls.entries()) {
+        callIndex = index;
+        const c = contract(catalog, call.tool);
+        c.args.parse(call.args); c.result.parse(call.result);
+      }
+    } catch (error) {
+      throw new EvidenceError(e.id, "Evidence", evidenceFailure(error), callIndex);
     }
   }
   const first = training[0]!;
-  if (training.some(e => !equal(e.calls.map(c => c.tool), first.calls.map(c => c.tool))))
-    throw new Error("Inconsistent call sequence");
+  const inconsistent = training.find(e => !equal(e.calls.map(c => c.tool), first.calls.map(c => c.tool)));
+  if (inconsistent) throw new EvidenceError(inconsistent.id, "Training", "Inconsistent call sequence");
   const columns = leaves(first.input).map(l => ({
-    path: l.path, values: training.map(e => read(e.input, l.path)),
+    path: l.path, values: training.map(e => {
+      try { return read(e.input, l.path); }
+      catch { throw new EvidenceError(e.id, "Training", "Missing input field " + l.path.join(".")); }
+    }),
   }));
   const steps: Program["steps"] = [];
   const selections: { index: number; call: number; list: string; by: string; mode: "min" | "max" }[] = [];
@@ -286,15 +333,31 @@ export async function compileProgram(training: Evidence[], holdout: Evidence[], 
     output = { kind: "selection", index, field: goal.field };
   }
   const program = programSchema.parse({ version: 2, steps, output });
-  for (const e of [...training, ...holdout]) {
+  for (const [index, e] of [...training, ...holdout].entries()) {
     let cursor = 0;
-    const result = await runProgram(program, e.input, catalog, async () => true, async (tool, args) => {
-      const call = e.calls[cursor++];
-      if (!call || tool !== call.tool || !equal(args, Object.fromEntries(Object.entries(object(call.args)).sort(([a], [b]) => a.localeCompare(b)))))
-        throw new Error("Predicted call differs");
-      return call.result;
-    });
-    if (cursor !== e.calls.length || !equal(result, e.output)) throw new Error("Held out output differs");
+    const stage = index < training.length ? "Training" : "Holdout";
+    try {
+      const result = await runProgram(program, e.input, catalog, async () => true, async (tool, args) => {
+        const call = e.calls[cursor];
+        if (!call || tool !== call.tool) throw new EvidenceError(e.id, stage, "Predicted call differs", cursor);
+        if (!equal(args, call.args)) {
+          const expected = object(call.args);
+          const predicted = object(args);
+          const field = Object.keys(predicted).find(key => !equal(predicted[key], expected[key]));
+          throw new EvidenceError(e.id, stage, "Predicted call differs" + (field ? " for " + field : ""), cursor,
+            field ? { observed: expected[field], predicted: predicted[field] } : undefined);
+        }
+        cursor++;
+        return call.result;
+      });
+      if (cursor !== e.calls.length) throw new Error("Inconsistent call sequence");
+      if (!equal(result, e.output)) throw new EvidenceError(e.id, stage,
+        stage === "Holdout" ? "Held-out output differs" : "Training output differs", undefined,
+        { observed: e.output, predicted: result });
+    } catch (error) {
+      if (error instanceof EvidenceError) throw error;
+      throw new EvidenceError(e.id, stage, evidenceFailure(error));
+    }
   }
   return program;
 }

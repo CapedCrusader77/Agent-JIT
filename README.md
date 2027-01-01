@@ -2,6 +2,8 @@
 
 AgentJIT turns reviewed examples of native agent tool use into restricted, reusable workflows. Supported workflows retrieve fresh data through the Agentic Web runtime and can execute without a model call.
 
+**MVP release candidate.** Public hosting, public conformance and genuine live-model evaluation are pending. See the [release notes and license options](docs/RELEASE.md) and [deployment runbook](docs/DEPLOYMENT.md). No provider key is needed for the deterministic demo.
+
 ## Supported demonstrations
 
 - **Tidewhistle Guesthouse** searches room availability and can use the selected room in a fresh quote.
@@ -25,11 +27,13 @@ Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://
 
 ## Use the application
 
-1. Open **Compiler studio** and select the supported example family. Inspect the examples, training and holdout roles, then compile. **Compile Pizza example** infers from synthetic, reviewed menu snapshots and holds out separate examples.
+1. Open **Compiler studio** and select Tidewhistle Guesthouse, Harbor Tours or Little Oven Pizza. Follow the walkthrough, inspect the recorded calls or synthetic menus and choose **Compile workflow**. Expand **Holdout results** to check what matched. **My traces** appears when you record or import a turn.
 2. Inspect the inferred bindings, selection rules, data dependencies and diagnostics. Save the validated workflow or open it in **Workflow runner**.
 3. Enter a new input and review the requested permissions. The runner retrieves fresh native data. Irreversible actions remain in the site's native review flow.
 4. To collect additional evidence, enable recording on the relevant demo site before a native agent turn. Live model turns may incur charges. Use synthetic task data and review the recorded evidence and structured inputs before compiling.
-5. Open **Benchmark lab** for the versioned deterministic comparison and current-session checks. The comparison uses synthetic fixtures and does not measure live model accuracy or cost.
+5. Search **Trace inspector** by tool, ID or recorded value. Filter by site, source, status and consent, then choose **Compare traces** to review timing, tool receipts and consent changes side by side.
+6. Open **Benchmark lab** to [compare measured sessions](docs/DASHBOARD.md#compare-benchmark-sessions), inspect failed checks and recheck failed stays. The separate versioned comparison uses synthetic fixtures and does not measure live model accuracy or cost.
+7. Save named input presets in **Workflow runner**. On **Dashboard**, open a run to review its inputs for a fresh execution, or choose **Compare runs** to inspect changed fields, guards, model calls and latency. Saved inputs never grant permission.
 
 See the [dashboard guide](docs/DASHBOARD.md), [compiler guide](docs/SCHEMA_COMPILER.md), [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md) for boundaries and controls.
 
@@ -52,8 +56,20 @@ npm run conformance
 
 The live command defaults to a dry run. See [live evaluation](docs/LIVE_EVALUATION.md) for secure configuration and explicit budget approval. Browser tests use scripted model responses and actual local site reads. Results and limitations are in the [validation report](docs/FINAL_VALIDATION.md).
 
-## Prepare deployment
+## Prepare a release
 
-Set distinct HTTPS origins with `AGENTJIT_GUESTHOUSE_ORIGIN`, `AGENTJIT_TOURS_ORIGIN`, and `AGENTJIT_PIZZA_ORIGIN`, then run `npm run deploy:prepare` and `npm run deploy:verify`. These commands prepare and verify local artifacts. See the [deployment guide](docs/DEPLOYMENT.md) for hosting requirements and remaining checks.
+The release build produces three independent static sites and a Firebase Hosting configuration. Guesthouse serves the dashboard at `/dashboard/`. Tours and Pizza run at their own origin roots. The repository can remain private. The following PowerShell commands use sample names for an offline rehearsal.
+
+```powershell
+$env:AGENTJIT_GUESTHOUSE_ORIGIN = "https://agentjit-guesthouse.web.app"
+$env:AGENTJIT_TOURS_ORIGIN = "https://agentjit-tours.web.app"
+$env:AGENTJIT_PIZZA_ORIGIN = "https://agentjit-pizza.web.app"
+npm run deploy:prepare
+npm run deploy:verify
+```
+
+Use a separate shell for local demo and conformance commands. The [deployment runbook](docs/DEPLOYMENT.md) covers final site IDs, owner approval, deployment, verification and rollback. Local verification intercepts HTTPS requests. It cannot certify DNS, TLS or the hosting CDN.
+
+The [120-case comparison](benchmarks/results/comparison-120-2026-12-30.json) measures deterministic fixtures. Forty runtime cases completed and sixty correctly stopped. The [validation report](docs/FINAL_VALIDATION.md) explains how safe rejections count toward correctness. **No live LLM performance, cost or savings claim is established.**
 
 The demos and runtime come from the [pinned official starter](https://github.com/cognizant-ai-labs/agentic-web/tree/7d00d2bb923befe3646601a513a8fcd0c816bb74). Their upstream licenses apply.

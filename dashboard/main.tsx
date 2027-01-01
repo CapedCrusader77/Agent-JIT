@@ -1,23 +1,6 @@
 import { Activity, lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  LayoutDashboard,
-  Route,
-  Workflow,
-  SquareTerminal,
-  FlaskConical,
-  Library,
-  PanelLeft,
-  ChevronRight,
-  X,
-  BookOpen,
-  Bot,
-  HardDrive,
-  ExternalLink,
-  Box,
-  Check,
-  ArrowUpRight,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { importTrace, tours, guesthouse, pizza } from "../packages/trace-recorder";
 import type { Grant } from "../packages/schema-compiler/report";
 import type { RunReport } from "../packages/runtime/session";
@@ -28,30 +11,45 @@ import {
   library,
   type Entry,
   type Host,
+  type LibraryData,
   type Recording,
   type Saved,
 } from "./model";
-import { Overview } from "./overview";
-import { Inspector, Library as Programs, Runner } from "./tools";
+import { Overview, RunReview } from "./overview";
+import { Runner } from "./tools";
+import { Inspector } from "./inspector";
 import "./style.css";
 const Studio = lazy(() => import("./studio"));
 const Lab = lazy(() => import("./lab"));
+const Programs = lazy(() => import("./library"));
 const views = [
-  ["dashboard", "Dashboard", LayoutDashboard],
-  ["traces", "Trace inspector", Route],
-  ["studio", "Compiler studio", Workflow],
-  ["runner", "Workflow runner", SquareTerminal],
-  ["lab", "Benchmark lab", FlaskConical],
-  ["library", "Workflow library", Library],
+  ["dashboard", "Dashboard", "Dashboard"],
+  ["traces", "Trace inspector", "Trace"],
+  ["studio", "Compiler studio", "Studio"],
+  ["runner", "Workflow runner", "Runner"],
+  ["lab", "Benchmark lab", "Lab"],
+  ["library", "Workflow library", "Library"],
 ] as const;
+const themeKey = "agentjit-theme";
+function initialTheme(): "light" | "dark" {
+  try {
+    const stored = localStorage.getItem(themeKey);
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    /* Storage can be blocked. Follow the system setting. */
+  }
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+document.documentElement.dataset.theme = initialTheme();
 function App() {
+  const [theme, setTheme] = useState(initialTheme);
   const [route, setRoute] = useState(location.hash.slice(1));
-  const [collapsed, collapse] = useState(false);
-  const [mobile, menu] = useState(false);
   const [host, connect] = useState<Host>();
   const [storage, setStorage] = useState(true);
-  const [list, update] = useState<Saved[]>([]);
+  const [catalog, update] = useState<LibraryData>();
   const [chosen, choose] = useState(original);
+  const [draft, setDraft] = useState<Saved>();
+  const [reviewEntry, setReviewEntry] = useState<Entry>();
   const [runs, setRuns] = useState<Entry[]>([]);
   const [records, setRecords] = useState(recordings);
   const [notice, notify] = useState("");
@@ -67,7 +65,8 @@ function App() {
   useEffect(() => {
     setVisited((old) => (old.has(page) ? old : new Set([...old, page])));
   }, [page]);
-  const programs = [original, ...list];
+  const programs = [original, ...(catalog?.items ?? [])];
+  const runnable = draft ? [draft, ...programs] : programs;
   const add = (item: Recording) =>
     setRecords((old) =>
       [item, ...old.filter((r) => r.trace.executionId !== item.trace.executionId)].slice(0, 128),
@@ -75,9 +74,19 @@ function App() {
   const append = (entry: Entry) => setRuns((old) => [...old, entry].slice(-500));
   const go = (path: string) => {
     location.hash = path;
-    menu(false);
   };
-  const run = (item: Saved) => {
+  const switchTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try {
+      localStorage.setItem(themeKey, next);
+    } catch {
+      /* The choice lasts for this tab only. */
+    }
+  };
+  const run = (item: Saved, entry?: Entry) => {
+    setReviewEntry(entry);
     choose(item);
     go("runner");
   };
@@ -142,6 +151,7 @@ function App() {
       .then(update)
       .catch(() => setStorage(false));
     const onHash = () => {
+      if (location.hash !== "#runner") setReviewEntry(undefined);
       setRoute(location.hash.slice(1));
       window.scrollTo(0, 0);
     };
@@ -169,143 +179,103 @@ function App() {
     document.title = title + " · AgentJIT";
   }, [title]);
   return (
-    <div className={"shell " + (collapsed ? "compact " : "") + (mobile ? "mobile" : "")}>
-      {mobile && <button className="scrim" aria-label="Close menu" onClick={() => menu(false)} />}
-      <aside>
-        <div className="brand">
-          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
-            <path fill="#36e4af" d="M1 26 14 4h8L9 26zM12 31 26 7l4 7-10 17zM24 31l8-14 4 7-4 7z" />
-          </svg>
-          <b>
-            Agent<span>JIT</span>
-          </b>
-        </div>
-        <nav>
-          <div className="eyebrow">Workspace</div>
-          {views.map(([id, label, Icon]) => (
-            <button
-              key={id}
-              title={label}
-              aria-label={label}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => go(id)}
-            >
-              <Icon />
-              <span>{label}</span>
+    <>
+      <header>
+        <a className="brand" href="#dashboard" aria-label="AgentJIT home">
+          AgentJIT
+        </a>
+        <nav aria-label="Workspace">
+          {views.map(([id, label, short]) => (
+            <button key={id} aria-label={label} aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
+              <span className="full-label">{label}</span>
+              <span className="short-label">{short}</span>
             </button>
           ))}
         </nav>
-        <div className="bottom">
-          <button onClick={() => docs.current?.showModal()} title="Quick guide">
-            <BookOpen />
-            <span>Quick guide</span>
-            <ArrowUpRight />
-          </button>
-          <a href="/" target="_blank" rel="noreferrer" title="Guesthouse">
-            <ExternalLink />
-            <span>Guesthouse</span>
-            <ArrowUpRight />
-          </a>
-          <div className="device">
-            <div className="tile">
-              <HardDrive />
-            </div>
-            <div>
-              Local workspace<small>{storage ? "Browser storage" : "Storage unavailable"}</small>
-            </div>
-          </div>
-        </div>
-      </aside>
-      <div className="body">
-        <header>
-          <button
-            className="icon"
-            aria-label="Toggle navigation"
-            onClick={() => (window.innerWidth <= 850 ? menu(!mobile) : collapse(!collapsed))}
-          >
-            <PanelLeft />
-          </button>
-          <div className="crumb">
-            Workspace <ChevronRight size={14} />
-          </div>
-          <b>{title}</b>
-          <div className="spacer" />
-          <span className={"online " + (!host ? "offline" : "")}>
-            <i />
-            {host ? "Runtime connected" : "Runtime offline"}
-          </span>
+        <span className={"runtime" + (host ? "" : " offline")} title={host ? "Guesthouse runtime connected" : "Guesthouse unavailable"}>
+          {host ? "Runtime connected" : "Runtime offline"}
+        </span>
+        <div className="links">
           <button onClick={open} disabled={!host}>
-            <Bot />
             Agent console
           </button>
-          <button onClick={() => toursDialog.current?.showModal()}>
-            <Bot /> Tours console
-          </button>
-        </header>
-        <main>
-          {!storage && <div className="error">Browser storage unavailable. Saving programs is disabled.</div>}
-          {notice && (
-            <div className="row between pad notice" role="status">
-              {notice}
-              <button className="icon" aria-label="Dismiss" onClick={() => notify("")}>
-                <X />
-              </button>
-            </div>
+          <button onClick={() => toursDialog.current?.showModal()}>Tours console</button>
+          <a href="/" target="_blank" rel="noreferrer">
+            Guesthouse
+          </a>
+          <button onClick={() => docs.current?.showModal()}>Guide</button>
+          <button onClick={switchTheme}>{theme === "dark" ? "Light theme" : "Dark theme"}</button>
+        </div>
+      </header>
+      <main data-page={page}>
+        {!storage && <div className="error">Browser storage unavailable. Close older dashboard tabs and reload to save workflows and favorites.</div>}
+        {notice && (
+          <div className="row between notice" role="status">
+            {notice}
+            <button className="icon" aria-label="Dismiss" onClick={() => notify("")}>
+              <X />
+            </button>
+          </div>
+        )}
+        <RunReview.Provider value={{ workflows: runnable, review: run }}>
+        <Suspense fallback={<p role="status">Loading {title}…</p>}>
+          {page === "dashboard" && (
+            <Overview rows={[...reference, ...runs]} count={programs.length} go={go} />
           )}
-          <Suspense fallback={<p role="status">Loading {title}…</p>}>
-            {page === "dashboard" && (
-              <Overview rows={[...reference, ...runs]} count={programs.length} go={go} />
-            )}
-            {page === "traces" && <Inspector records={records} add={add} open={open} />}
-            {visited.has("studio") && (
-              <Activity mode={page === "studio" ? "visible" : "hidden"}>
-                <Studio
-                  key={records.map((r) => r.trace.executionId).join()}
-                  records={records}
-                  save={save}
-                  run={(workflow, sampleInput) => run({ workflow, sampleInput, id: "draft", name: "Compiled draft", at: 0 })}
-                />
-              </Activity>
-            )}
-            {page === "library" && (
-              <Programs
-                items={programs}
+          {page === "traces" && <Inspector records={records} add={add} open={open} />}
+          {visited.has("studio") && (
+            <Activity mode={page === "studio" ? "visible" : "hidden"}>
+              <Studio
+                records={records}
                 save={save}
-                run={run}
-                remove={(s) => {
-                  library("delete", s)
-                    .then(update)
-                    .catch(() => notify("Unable to delete workflow."));
-                  if (s.id === chosen.id) choose(original);
+                run={(workflow, sampleInput) => {
+                  const item = { workflow, sampleInput, id: crypto.randomUUID(), name: "Compiled draft", at: 0 };
+                  setDraft(item);
+                  run(item);
                 }}
               />
-            )}
-            {page === "runner" && (
-              <Runner
-                key={chosen.id}
-                items={chosen.id === "draft" ? [chosen, ...programs] : programs}
-                chosen={chosen}
-                choose={choose}
-                append={append}
-                host={host}
-                runSchema={runSchema}
-                review={(show) => (show ? open() : dialog.current?.close())}
-              />
-            )}
-            {visited.has("lab") && (
-              <Activity mode={page === "lab" ? "visible" : "hidden"}>
-                <Lab host={host} append={append} records={records} open={open} />
-              </Activity>
-            )}
-          </Suspense>
-        </main>
-      </div>
+            </Activity>
+          )}
+          {page === "library" && (
+            <Programs
+              items={programs}
+              favorites={catalog?.favorites}
+              loading={storage && !catalog}
+              favorite={async (item, value) => update(await library(value ? "favorite" : "unfavorite", item))}
+              save={save}
+              run={run}
+              remove={(s) => {
+                library("delete", s)
+                  .then(update)
+                  .catch(() => notify("Unable to delete workflow."));
+                if (s.id === chosen.id) choose(original);
+              }}
+            />
+          )}
+          {page === "runner" && (
+            <Runner
+              key={chosen.id}
+              items={runnable}
+              chosen={chosen}
+              initial={reviewEntry}
+              choose={item => { setReviewEntry(undefined); choose(item); }}
+              append={append}
+              host={host}
+              runSchema={runSchema}
+              review={(show) => (show ? open() : dialog.current?.close())}
+            />
+          )}
+          {visited.has("lab") && (
+            <Activity mode={page === "lab" ? "visible" : "hidden"}>
+              <Lab host={host} append={append} records={records} open={open} />
+            </Activity>
+          )}
+        </Suspense>
+        </RunReview.Provider>
+      </main>
       <dialog ref={dialog} className="console" aria-label="Guesthouse agent console">
         <div className="bar">
-          <h2>
-            <Bot />
-            Guesthouse agent
-          </h2>
+          <h2>Guesthouse agent</h2>
           <button className="icon" aria-label="Close console" onClick={() => dialog.current?.close()}>
             <X />
           </button>
@@ -340,16 +310,13 @@ function App() {
           </button>
         </div>
         <div className="pad stack">
-          <h2>
-            <Box /> Explore a real workflow
-          </h2>
           <p>
             The dashboard includes {reference.length} recorded Chrome runs on a fictional guesthouse. Choose
             This session to isolate your activity.
           </p>
           <p>
-            Compile the four scripted test recordings in Compiler studio. Save the program or run it
-            immediately. Workflow runner fetches current prices without a key.
+            Choose Guesthouse, Harbor Tours or Pizza in Compiler studio. Inspect the examples and holdout results,
+            then open the runner to request fresh reads. No provider key is needed for these examples.
           </p>
           <p>
             For live traces, configure a provider in Agent console, enable recording and ask for a search
@@ -357,8 +324,9 @@ function App() {
             studio.
           </p>
           <p>
-            Benchmark lab checks fresh results against the reservation book. A comparison requires a matching
-            non-mock agent trace. Only saved workflows persist across reloads.
+              Benchmark lab checks fresh results against the reservation book. Compare sessions or inspect failed
+              checks. Only the agent comparison requires a matching non-mock trace. Saved workflows and input
+              presets persist in this browser. Run history and benchmark sessions clear on reload.
           </p>
           <button
             onClick={() => {
@@ -366,12 +334,11 @@ function App() {
               go("studio");
             }}
           >
-            <Check />
             Open compiler studio
           </button>
         </div>
       </dialog>
-    </div>
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

@@ -1,0 +1,326 @@
+[
+  {
+    "id": "harbor-2027-01-19",
+    "status": "ok",
+    "input": {
+      "date": "2027-01-19",
+      "adults": 2
+    },
+    "consent": [],
+    "calls": [
+      {
+        "tool": "website_find_departures",
+        "args": {
+          "date": "2027-01-19",
+          "adults": 2,
+          "children": 0,
+          "under4s": 0
+        },
+        "result": {
+          "departures": [
+            {
+              "tourId": "seal-rocks",
+              "time": "10:00",
+              "placesLeft": 12,
+              "priceCents": 7900
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "11:30",
+              "placesLeft": 20,
+              "priceCents": 5100
+            },
+            {
+              "tourId": "seal-rocks",
+              "time": "14:00",
+              "placesLeft": 12,
+              "priceCents": 7900
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "15:00",
+              "placesLeft": 20,
+              "priceCents": 5100
+            }
+          ]
+        }
+      }
+    ],
+    "output": "harbor-loop"
+  },
+  {
+    "id": "harbor-2027-01-20",
+    "status": "ok",
+    "input": {
+      "date": "2027-01-20",
+      "adults": 3
+    },
+    "consent": [],
+    "calls": [
+      {
+        "tool": "website_find_departures",
+        "args": {
+          "date": "2027-01-20",
+          "adults": 3,
+          "children": 0,
+          "under4s": 0
+        },
+        "result": {
+          "departures": [
+            {
+              "tourId": "seal-rocks",
+              "time": "10:00",
+              "placesLeft": 12,
+              "priceCents": 11850
+            },
+            {
+              "tourId": "sea-wall-walk",
+              "time": "10:30",
+              "placesLeft": 16,
+              "priceCents": 4500
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "11:30",
+              "placesLeft": 20,
+              "priceCents": 7650
+            },
+            {
+              "tourId": "seal-rocks",
+              "time": "14:00",
+              "placesLeft": 12,
+              "priceCents": 11850
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "15:00",
+              "placesLeft": 20,
+              "priceCents": 7650
+            }
+          ]
+        }
+      }
+    ],
+    "output": "sea-wall-walk"
+  },
+  {
+    "id": "harbor-2027-01-15",
+    "status": "ok",
+    "input": {
+      "date": "2027-01-15",
+      "adults": 1
+    },
+    "consent": [],
+    "calls": [
+      {
+        "tool": "website_find_departures",
+        "args": {
+          "date": "2027-01-15",
+          "adults": 1,
+          "children": 0,
+          "under4s": 0
+        },
+        "result": {
+          "departures": [
+            {
+              "tourId": "seal-rocks",
+              "time": "10:00",
+              "placesLeft": 12,
+              "priceCents": 3950
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "11:30",
+              "placesLeft": 20,
+              "priceCents": 2550
+            },
+            {
+              "tourId": "seal-rocks",
+              "time": "14:00",
+              "placesLeft": 12,
+              "priceCents": 3950
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "15:00",
+              "placesLeft": 20,
+              "priceCents": 2550
+            },
+            {
+              "tourId": "twilight-sail",
+              "time": "16:00",
+              "placesLeft": 8,
+              "priceCents": 5650
+            }
+          ]
+        }
+      }
+    ],
+    "output": "harbor-loop"
+  },
+  {
+    "id": "harbor-2027-01-17",
+    "status": "ok",
+    "input": {
+      "date": "2027-01-17",
+      "adults": 4
+    },
+    "consent": [],
+    "calls": [
+      {
+        "tool": "website_find_departures",
+        "args": {
+          "date": "2027-01-17",
+          "adults": 4,
+          "children": 0,
+          "under4s": 0
+        },
+        "result": {
+          "departures": [
+            {
+              "tourId": "seal-rocks",
+              "time": "10:00",
+              "placesLeft": 12,
+              "priceCents": 15800
+            },
+            {
+              "tourId": "sea-wall-walk",
+              "time": "10:30",
+              "placesLeft": 16,
+              "priceCents": 6000
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "11:30",
+              "placesLeft": 20,
+              "priceCents": 10200
+            },
+            {
+              "tourId": "seal-rocks",
+              "time": "14:00",
+              "placesLeft": 12,
+              "priceCents": 15800
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "15:00",
+              "placesLeft": 20,
+              "priceCents": 10200
+            }
+          ]
+        }
+      }
+    ],
+    "output": "sea-wall-walk"
+  },
+  {
+    "id": "harbor-2027-01-14",
+    "status": "ok",
+    "input": {
+      "date": "2027-01-14",
+      "adults": 2
+    },
+    "consent": [],
+    "calls": [
+      {
+        "tool": "website_find_departures",
+        "args": {
+          "date": "2027-01-14",
+          "adults": 2,
+          "children": 0,
+          "under4s": 0
+        },
+        "result": {
+          "departures": [
+            {
+              "tourId": "seal-rocks",
+              "time": "10:00",
+              "placesLeft": 12,
+              "priceCents": 7900
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "11:30",
+              "placesLeft": 20,
+              "priceCents": 5100
+            },
+            {
+              "tourId": "seal-rocks",
+              "time": "14:00",
+              "placesLeft": 12,
+              "priceCents": 7900
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "15:00",
+              "placesLeft": 20,
+              "priceCents": 5100
+            }
+          ]
+        }
+      }
+    ],
+    "output": "harbor-loop"
+  },
+  {
+    "id": "harbor-2027-01-16",
+    "status": "ok",
+    "input": {
+      "date": "2027-01-16",
+      "adults": 3
+    },
+    "consent": [],
+    "calls": [
+      {
+        "tool": "website_find_departures",
+        "args": {
+          "date": "2027-01-16",
+          "adults": 3,
+          "children": 0,
+          "under4s": 0
+        },
+        "result": {
+          "departures": [
+            {
+              "tourId": "seal-rocks",
+              "time": "10:00",
+              "placesLeft": 12,
+              "priceCents": 11850
+            },
+            {
+              "tourId": "sea-wall-walk",
+              "time": "10:30",
+              "placesLeft": 16,
+              "priceCents": 4500
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "11:30",
+              "placesLeft": 20,
+              "priceCents": 7650
+            },
+            {
+              "tourId": "seal-rocks",
+              "time": "14:00",
+              "placesLeft": 12,
+              "priceCents": 11850
+            },
+            {
+              "tourId": "harbor-loop",
+              "time": "15:00",
+              "placesLeft": 20,
+              "priceCents": 7650
+            },
+            {
+              "tourId": "twilight-sail",
+              "time": "16:00",
+              "placesLeft": 8,
+              "priceCents": 16950
+            }
+          ]
+        }
+      }
+    ],
+    "output": "sea-wall-walk"
+  }
+]

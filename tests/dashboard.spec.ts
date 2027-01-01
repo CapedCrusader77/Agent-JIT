@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { guesthouse } from "../packages/trace-recorder/schema";
+import { readFile } from "node:fs/promises";
+import snapshot from "../dashboard/data/snapshot.json" with { type: "json" };
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -10,7 +12,6 @@ async function open(page: Page) {
   return errors;
 }
 async function nav(page: Page, label: string) {
-  if (!(await page.locator("nav").isVisible())) await page.getByLabel("Toggle navigation").click();
   await page.locator("nav").getByRole("button", { name: label }).click();
   await expect(page.getByRole("heading", { name: label, exact: true })).toBeVisible();
 }
@@ -62,6 +63,65 @@ test("inspect, compile, save and run a program with guesthouse reads", async ({ 
   expect(errors).toEqual([]);
 });
 
+test("dashboard drills into real timings, filters and exports matching history", async ({ page }) => {
+  const errors = await open(page);
+  await page.getByRole("button", { name: "Line chart" }).click();
+  await expect(page.locator(".recharts-area-curve")).toBeVisible();
+  await page.getByRole("button", { name: "Bar chart" }).click();
+  await page.locator(".recharts-bar-rectangle path").first().click();
+  const dialog = page.getByRole("dialog", { name: "Execution details" });
+  await expect(dialog).toContainText("Task input");
+  await expect(dialog.locator(".execution-id")).toHaveText(snapshot.rows[0]!.report.executionId);
+  await expect(dialog.getByRole("heading", { name: "Workflow output" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "View all" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator(".pager")).toContainText("11–20");
+  await page.getByLabel("Filter by outcome").selectOption("guarded");
+  const table = page.locator(".history tbody");
+  await expect(table.locator("tr")).toHaveCount(4);
+  const id = await table.locator("code").first().innerText();
+  await page.getByLabel("Search executions").fill(id);
+  await expect(table.locator("tr")).toHaveCount(1);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export results" }).click();
+  const rows = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  expect(rows).toHaveLength(1);
+  expect(rows[0].report.executionId.slice(0, 8)).toBe(id);
+  expect(rows[0].report.guard).toBe("EMPTY");
+  await page.getByLabel("Search executions").fill("nonexistent");
+  await expect(page.getByRole("button", { name: "Export results" })).toBeDisabled();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(table.locator("tr")).toHaveCount(10);
+  await page.getByLabel("Execution source").selectOption("This session");
+  await expect(page.getByText("No timings available yet.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("phone navigation reaches every section and keeps the chosen theme", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ colorScheme: "light" });
+  const errors = await open(page);
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  for (const label of [
+    "Trace inspector",
+    "Compiler studio",
+    "Workflow runner",
+    "Workflow library",
+    "Benchmark lab",
+    "Dashboard",
+  ]) {
+    const tab = page.locator("nav").getByRole("button", { name: label });
+    await expect(tab).toBeInViewport({ ratio: 0.99 });
+    await nav(page, label);
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), label).toBeLessThanOrEqual(360);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("benchmark validates new results and renders on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await open(page);
@@ -70,7 +130,12 @@ test("benchmark validates new results and renders on a phone", async ({ page }) 
   await page.getByLabel("Sample size").selectOption("12");
   await page.getByRole("button", { name: "Run benchmark" }).click();
   await expect(page.getByText("12/12 checks passed")).toBeVisible();
-  await expect(page.locator("article").filter({ has: page.getByRole("heading", { name: "Measured executions" }) }).locator("tbody tr")).toHaveCount(12);
+  await expect(
+    page
+      .locator("article")
+      .filter({ has: page.getByRole("heading", { name: "Measured executions" }) })
+      .locator("tbody tr"),
+  ).toHaveCount(12);
   await expect(page.getByText("No matching model trace.", { exact: false })).toBeVisible();
   await nav(page, "Dashboard");
   await nav(page, "Benchmark lab");

@@ -13,6 +13,7 @@ export type StoredWorkflow = Workflow | Program;
 export type Saved = { name: string; workflow: StoredWorkflow; id: string; at: number; sampleInput?: unknown };
 export type Recording = { trace: Trace; input?: unknown; output?: unknown; source: string };
 export type Entry = {
+  workflowId: string;
   at: number;
   name: string;
   report: RunReport;
@@ -32,10 +33,11 @@ export const original: Saved = {
 };
 export const reference = snapshot.rows.map((row) => ({
   ...row,
+  workflowId: original.id,
   name: original.name,
   source: "Reference",
 })) as Entry[];
-export const sourceLabel = "Chrome " + snapshot.browser.split(".")[0] + " · " + snapshot.today;
+export const sourceLabel = "Chrome " + snapshot.browser.split(".")[0] + " on " + snapshot.today;
 export const recordings: Recording[] = [...captures.training, ...captures.heldOut].map((item) => ({
   input: item.input,
   trace: traceSchema.parse(localFixture(item.trace)),
@@ -45,11 +47,13 @@ export const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 export const fmt = (n: number) => n.toFixed(1);
 export const clock = (t: number) => new Date(t).toLocaleTimeString("en-GB");
 export const today = () => new Date().toISOString().slice(0, 10);
+export const outcome = (r: Entry) =>
+  r.report.status === "completed" ? "completed" : r.report.guard ? "guarded" : "other";
 export function stats(rows: Entry[]) {
   const sorted = rows.map((r) => r.report.durationMs).sort((a, b) => a - b);
   const n = rows.length;
-  const completed = rows.filter((r) => r.report.status === "completed").length;
-  const guarded = rows.filter((r) => r.report.guard && r.report.status !== "completed").length;
+  const completed = rows.filter((r) => outcome(r) === "completed").length;
+  const guarded = rows.filter((r) => outcome(r) === "guarded").length;
   const median = n ? (sorted[Math.floor(n / 2)]! + sorted[Math.floor((n - 1) / 2)]!) / 2 : 0;
   return {
     n,
@@ -123,20 +127,46 @@ export function importProgram(text: string): StoredWorkflow {
   if (text.length > 512 * 1024) throw new Error("Workflow too large");
   return z.union([workflowSchema, programSchema]).parse(JSON.parse(text));
 }
-export async function library(mode: "get" | "put" | "delete", item?: Saved) {
-  const db = await new Promise<IDBDatabase>((ok, fail) => {
-    const req = indexedDB.open("agentjit-console", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("programs", { keyPath: "id" });
-    req.onsuccess = () => ok(req.result);
+export function openLibrary() {
+  return new Promise<IDBDatabase>((ok, fail) => {
+    const req = indexedDB.open("agentjit-console", 3);
+    let blocked = false;
+    req.onupgradeneeded = (e) => {
+      if (e.oldVersion < 1) req.result.createObjectStore("programs", { keyPath: "id" });
+      if (e.oldVersion < 2) req.result.createObjectStore("presets");
+      if (e.oldVersion < 3) req.result.createObjectStore("favorites");
+    };
+    req.onblocked = () => {
+      blocked = true;
+      fail(new Error("Close older dashboard tabs and reload."));
+    };
+    req.onsuccess = () => {
+      if (blocked) return req.result.close();
+      req.result.onversionchange = () => req.result.close();
+      ok(req.result);
+    };
     req.onerror = () => fail(req.error);
   });
+}
+export type LibraryData = { items: Saved[]; favorites: Set<string> };
+export async function library(mode: "get" | "put" | "delete" | "favorite" | "unfavorite", item?: Saved) {
+  const db = await openLibrary();
   try {
-    return await new Promise<Saved[]>((ok, fail) => {
-      const tx = db.transaction("programs", "readwrite");
+    return await new Promise<LibraryData>((ok, fail) => {
+      const stores = ["programs", "favorites"];
+      if (mode === "delete") stores.push("presets");
+      const tx = db.transaction(stores, "readwrite");
       const store = tx.objectStore("programs");
+      const stars = tx.objectStore("favorites");
       if (mode === "put") store.put(storedSchema.parse({ ...item, storageVersion: 2 }));
-      if (mode === "delete" && item) store.delete(item.id);
+      if (mode === "delete" && item) {
+        store.delete(item.id);
+        tx.objectStore("presets").delete(item.id);
+        stars.delete(item.id);
+      }
+      if (mode === "unfavorite" && item) stars.delete(item.id);
       const req = store.getAll();
+      const favorites = new Set<string>();
       let items: Saved[] = [];
       req.onsuccess = () => {
         for (const raw of req.result) {
@@ -146,8 +176,17 @@ export async function library(mode: "get" | "put" | "delete", item?: Saved) {
             if (raw.storageVersion === undefined) store.put({ ...parsed, storageVersion: 2 });
           } catch { /* Preserve invalid records for recovery. */ }
         }
+        // Never restore a deleted workflow from a stale tab by starring it.
+        if (mode === "favorite" && item) {
+          if (item.id !== original.id && !items.some(s => s.id === item.id)) return tx.abort();
+          stars.put(true, item.id);
+        }
+        const keys = stars.getAllKeys();
+        keys.onsuccess = () => {
+          for (const key of keys.result) if (typeof key === "string") favorites.add(key);
+        };
       };
-      tx.oncomplete = () => ok(items.sort((a, b) => b.at - a.at));
+      tx.oncomplete = () => ok({ items: items.sort((a, b) => b.at - a.at), favorites });
       tx.onabort = () => fail(tx.error);
     });
   } finally {
