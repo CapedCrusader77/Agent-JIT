@@ -18,15 +18,18 @@ Install [Ollama](https://docs.ollama.com/quickstart) and pull a local model with
 
 ```powershell
 $env:OLLAMA_NO_CLOUD = "1"
+$env:OLLAMA_CONTEXT_LENGTH = "8192"
 ollama serve
 ```
 
-The V3 local mode accepts only `http://127.0.0.1:11434/v1` and rejects model names containing `cloud`. Before each inference request it also requires `GET /api/status` to report `cloud.disabled: true`. Use an Ollama version that supports this endpoint. The controller connects directly to loopback without using environment proxies. If the status endpoint is unavailable or cloud is enabled, inference is refused.
+The V3 local mode accepts only `http://127.0.0.1:11434/v1` and rejects model names containing `cloud`. Before each inference request it also requires `GET /api/status` to report `cloud.disabled: true`. Use an Ollama version that supports this endpoint. The controller connects directly to loopback without using environment proxies. If the status endpoint is unavailable or cloud is enabled, inference is refused. The agent sends tool definitions and conversation history, so allocate at least 8192 context tokens and increase the setting if the model reports a context overflow. Larger contexts require additional memory. The isolated evaluation page extends its top-level turn deadline for Ollama to accommodate multiple requests, with a 30-minute ceiling. Closing or aborting the browser turn cancels outstanding requests.
 
 ```powershell
 $env:AGENTJIT_PROVIDER_MODE = "ollama"
 $env:AGENTJIT_MODEL = "qwen3:4b-instruct"
 $env:AGENTJIT_LIVE_LIMIT = "10"
+# Optional, for slower CPU inference. Default 600 seconds, maximum 1800.
+$env:AGENTJIT_OLLAMA_TIMEOUT_SECONDS = "600"
 Remove-Item Env:AGENTJIT_PROVIDER_URL -ErrorAction SilentlyContinue
 npm run evaluate:live:v3
 # Explicitly start local inference after reviewing the preview.
@@ -65,7 +68,7 @@ Remove-Item Env:AGENTJIT_PROVIDER_KEY
 Remove-Variable secret
 ```
 
-Execution requires a key, positive prices and a positive budget. The Node controller checks the request limit and reserves a conservative byte-based input estimate plus 512 output tokens before each request. It reconciles higher provider-reported usage and stops on an overage. A single provider response may exceed the estimate, and provider billing may differ. Set a provider-side spending limit as well. Requests time out after 60 seconds, redirects are rejected, and the harness does not retry. Ctrl+C stops further requests and preserves the last completed report.
+HTTPS execution requires a key, positive prices and a positive budget. The Node controller checks the request limit and reserves a conservative byte-based input estimate plus 512 output tokens before each request. It reconciles higher provider-reported usage and stops on an overage. A single provider response may exceed the estimate, and provider billing may differ. Set a provider-side spending limit as well. HTTPS requests time out after 60 seconds. Ollama requests use the configurable local timeout. Redirects are rejected, and the harness does not retry. Ctrl+C stops further requests and preserves the last completed report.
 
 The provider key stays in Node. The browser and local server receive a scrubbed environment. The browser talks to an intercepted local endpoint, and only the standard agent method can request a provider completion. Native writes and peer contact are denied. Use the local Chrome installation and stop other demos using the configured ports first. The harness defaults to separate loopback origins on ports 18080 and 18081. Set the two AgentJIT origin variables to change them.
 

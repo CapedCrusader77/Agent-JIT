@@ -58,18 +58,19 @@ export function providerConfig(env: NodeJS.ProcessEnv) {
   }
   const maxTasks = integer("AGENTJIT_MAX_TASKS", 4, 20);
   const maxRequests = integer("AGENTJIT_LIVE_LIMIT", 10, 200);
+  const requestTimeoutSeconds = kind === "ollama" ? integer("AGENTJIT_OLLAMA_TIMEOUT_SECONDS", 600, 1800) : 60;
   const input = Number(env.AGENTJIT_INPUT_USD_PER_MILLION);
   const output = Number(env.AGENTJIT_OUTPUT_USD_PER_MILLION);
   const pricing = kind === "ollama" ? { inputPerMillion: 0, outputPerMillion: 0 } : Number.isFinite(input) && input > 0 && Number.isFinite(output) && output > 0
     ? { inputPerMillion: input, outputPerMillion: output } : null;
   const budget = Number(env.AGENTJIT_MAX_USD);
   const maxUsd = kind === "ollama" ? 0 : Number.isFinite(budget) && budget > 0 ? budget : null;
-  return { kind: kind as "https" | "ollama", url: url.href.replace(/\/$/, ""), origin: url.origin, model, maxTasks, maxRequests, pricing, maxUsd };
+  return { kind: kind as "https" | "ollama", url: url.href.replace(/\/$/, ""), origin: url.origin, model, maxTasks, maxRequests, requestTimeoutSeconds, pricing, maxUsd };
 }
 export function preview(c: ReturnType<typeof providerConfig>) {
   return { mode: "dry_run", providerKind: c.kind, maxTasks: c.maxTasks, maxRequests: c.maxRequests, providerOrigin: c.origin, model: c.model,
     maxEstimatedUsd: cost((inputByteLimit + 256) * c.maxRequests, outputLimit * c.maxRequests, c.pricing),
-    approvedBudgetUsd: c.maxUsd, basis: "Conservative byte-based input estimate and 512 output tokens per request" };
+    approvedBudgetUsd: c.maxUsd, requestTimeoutSeconds: c.requestTimeoutSeconds, basis: "Conservative byte-based input estimate and 512 output tokens per request" };
 }
 export type Usage = { requests: number; ms: number; input: number | null; output: number | null; total: number | null; reports: number; failure?: "budget" | "provider" | "timeout" };
 export class Provider {
@@ -81,8 +82,9 @@ export class Provider {
         config.pricing?.inputPerMillion !== 0 || config.pricing?.outputPerMillion !== 0 :
         !key || !config.pricing || !config.maxUsd) throw new Error("Provider configuration is incomplete");
   }
-  async request(raw: Record<string, unknown>, usage: Usage) {
-    this.signal.throwIfAborted();
+  async request(raw: Record<string, unknown>, usage: Usage, requestSignal?: AbortSignal) {
+    const signal = requestSignal ? AbortSignal.any([this.signal, requestSignal]) : this.signal;
+    signal.throwIfAborted();
     const { max_completion_tokens: _ignored, ...parameters } = raw;
     const body = JSON.stringify({ ...parameters, model: this.config.model, stream: false, max_tokens: outputLimit });
     const bytes = Buffer.byteLength(body);
@@ -93,16 +95,16 @@ export class Provider {
     if (this.config.kind === "ollama") {
       try {
         const status = await fetcher(this.config.origin + "/api/status", {
-          redirect: "error", signal: AbortSignal.any([this.signal, AbortSignal.timeout(5000)]),
+          redirect: "error", signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
         });
         if (!status.ok || (await status.json() as { cloud?: { disabled?: boolean } }).cloud?.disabled !== true)
           throw new Error("Cloud must be disabled");
       } catch {
-        usage.failure = this.signal.aborted ? "timeout" : "provider";
+        usage.failure = signal.aborted ? "timeout" : "provider";
         throw new Error(usage.failure);
       }
     }
-    this.signal.throwIfAborted();
+    signal.throwIfAborted();
     // Status verification yields to other requests. Recheck the shared limit
     // immediately before reserving and starting inference.
     if (this.requests >= this.config.maxRequests || this.reserved + estimate > this.config.maxUsd!) {
@@ -111,9 +113,10 @@ export class Provider {
     this.reserved += estimate;
     this.requests++; usage.requests++;
     const start = performance.now();
+    const timeout = AbortSignal.timeout(this.config.requestTimeoutSeconds * 1000);
     try {
       const response = await fetcher(this.config.url + "/chat/completions", {
-        method: "POST", redirect: "error", signal: AbortSignal.any([this.signal, AbortSignal.timeout(60000)]),
+        method: "POST", redirect: "error", signal: AbortSignal.any([signal, timeout]),
         headers: { "Content-Type": "application/json", ...(this.config.kind === "https" ? { Authorization: "Bearer " + this.key } : {}) }, body,
       });
       if (!response.ok) throw new Error("provider");
@@ -137,7 +140,7 @@ export class Provider {
         finish_reason: data.choices[0].finish_reason }], usage: data.usage };
     } catch {
       if (usage.failure === "budget") throw new Error("budget");
-      usage.failure = this.signal.aborted ? "timeout" : "provider";
+      usage.failure = signal.aborted || timeout.aborted ? "timeout" : "provider";
       throw new Error(usage.failure);
     }
     finally { usage.ms += performance.now() - start; }

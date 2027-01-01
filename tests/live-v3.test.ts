@@ -4,6 +4,7 @@ import { cost, liveReportSchema, summarize, type LiveReport, type LiveRow } from
 import { tasks, training } from "../benchmarks/live-dataset";
 import { compileFamily, replay } from "../benchmarks/live-workflows";
 import { abortable } from "../benchmarks/live-runner";
+import { configureEvaluationDeadline } from "../benchmarks/live-deadline";
 
 const env = { AGENTJIT_PROVIDER_URL:"https://provider.example/v1", AGENTJIT_MODEL:"test-model",
   AGENTJIT_PROVIDER_KEY:"placeholder", AGENTJIT_INPUT_USD_PER_MILLION:"1",
@@ -20,6 +21,31 @@ function report(): LiveReport {
     overhead:[], rows:[row("standard","a",100),row("agentjit","a",0),row("agentjit","b",null)] };
 }
 describe("V3 evaluation safeguards", () => {
+  it("extends only the top evaluation composition clock within a fixed bound", () => {
+    const makeCtx = vi.fn((args: any) => args);
+    const engine = { _makeCtx: makeCtx };
+    expect(() => configureEvaluationDeadline({ engine, timeoutMs: 1800001 })).toThrow();
+    configureEvaluationDeadline({ engine, timeoutMs: 600000 });
+    const resume = vi.fn(), composition = { deadline: 0, clock: { resume } };
+    const start = Date.now();
+    engine._makeCtx({ isTop: true, composition });
+    expect(composition.deadline).toBeGreaterThanOrEqual(start + 600000);
+    expect(resume).toHaveBeenCalledTimes(1);
+    engine._makeCtx({ isTop: false, composition });
+    expect(resume).toHaveBeenCalledTimes(1);
+  });
+  it("cancels a provider request when the browser turn ends", async () => {
+    const turn = new AbortController();
+    const fetcher = vi.fn(async (_url: string, init: RequestInit) => await new Promise<Response>((_, reject) => {
+      init.signal!.addEventListener("abort", () => reject(init.signal!.reason), { once: true });
+    }));
+    const p = new Provider(providerConfig(env), "placeholder", new AbortController().signal, fetcher as typeof fetch);
+    const usage = emptyUsage();
+    const pending = p.request({}, usage, turn.signal);
+    turn.abort();
+    await expect(pending).rejects.toThrow(/^timeout$/);
+    expect(usage.failure).toBe("timeout");
+  });
   it("keeps every matched dataset category within the configured task limit", () => {
     expect(tasks).toHaveLength(20);
     expect(new Set(tasks.map(t => t.category)).size).toBe(10);
@@ -42,6 +68,9 @@ describe("V3 evaluation safeguards", () => {
   it("limits Ollama to the local endpoint and sends no credentials", async () => {
     const local = providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_LIVE_LIMIT: "1" });
     expect(preview(local)).toMatchObject({ providerKind: "ollama", maxEstimatedUsd: 0, approvedBudgetUsd: 0 });
+    expect(preview(local).requestTimeoutSeconds).toBe(600);
+    expect(providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_OLLAMA_TIMEOUT_SECONDS: "1200" }).requestTimeoutSeconds).toBe(1200);
+    expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_OLLAMA_TIMEOUT_SECONDS: "1801" })).toThrow();
     expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_PROVIDER_URL: "http://example.com/v1" })).toThrow();
     expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_MODEL: "model:cloud" })).toThrow();
     expect(() => providerConfig({ AGENTJIT_PROVIDER_URL: "http://127.0.0.1:11434/v1" })).toThrow();
