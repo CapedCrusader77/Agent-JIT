@@ -1,9 +1,42 @@
 import { cost, type LiveRow } from "./live-report";
 import { readFileSync } from "node:fs";
+import { request } from "node:http";
+import { connect } from "node:net";
 
 export const outputLimit = 512;
 export const inputByteLimit = 65536;
 export const ollamaBase = "http://127.0.0.1:11434/v1";
+
+// A direct socket avoids environment proxy settings, including Node's
+// --use-env-proxy. Only the two fixed Ollama routes are accepted.
+export const directOllamaFetch: typeof fetch = async (input, init) => {
+  const url = new URL(String(input));
+  const method = init?.method ?? "GET";
+  if (url.origin !== "http://127.0.0.1:11434" || url.search || url.hash || url.username || url.password ||
+      !((method === "GET" && url.pathname === "/api/status") ||
+        (method === "POST" && url.pathname === "/v1/chat/completions")) ||
+      (init?.body != null && typeof init.body !== "string")) throw new Error("Invalid local request");
+  return await new Promise<Response>((resolve, reject) => {
+    const req = request({ hostname: "127.0.0.1", port: 11434, path: url.pathname, method,
+      headers: Object.fromEntries(new Headers(init?.headers)), signal: init?.signal ?? undefined,
+      createConnection: () => connect({ host: "127.0.0.1", port: 11434 }) }, res => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      res.on("data", (chunk: Buffer) => {
+        size += chunk.length;
+        if (size > 4 * 1024 * 1024) { res.destroy(new Error("Local response too large")); return; }
+        chunks.push(chunk);
+      });
+      res.on("error", reject);
+      res.on("end", () => {
+        if (res.statusCode !== 200) { reject(new Error("Local request failed")); return; }
+        resolve(new Response(Uint8Array.from(Buffer.concat(chunks)), { status: res.statusCode }));
+      });
+    });
+    req.on("error", reject);
+    req.end(typeof init?.body === "string" ? init.body : undefined);
+  });
+};
 export function providerConfig(env: NodeJS.ProcessEnv) {
   const root = ".upstream/agentic-web/examples/guesthouse_agentified/";
   const manifest = JSON.parse(readFileSync(root+"agent-manifest.json","utf8"));
@@ -43,23 +76,43 @@ export class Provider {
   private reserved = 0;
   requests = 0;
   constructor(readonly config: ReturnType<typeof providerConfig>, private key: string,
-    private signal: AbortSignal, private fetcher: typeof fetch = fetch) {
+    private signal: AbortSignal, private fetcher?: typeof fetch) {
     if (config.kind === "ollama" ? config.url !== ollamaBase || config.maxUsd !== 0 ||
         config.pricing?.inputPerMillion !== 0 || config.pricing?.outputPerMillion !== 0 :
         !key || !config.pricing || !config.maxUsd) throw new Error("Provider configuration is incomplete");
   }
   async request(raw: Record<string, unknown>, usage: Usage) {
     this.signal.throwIfAborted();
-    const body = JSON.stringify({ ...raw, model: this.config.model, stream: false, max_tokens: outputLimit });
+    const { max_completion_tokens: _ignored, ...parameters } = raw;
+    const body = JSON.stringify({ ...parameters, model: this.config.model, stream: false, max_tokens: outputLimit });
     const bytes = Buffer.byteLength(body);
     const estimate = cost(bytes + 256, outputLimit, this.config.pricing)!;
     if (bytes > inputByteLimit || this.requests >= this.config.maxRequests ||
         this.reserved + estimate > this.config.maxUsd!) { usage.failure = "budget"; throw new Error("budget"); }
+    const fetcher = this.fetcher ?? (this.config.kind === "ollama" ? directOllamaFetch : fetch);
+    if (this.config.kind === "ollama") {
+      try {
+        const status = await fetcher(this.config.origin + "/api/status", {
+          redirect: "error", signal: AbortSignal.any([this.signal, AbortSignal.timeout(5000)]),
+        });
+        if (!status.ok || (await status.json() as { cloud?: { disabled?: boolean } }).cloud?.disabled !== true)
+          throw new Error("Cloud must be disabled");
+      } catch {
+        usage.failure = this.signal.aborted ? "timeout" : "provider";
+        throw new Error(usage.failure);
+      }
+    }
+    this.signal.throwIfAborted();
+    // Status verification yields to other requests. Recheck the shared limit
+    // immediately before reserving and starting inference.
+    if (this.requests >= this.config.maxRequests || this.reserved + estimate > this.config.maxUsd!) {
+      usage.failure = "budget"; throw new Error("budget");
+    }
     this.reserved += estimate;
     this.requests++; usage.requests++;
     const start = performance.now();
     try {
-      const response = await this.fetcher(this.config.url + "/chat/completions", {
+      const response = await fetcher(this.config.url + "/chat/completions", {
         method: "POST", redirect: "error", signal: AbortSignal.any([this.signal, AbortSignal.timeout(60000)]),
         headers: { "Content-Type": "application/json", ...(this.config.kind === "https" ? { Authorization: "Bearer " + this.key } : {}) }, body,
       });

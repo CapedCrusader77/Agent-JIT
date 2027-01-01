@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Provider, emptyUsage, preview, providerConfig } from "../benchmarks/live-provider";
+import { Provider, directOllamaFetch, emptyUsage, preview, providerConfig } from "../benchmarks/live-provider";
 import { cost, liveReportSchema, summarize, type LiveReport, type LiveRow } from "../benchmarks/live-report";
 import { tasks, training } from "../benchmarks/live-dataset";
 import { compileFamily, replay } from "../benchmarks/live-workflows";
@@ -45,7 +45,8 @@ describe("V3 evaluation safeguards", () => {
     expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_PROVIDER_URL: "http://example.com/v1" })).toThrow();
     expect(() => providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_MODEL: "model:cloud" })).toThrow();
     expect(() => providerConfig({ AGENTJIT_PROVIDER_URL: "http://127.0.0.1:11434/v1" })).toThrow();
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }],
+    const fetcher = vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith("/api/status") ?
+      { cloud: { disabled: true } } : { choices: [{ message: { content: "ok" } }],
       usage: { prompt_tokens: 5, completion_tokens: 2, total_tokens: 7 } })));
     const provider = new Provider(local, "", new AbortController().signal, fetcher as typeof fetch);
     const usage = emptyUsage();
@@ -55,6 +56,41 @@ describe("V3 evaluation safeguards", () => {
     }));
     await expect(provider.request({}, usage)).rejects.toThrow("budget");
     expect(usage.total).toBe(7);
+  });
+  it("refuses local inference unless the daemon reports cloud disabled", async () => {
+    const local = providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama" });
+    for (const status of [{ cloud: { disabled: false } }, {}, { cloud: { disabled: "true" } }]) {
+      const fetcher = vi.fn(async () => new Response(JSON.stringify(status)));
+      const p = new Provider(local, "", new AbortController().signal, fetcher as typeof fetch);
+      const usage = emptyUsage();
+      await expect(p.request({}, usage)).rejects.toThrow(/^provider$/);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(usage.requests).toBe(0);
+    }
+    await expect(directOllamaFetch("http://example.com/api/status")).rejects.toThrow();
+    await expect(directOllamaFetch("http://127.0.0.1:11434/api/create")).rejects.toThrow();
+  });
+  it("enforces the output limit even if the input supplies a competing limit", async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] })));
+    const p = new Provider(providerConfig(env), "placeholder", new AbortController().signal, fetcher as typeof fetch);
+    await p.request({ max_completion_tokens: 99999, max_tokens: 99999 }, emptyUsage());
+    const body = JSON.parse(String((fetcher.mock.calls as unknown[][])[0]?.[1] &&
+      ((fetcher.mock.calls as unknown[][])[0]![1] as RequestInit).body));
+    expect(body.max_tokens).toBe(512);
+    expect(body.max_completion_tokens).toBeUndefined();
+  });
+  it("enforces the request cap across concurrent Ollama status checks", async () => {
+    const fetcher = vi.fn(async (url: string) => {
+      await Promise.resolve();
+      return new Response(JSON.stringify(url.endsWith("/api/status") ?
+        { cloud: { disabled: true } } : { choices: [{ message: { content: "ok" } }] }));
+    });
+    const p = new Provider(providerConfig({ AGENTJIT_PROVIDER_MODE: "ollama", AGENTJIT_LIVE_LIMIT: "1" }),
+      "", new AbortController().signal, fetcher as typeof fetch);
+    const results = await Promise.allSettled([p.request({}, emptyUsage()), p.request({}, emptyUsage())]);
+    expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter(r => r.status === "rejected")).toHaveLength(1);
+    expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/chat/completions"))).toHaveLength(1);
   });
   it("accepts only the designated loopback origin for Ollama reports", () => {
     const r = { ...report(), source: "live", providerKind: "ollama", providerOrigin: "http://127.0.0.1:11434",

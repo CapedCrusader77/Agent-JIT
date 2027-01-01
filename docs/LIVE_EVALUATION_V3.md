@@ -14,7 +14,14 @@ This command makes no provider requests and requires no credentials. It prints t
 
 ### Local Ollama
 
-Install [Ollama](https://docs.ollama.com/quickstart) and pull a local model with tool support. For example, `ollama pull qwen3:4b-instruct`. Start Ollama with cloud features disabled using `OLLAMA_NO_CLOUD=1` if running a separate server. The V3 local mode accepts only `http://127.0.0.1:11434/v1` and rejects model names containing `cloud`.
+Install [Ollama](https://docs.ollama.com/quickstart) and pull a local model with tool support. For example, `ollama pull qwen3:4b-instruct`. Quit any existing Ollama server, then start a new server with cloud features disabled. In a separate PowerShell window, run the following commands.
+
+```powershell
+$env:OLLAMA_NO_CLOUD = "1"
+ollama serve
+```
+
+The V3 local mode accepts only `http://127.0.0.1:11434/v1` and rejects model names containing `cloud`. Before each inference request it also requires `GET /api/status` to report `cloud.disabled: true`. Use an Ollama version that supports this endpoint. The controller connects directly to loopback without using environment proxies. If the status endpoint is unavailable or cloud is enabled, inference is refused.
 
 ```powershell
 $env:AGENTJIT_PROVIDER_MODE = "ollama"
