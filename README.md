@@ -23,7 +23,7 @@ npm ci
 npm run demo
 ```
 
-Open the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://127.0.0.1:8080/), [Tours](http://localhost:8081/) and [Pizza](http://localhost:8083/) sites use separate origins by default. Keep the configured hostnames and ports consistent when building and serving.
+Open the [front page](http://127.0.0.1:8080/), which introduces AgentJIT above the demo guesthouse, or go straight to the [dashboard](http://127.0.0.1:8080/dashboard/). The [Guesthouse](http://127.0.0.1:8080/#welcome), [Tours](http://localhost:8081/) and [Pizza](http://localhost:8083/) sites use separate origins by default. Keep the configured hostnames and ports consistent when building and serving.
 
 ## Use the application
 
@@ -74,6 +74,8 @@ npm run deploy:prepare
 npm run deploy:check-vercel
 npm run deploy:verify
 ```
+
+Vercel can also build the three sites straight from this repository. See [Deploy from GitHub](docs/DEPLOYMENT.md#deploy-from-github).
 
 Use a separate shell for local demo and conformance commands. The [deployment runbook](docs/DEPLOYMENT.md) covers final site IDs, owner approval, deployment, verification and rollback. Local verification intercepts HTTPS requests. It cannot certify DNS, TLS or the hosting CDN.
 

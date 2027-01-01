@@ -191,7 +191,7 @@ function App() {
   return (
     <>
       <header>
-        <a className="brand" href="#dashboard" aria-label="AgentJIT home">
+        <a className="brand" href="/" aria-label="AgentJIT home">
           AgentJIT
         </a>
         <nav aria-label="Workspace">
@@ -210,7 +210,7 @@ function App() {
             Agent console
           </button>
           <button onClick={() => toursDialog.current?.showModal()}>Tours console</button>
-          <a href="/" target="_blank" rel="noreferrer">
+          <a href="/#welcome" target="_blank" rel="noreferrer">
             Guesthouse
           </a>
           <button onClick={() => docs.current?.showModal()}>Guide</button>

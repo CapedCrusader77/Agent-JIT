@@ -1,8 +1,9 @@
 import { cp, mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import { join, extname, sep } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readOrigins, vercelConfig } from "./hosting.mjs";
+import { readOrigins, starterCommit, vercelConfig } from "./hosting.mjs";
 import { writeNotices } from "./third-party.mjs";
+import { addFrontPage } from "./frontpage.mjs";
 
 const origins = readOrigins();
 const { guesthouse: guest, tours, pizza } = origins;
@@ -10,7 +11,7 @@ const { guesthouse: guest, tours, pizza } = origins;
 // must never become public merely because it has an allowed extension.
 const upstream = ".upstream/agentic-web";
 const git = (...args) => execFileSync("git", ["-C", upstream, ...args], {encoding:"utf8"}).trimEnd();
-if (git("rev-parse", "HEAD") !== "7d00d2bb923befe3646601a513a8fcd0c816bb74" ||
+if (git("rev-parse", "HEAD") !== starterCommit ||
     git("diff", "--name-only", "HEAD", "--", "LICENSE", "examples")) {
   throw Error("Restore the reviewed Agentic Web starter revision before packaging");
 }
@@ -63,7 +64,7 @@ async function copySite(folder, name) {
         }
       }
       if (name === "guesthouse" && rel === "index.html")
-        body = body.replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
+        body = addFrontPage(body).replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
       if (name === "tours" && rel === "index.html")
         body = body.replace("</body>", '<script type="module" src="/agentjit-tours.js"></script></body>');
       if (name === "pizza" && rel === "index.html")

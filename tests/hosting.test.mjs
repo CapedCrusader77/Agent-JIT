@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { configuredHeaders, httpsOrigin, readOrigins, vercelConfig } from "../scripts/hosting.mjs";
+import { configuredHeaders, httpsOrigin, readOrigins, vercelConfig, vercelRoutes } from "../scripts/hosting.mjs";
 
 const origins = { guesthouse: "https://house.example.com", tours: "https://tours.example.com",
   pizza: "https://pizza.example.com" };
@@ -38,5 +38,21 @@ test("each Vercel site exposes only discovery metadata to cross-origin fetches",
     for (const [peer, url] of Object.entries(origins)) if (peer !== name) expect(policy).toContain(url);
     for (const path of ["/dashboard", "/dashboard/", "/dashboard/main.js"])
       expect(headers(path).get("content-security-policy")).toBe(name === "guesthouse" ? "frame-ancestors 'none'" : null);
+  }
+});
+
+test("repository builds on Vercel send the same headers as the prepared configuration", () => {
+  for (const name of Object.keys(origins)) {
+    const config = vercelConfig(name, origins, { networks: [{hocon: "./example.network.json"}] });
+    const routes = vercelRoutes(config);
+    for (const path of ["/", "/index.html", "/dashboard", "/dashboard/", "/dashboard/main.js", "/links.json",
+      "/linksXjson", "/.well-known/nsdeploy.json", "/example.network.json", "/runtime/sandbox-worker.js"]) {
+      const headers = new Headers();
+      for (const route of routes) if (new RegExp(route.src).test(path)) {
+        expect(route.continue).toBe(true);
+        for (const [key, value] of Object.entries(route.headers)) headers.set(key, value);
+      }
+      expect([...headers]).toEqual([...configuredHeaders(config, path)]);
+    }
   }
 });

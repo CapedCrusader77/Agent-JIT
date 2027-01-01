@@ -2,11 +2,9 @@
 
 ## Hosting decision
 
-Use **Vercel** with three separate projects, one for each site. Each project gets its own HTTPS origin. The sites are static files. They need no build step, server functions, database or environment variables on Vercel. Everything is built and checked on your machine, then uploaded with the Vercel CLI.
+Use **Vercel** with three separate projects, one for each site. Each project gets its own HTTPS origin. The sites are static files. They need no build step, server functions, database or environment variables on Vercel. Deploy either [from GitHub](#deploy-from-github) or by [uploading with the Vercel CLI](#authorized-publication-only). Both publish the same files and header rules.
 
 Three independent origins are essential. One Vercel project with three subpaths does not provide the required isolation.
-
-Prefer the CLI to Vercel's Git integration for this repository. The build needs the pinned starter in `.upstream`, which is not committed. On the Hobby plan Vercel also [blocks deployments from a private repository](https://vercel.com/docs/git) when the commit author is not the owner of the Vercel account, and this repository has several contributors.
 
 | Project and directory | Example URL, availability unknown | Required integration |
 | --- | --- | --- |
@@ -27,9 +25,28 @@ The sample names are for local rehearsal only. No availability check or registra
 
 The GitHub Pages workflow publishes a browser playground from `dist/public-demo`. It runs the actual schema compiler against reviewed synthetic examples and fresh local fixture data. Visitors can inspect the inferred program, grant or decline each read, and test ties or empty inventory. It makes no model requests and does not connect to the native demonstration sites. The full native integration requires the three origins described below.
 
-Build it locally with `npm run build:public-demo`. Serve `dist/public-demo` from any static HTTP server. To publish, enable GitHub Actions as the Pages source and run the `Publish compiler playground` workflow from `main`. GitHub Pages needs a public repository or a paid plan. The same folder also works as a separate Vercel project: `vercel deploy dist/public-demo --project <name> --prod`. The workflow is manual so forks can choose when to publish. Pages publishes the generated browser assets and training fixtures.
+Build it locally with `npm run build:public-demo`. Serve `dist/public-demo` from any static HTTP server. To publish, enable GitHub Actions as the Pages source and run the `Publish compiler playground` workflow from `main`. GitHub Pages needs a public repository or a paid plan. The same folder also works as a separate Vercel project: `vercel deploy --cwd dist/public-demo --project <name> --prod`. The workflow is manual so forks can choose when to publish. Pages publishes the generated browser assets and training fixtures.
 
 The local demo continues to use configurable loopback origins. Set `AGENTJIT_GUESTHOUSE_ORIGIN`, `AGENTJIT_TOURS_ORIGIN` and `AGENTJIT_PIZZA_ORIGIN` before both the build and local server when changing them. The local server accepts HTTP on its designated loopback hosts.
+
+## Deploy from GitHub
+
+Three Vercel projects import this same repository. `vercel.json` at the root runs `scripts/vercel-build.mjs`, which fetches the pinned starter, builds all three sites and publishes the one named by `AGENTJIT_SITE`. Publishing needs the same owner approval as the [CLI route](#authorized-publication-only).
+
+1. Import the repository three times with **Add New > Project**, one project for each site. Keep the framework preset **Other**, the repository root as root directory and the default build settings.
+2. Note each project's production domain under **Settings > Domains**.
+3. In each project, add these under **Settings > Environment Variables** for all environments. The three origins are the same in every project. Only `AGENTJIT_SITE` differs.
+
+   | Variable | Value |
+   | --- | --- |
+   | `AGENTJIT_SITE` | `guesthouse`, `tours` or `pizza` |
+   | `AGENTJIT_GUESTHOUSE_ORIGIN` | `https://<guesthouse-domain>` |
+   | `AGENTJIT_TOURS_ORIGIN` | `https://<tours-domain>` |
+   | `AGENTJIT_PIZZA_ORIGIN` | `https://<pizza-domain>` |
+
+4. Redeploy each project, then run the checks under [After publication](#after-publication) from a checkout of the same commit.
+
+A push to `main` redeploys all three. A production build stops if the site's origin does not match the project's domain. Previews of other branches carry the production origins, so partner calls do not work there. On the Hobby plan Vercel [blocks deployments from a private repository](https://vercel.com/docs/git) when the commit author is not the owner of the Vercel account. Commits by other contributors then need the CLI route.
 
 ## Prepare HTTPS sites
 
@@ -93,7 +110,7 @@ Check the three origins in `dist/deployment/origins.json` against the actual pro
 
 ```powershell
 foreach ($site in "guesthouse", "tours", "pizza") {
-  vercel deploy "dist/deployment/$site" --project "agentjit-$site" --prod --yes
+  vercel deploy --cwd "dist/deployment/$site" --project "agentjit-$site" --prod --yes
   if ($LASTEXITCODE) { throw "Inspect each site before retrying" }
 }
 ```

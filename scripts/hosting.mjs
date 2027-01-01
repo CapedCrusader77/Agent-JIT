@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { isIP } from "node:net";
 
 export const names = ["guesthouse", "tours", "pizza"];
+export const starterCommit = "7d00d2bb923befe3646601a513a8fcd0c816bb74";
 export const workerPolicy = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
 
 export function httpsOrigin(value) {
@@ -67,6 +68,16 @@ export function vercelConfig(name, origins, manifest) {
         rule(path, "Content-Security-Policy", "frame-ancestors 'none'")) : []),
     ],
   };
+}
+
+// The same header rules in Vercel's Build Output API form, for the builds that
+// Vercel runs from the repository.
+export function vercelRoutes(config) {
+  return config.headers.map(({ source, headers }) => ({
+    src: "^" + (source.includes("(") ? source : source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) + "$",
+    headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
+    continue: true,
+  }));
 }
 
 // Deliberately support only the two kinds of source emitted above: an exact
