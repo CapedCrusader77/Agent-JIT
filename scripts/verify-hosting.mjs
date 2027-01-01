@@ -1,17 +1,18 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { configuredHeaders, discovery, hostingSite, httpsOrigin, names, readOrigins, workerPolicy } from "./hosting.mjs";
+import { configuredHeaders, discovery, httpsOrigin, names, readOrigins, vercelConfig, workerPolicy } from "./hosting.mjs";
 
 const folder = "dist/deployment/";
 const json = async file => JSON.parse(await readFile(folder + file, "utf8"));
 const { guest, tours, pizza } = await json("origins.json");
 export const origins = { guesthouse: guest, tours, pizza };
 export const published = process.argv.includes("--public");
-export const { hosting } = await json("firebase.json");
+export const configs = Object.fromEntries(await Promise.all(names.map(async name => [name, await json(name + "/vercel.json")])));
 const networks = { guesthouse: "tidewhistle_guesthouse", tours: "marrow_point_harbor_tours", pizza: "little_oven_pizza" };
 
-export async function verifyHosting(emulator = false) {
-  assert(!(emulator && published));
+// Pass compiled to check the headers from Vercel's own build output instead.
+export async function verifyHosting(compiled) {
+  assert(!(compiled && published));
   assert.equal(new Set(Object.values(origins).map(httpsOrigin)).size, 3);
   if (published) {
     assert.deepEqual(readOrigins(), origins, "Public verification requires explicit matching origins");
@@ -19,13 +20,12 @@ export async function verifyHosting(emulator = false) {
       assert(!/(^|\.)example\.(com|org|net)$|\.example$/.test(new URL(url).hostname), "Replace placeholder hosts");
     }
   }
-  assert.equal(hosting.length, 3);
   for (const name of names) {
     const origin = origins[name];
     const peers = names.filter(key => key !== name);
-    const config = hosting.find(entry => entry.target === name);
+    const config = configs[name];
     const manifest = await json(name + "/agent-manifest.json");
-    assert.deepEqual(config, hostingSite(name, origins, manifest));
+    assert.deepEqual(config, vercelConfig(name, origins, manifest));
     assert.equal(manifest.peer_policy.mode, "closed");
     assert.deepEqual([...manifest.allowed_peers].sort(), peers.map(p => origins[p]).sort());
     assert.equal(manifest.llm_router.mock, false);
@@ -54,14 +54,15 @@ export async function verifyHosting(emulator = false) {
       name === "guesthouse" ? "/agentjit.js" : "/agentjit-" + name + ".js",
       "/bridge/agent-manifest.json", "/bridge/action-bridge.html", "/bridge/bridge-actions.js",
       "/runtime/sandbox-worker.js", "/THIRD-PARTY.txt"];
-    if (name === "guesthouse") paths.push("/dashboard/", "/dashboard/main.js", "/dashboard/main.css");
+    if (name === "guesthouse") paths.push("/dashboard", "/dashboard/", "/dashboard/main.js", "/dashboard/main.css");
     for (const path of paths) {
-      const local = await readFile(folder + name + path + (path.endsWith("/") ? "index.html" : ""));
-      const port = [15500, 15505, 15506][names.indexOf(name)];
-      const url = (emulator ? "http://127.0.0.1:" + port : origin) + path;
+      const index = path.endsWith("/") || path === "/dashboard";
+      const local = await readFile(folder + name + path + (index ? "/index.html" : ""));
+      const url = origin + path;
       const expected = configuredHeaders(config, path);
       let headers = expected;
-      if (published || emulator) {
+      if (compiled) headers = compiled(name, path);
+      if (published) {
         const res = await fetch(url, {redirect: "error", signal: AbortSignal.timeout(20000),
           headers: { Origin: origins[peers[0]] }});
         assert.equal(res.status, 200, url);
@@ -71,13 +72,13 @@ export async function verifyHosting(emulator = false) {
         if (path.endsWith(".js")) assert.match(mime, /javascript/i, url);
         if (path.endsWith(".json")) assert.match(mime, /application\/json/i, url);
         if (path.endsWith(".css")) assert.match(mime, /text\/css/i, url);
-        if (path.endsWith("/") || path.endsWith(".html")) assert.match(mime, /text\/html/i, url);
+        if (index || path.endsWith(".html")) assert.match(mime, /text\/html/i, url);
         if (path === "/" || path === "/bridge/action-bridge.html") {
           assert(!headers.has("x-frame-options"), "Framing blocked " + url);
         }
-        for (const [key,value] of expected) assert.equal(headers.get(key), value, url + " " + key);
       }
-      assert.equal(headers.get("access-control-allow-origin"), discoveryPaths.includes(path) ? "*" : null, url);
+      for (const [key,value] of expected) assert.equal(headers.get(key), value, url + " " + key);
+      assert.equal(headers.get("access-control-allow-origin"), discoveryPaths.includes(path) ? "*" : origin, url);
       assert.equal(headers.get("x-content-type-options"), "nosniff", url);
       if (path === "/runtime/sandbox-worker.js") assert.equal(headers.get("content-security-policy"), workerPolicy);
       if (path.endsWith(".json") || path.startsWith("/bridge/") || path === "/") {
@@ -87,6 +88,6 @@ export async function verifyHosting(emulator = false) {
     const files = await readdir(folder + name, {recursive:true});
     assert(!files.some(path => /(?:^|[\\/])(?:\.env|\.git|tests|node_modules|agentjit-eval\.js)|\.map$/.test(path)));
     console.log(name, origin, paths.length, published ? "public responses matched" :
-      emulator ? "Hosting emulator responses matched" : "local asset/header checks passed");
+      compiled ? "compiled Vercel routes matched" : "local asset/header checks passed");
   }
 }

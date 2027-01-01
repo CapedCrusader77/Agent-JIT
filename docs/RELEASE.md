@@ -20,6 +20,10 @@ The [original regression](../benchmarks/results/fixture-120-2026-12-30.json) and
 
 **Live-model evaluation is pending.** Scripted smoke reports, fixtures, dry runs and imported reports are insufficient to establish a model speedup, quality, costs or break-even point. A separate request, model, prices, provider access and approved budget are required for [live evaluation](LIVE_EVALUATION_V3.md). Keep credentials and report exports out of the hosting roots.
 
+## Hosting change, 2027-01-01
+
+The hosting target is now Vercel, with one project per site. The Firebase configuration and emulator check were removed. `npm run deploy:check-vercel` replaces the emulator check. It builds each site with the pinned Vercel CLI and compares the published files and compiled headers with the release. The rehearsal below records the earlier Firebase candidate and is kept as history.
+
 ## Local release rehearsal, 2026-12-31
 
 The release candidate was checked with Node 24.19.0, Chrome 159 and the pinned starter. The selected sample origins were `agentjit-guesthouse.web.app`, `agentjit-tours.web.app` and `agentjit-pizza.web.app` over simulated HTTPS. The build contained 226 public files totaling 11,503,451 bytes. Actual site IDs require owner approval and availability.
@@ -50,7 +54,7 @@ See [GitHub's licensing guidance](https://docs.github.com/en/repositories/managi
 
 The [Harbor Tours P4 investigation](SPEC_COMPLIANCE.md#harbor-tours-release-investigation) documents why the official name-based warning remains, what the generic probes could not demonstrate, and how native review was checked separately.
 
-- Confirm attribution and distribution terms. Approve a dedicated free hosting project and the three final domains. Public static assets include readable JavaScript, network definitions and bundled example evidence even when GitHub stays private.
+- Confirm attribution and distribution terms. Approve three Vercel projects and their final domains. Public static assets include readable JavaScript, network definitions and bundled example evidence even when GitHub stays private.
 - Check the pinned checkout, local tests, deployment verification and the current Harbor Tours finding. Keep the official findings attached to the release record.
-- After explicit authorization, publish all three roots, verify the actual HTTPS responses and run the official scripted checker. Record URLs, release commit, platform release IDs, time, results and any remaining warnings. Rehearse the demonstration from a fresh profile.
+- After explicit authorization, publish all three roots, verify the actual HTTPS responses and run the official scripted checker. Record URLs, release commit, Vercel deployment URLs, time, results and any remaining warnings. Rehearse the demonstration from a fresh profile.
 - Only then decide whether to publish release notes or a tag. Repository visibility and billable provider tests are separate decisions.

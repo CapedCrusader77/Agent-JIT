@@ -37,38 +37,48 @@ export function discovery(manifest) {
     })];
 }
 
-export function hostingSite(name, origins, manifest) {
+// Returns the vercel.json for one site. No path may receive the same header key
+// from two rules, so the result never depends on how Vercel merges them.
+export function vercelConfig(name, origins, manifest) {
   const rule = (source, key, value) => ({ source, headers: [{ key, value }] });
   // Dashboard and native consoles embed the participating sites. Peer bridges
   // also need to load inside a partner's frame. Keep unrelated ancestors out.
   const ancestors = "frame-ancestors 'self' " + names.filter(n => n !== name).map(n => origins[n]).join(" ");
+  const metadata = discovery(manifest);
+  const others = metadata.map(path => path.slice(1).replaceAll(".", "\\.") + "$").join("|");
   return {
-    target: name, public: name,
-    // The CLI's usual dotfile ignore would remove the discovery documents.
-    ignore: [], cleanUrls: false,
+    $schema: "https://openapi.vercel.sh/vercel.json",
+    // Upload the verified files as they are. Vercel must not build or rename them.
+    framework: null, installCommand: null, buildCommand: null, outputDirectory: ".", cleanUrls: false,
     headers: [
-      // Firebase's ** glob skips dot directories, including discovery.
-      ...["**", "/.well-known/**"].map(source => ({ source, headers: [
+      { source: "/(.*)", headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         { key: "Cache-Control", value: "no-cache" },
-      ] })),
-      ...discovery(manifest).map(path => rule(path, "Access-Control-Allow-Origin", "*")),
+      ] },
+      // Vercel adds a wildcard to every static file unless a rule replaces it.
+      rule("/((?!" + others + ").*)", "Access-Control-Allow-Origin", origins[name]),
+      ...metadata.map(path => rule(path, "Access-Control-Allow-Origin", "*")),
       rule("/runtime/sandbox-worker.js", "Content-Security-Policy", workerPolicy),
       ...["/", "/index.html", "/bridge/action-bridge.html"].map(path =>
         rule(path, "Content-Security-Policy", ancestors)),
-      ...(name === "guesthouse" ? [rule("/dashboard/**", "Content-Security-Policy", "frame-ancestors 'none'")] : []),
+      // Vercel serves the directory index with and without the trailing slash.
+      ...(name === "guesthouse" ? ["/dashboard", "/dashboard/(.*)"].map(path =>
+        rule(path, "Content-Security-Policy", "frame-ancestors 'none'")) : []),
     ],
   };
 }
 
-// Deliberately support only the small subset of Firebase patterns emitted above.
+// Deliberately support only the two kinds of source emitted above: an exact
+// path, or a pattern with a group. check-vercel.mjs compares this with the
+// routes that Vercel compiles.
 export function configuredHeaders(config, path) {
   const result = new Headers();
   for (const {source, headers} of config.headers) {
-    if ((source === "**" && !path.includes("/.")) || path === source ||
-        (source.endsWith("/**") && path.startsWith(source.slice(0, -2)))) {
-      for (const {key, value} of headers) result.append(key, value);
+    if (!(source.includes("(") ? new RegExp("^" + source + "$").test(path) : source === path)) continue;
+    for (const {key, value} of headers) {
+      assert(!result.has(key), "Two rules set " + key + " on " + path);
+      result.set(key, value);
     }
   }
   return result;
