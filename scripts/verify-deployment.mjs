@@ -170,6 +170,16 @@ try {
     name:"Departures.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(selected.program)),
   });
   await page.locator("article").filter({hasText:"Departures"}).getByText("Open runner").click();
+  // An imported workflow has no seal. Approving its reads must not be enough to
+  // run it until the current tool contracts are reviewed.
+  const seal = button("Seal reviewed workflow");
+  await expect(seal).toBeDisabled();
+  await page.getByLabel(/website_find_departures/).check();
+  await expect(run).toBeDisabled();
+  await page.getByLabel("I reviewed the current contracts").check();
+  await seal.click();
+  await expect(seal).toBeHidden();
+  await expect(page.getByRole("article", {name:"Workflow governance"})).toBeVisible();
   await page.locator("summary").filter({hasText:"Task input JSON"}).click();
   await page.getByLabel("Task input JSON").fill(JSON.stringify(selected.input));
   await button("Apply input fields").click();
