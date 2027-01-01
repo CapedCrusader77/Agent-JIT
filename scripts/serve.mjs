@@ -2,6 +2,7 @@ import { once } from "node:events";
 import { readFile, realpath } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, sep } from "node:path";
+import { addFrontPage } from "./frontpage.mjs";
 
 const examples = join(import.meta.dirname, "../.upstream/agentic-web/examples");
 const bundle = join(import.meta.dirname, "../dist/agentjit.js");
@@ -54,7 +55,7 @@ async function site(folder, host, record = false, native = "") {
       if (evaluation ? file !== evaluationBundle : schema ? file !== schemaBundle : toursInject ? file !== toursBundle : pizzaInject ? file !== pizzaBundle : inject ? file !== bundle : !file.startsWith(base + sep)) return res.writeHead(403).end();
       let body = await readFile(file);
       if (record && url === "/index.html") {
-        body = body.toString().replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
+        body = addFrontPage(body.toString()).replace("</body>", '<script type="module" src="/agentjit.js"></script></body>');
       }
       if (native && url === "/index.html") {
         body = body.toString().replace("</body>", `<script type="module" src="/agentjit-${native}.js"></script></body>`);

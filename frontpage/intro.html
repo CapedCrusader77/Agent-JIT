@@ -1,0 +1,99 @@
+<div id="agentjit-intro">
+<template shadowrootmode="open">
+<style>
+  :host {
+    display: block;
+    color-scheme: light dark;
+    --bg: light-dark(#ffffff, #171717);
+    --ink: light-dark(#1a1a1a, #ececec);
+    --dim: light-dark(#5c5c5c, #a8a8a8);
+    --line: light-dark(#e0e0e0, #333333);
+    background: var(--bg);
+    color: var(--ink);
+    border-bottom: 3px solid var(--ink);
+    font: 400 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: normal;
+    text-align: left;
+  }
+  :host([data-theme="light"]) { color-scheme: light; }
+  :host([data-theme="dark"]) { color-scheme: dark; }
+  :host([hidden]) { display: none; }
+  * { box-sizing: border-box; margin: 0; }
+  .wrap { max-width: 1120px; margin: auto; padding: 0 24px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; border-bottom: 1px solid var(--line); }
+  .top b { font-size: 17px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid light-dark(#0b5cd5, #7ab0ff); outline-offset: 2px; }
+  .lead { padding-top: 40px; padding-bottom: 32px; }
+  h1 { max-width: 20ch; font-size: clamp(30px, 5vw, 46px); line-height: 1.12; font-weight: 650; letter-spacing: -.02em; }
+  .lead p { max-width: 62ch; margin-top: 16px; font-size: 17px; color: var(--dim); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 3px; text-decoration: none; font-weight: 600; }
+  .actions .primary { background: var(--ink); color: var(--bg); }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding-bottom: 24px; }
+  h2 { font-size: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  ol { padding: 0; list-style-position: inside; }
+  li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  li b { font-weight: 600; }
+  .limits, .below { font-size: 14px; color: var(--dim); }
+  .limits { padding-bottom: 24px; max-width: 80ch; }
+  .below { padding-top: 14px; padding-bottom: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 720px) {
+    .lead { padding-top: 24px; }
+    .columns { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
+<section aria-labelledby="title">
+  <div class="wrap">
+    <div class="top">
+      <b>AgentJIT</b>
+      <a href="/dashboard/">Dashboard</a>
+    </div>
+    <div class="lead">
+      <h1 id="title">Run a repeated agent task without calling the model again</h1>
+      <p>On the open agentic web, visitors bring their own model key. Each repeat of the same request costs them again,
+        and the model may answer it differently. AgentJIT learns the steps from a few reviewed runs, checks them on a run
+        it has not seen, then repeats them on fresh data with no model call. The visitor still approves each read.</p>
+      <div class="actions">
+        <a class="primary" href="/dashboard/">Open the dashboard</a>
+        <a href="#welcome">See the demo site</a>
+      </div>
+    </div>
+    <div class="columns">
+      <div>
+        <h2>How it works</h2>
+        <ol>
+          <li><b>Record.</b> Keep the structured tool calls and results from an agent's turns. Prompts and replies are left out.</li>
+          <li><b>Compile.</b> Work out which values come from the request and which rule picks the result, then test that on a held-out run. Ambiguous cases are rejected.</li>
+          <li><b>Run.</b> Read current data after the visitor approves each read.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>Try it without an API key</h2>
+        <ol>
+          <li>Open the dashboard and choose <b>Compiler studio</b>.</li>
+          <li>Choose <b>Compile workflow</b>. It uses the bundled test recordings.</li>
+          <li>Choose <b>Run</b>, approve both reads, then choose <b>Run workflow</b>.</li>
+          <li>The result shows a fresh room quote and 0 model calls.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="limits">AgentJIT compiles reviewed read tools only. Booking and cancelling stay behind the site's own
+      confirmation. If a tool changes, a compiled workflow has to be reviewed again before it runs.</p>
+    <p class="below">Below is Tidewhistle Guesthouse, a fictional demo site with its own assistant. Chatting with the
+      assistant needs your own model key.</p>
+  </div>
+</section>
+</template>
+</div>
+<script>
+  // Dashboard consoles and partner sites frame this page. The introduction is for direct visitors.
+  (() => {
+    const intro = document.getElementById("agentjit-intro");
+    if (window.parent !== window) { intro.hidden = true; return; }
+    try {
+      const theme = localStorage.getItem("agentjit-theme");
+      if (theme === "light" || theme === "dark") intro.dataset.theme = theme;
+    } catch { /* Storage can be blocked. Follow the system setting. */ }
+  })();
+</script>

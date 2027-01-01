@@ -44,6 +44,7 @@ export async function verifyHosting(compiled) {
     const graph = JSON.stringify(await json(name + network.hocon.slice(1)));
     const callers = await readFile(folder + name + "/bridge/bridge-actions.js", "utf8");
     const html = await readFile(folder + name + "/index.html", "utf8");
+    if (name === "guesthouse") assert(html.includes('id="agentjit-intro"'), "AgentJIT introduction");
     for (const peer of peers) {
       assert(graph.includes(JSON.stringify(origins[peer] + "/" + networks[peer])), name + " network peer " + peer);
       assert(callers.includes(JSON.stringify(origins[peer])), name + " bridge caller " + peer);
