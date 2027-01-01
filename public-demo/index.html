@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentJIT Compiler Playground</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header><span class="eyebrow">AgentJIT · Compiler playground</span>
+      <h1>Compile once. Read fresh data.</h1>
+      <p>Explore the schema compiler with reviewed examples. This public playground uses local synthetic data and makes no model calls.</p>
+    </header>
+    <section aria-labelledby="family-title">
+      <h2 id="family-title">1. Choose a workflow</h2>
+      <label>Workflow family <select id="family"><option value="guesthouse">Tidewhistle Guesthouse</option><option value="tours">Harbor Tours</option><option value="pizza">Little Oven Pizza</option></select></label>
+      <button id="compile">Compile examples</button>
+      <p id="compile-status" role="status"></p>
+    </section>
+    <section aria-labelledby="run-title">
+      <h2 id="run-title">2. Run with fresh data</h2>
+      <div id="inputs"></div>
+      <label>Data scenario <select id="scenario"><option value="changed">Changed prices</option><option value="tie">Tied lowest price</option><option value="empty">Empty inventory</option></select></label>
+      <button id="run" disabled>Run workflow</button>
+      <p id="run-status" role="status"></p>
+    </section>
+    <section><h2>3. Inspect the program</h2><pre id="program">Compile examples to see the inferred steps.</pre></section>
+    <dialog id="permission"><h2>Allow this read?</h2><p id="permission-detail"></p>
+      <div class="actions"><button id="decline">Decline</button><button id="allow">Allow read</button></div>
+    </dialog>
+    <footer>Reviewed contracts · Browser only · No bookings, orders or external tool calls</footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

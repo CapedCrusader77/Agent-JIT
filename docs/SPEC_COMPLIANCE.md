@@ -50,6 +50,12 @@ The starter sets 4 remote attempts per turn, 1 per peer, 24 agent invocations an
 
 [The project directory](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/docs/agentic_websites.md) lists [TAPE](https://github.com/itsolaph/tape), which records, replays and compares sessions, and [AgentCosign](https://github.com/deciq-com/agentcosign-open-agentic-web), which checks recorded shopping behavior against rules. AgentJIT's proposed distinction is inference across examples followed by held-out validation and fresh tool calls. Phase 1 establishes observation only.
 
+## Harbor review investigation
+
+The pinned Harbor action definitions mark `reserve_basket` and `cancel_reservation` as irreversible. The scripted checker can supply placeholder values that the site rejects, so it observes an error before a dialog and reports a warning. The checker also flags `remove_trip_from_basket` by name even though the native action is a reversible basket edit. The checker and upstream files remain unchanged.
+
+`tests/harbor-review.spec.ts` independently prepares a valid synthetic basket and exercises the native action registry with the site's own review callback. It verifies that declining a reservation leaves the basket unchanged, confirming creates a reservation, and declining or confirming cancellation follows the review dialog. This provides evidence for the native review path. The official checker warnings remain visible.
+
 ## Verification and remaining checks
 
 The [official checker](https://github.com/cognizant-ai-labs/agentic-web/blob/7d00d2bb923befe3646601a513a8fcd0c816bb74/conformance/README.md) requires Node 22+ and Chrome or Chromium. `npm run conformance` builds the app, serves Guesthouse, Harbor Tours and Little Oven Pizza on local loopback origins (guesthouse defaults to port 18080 for this Windows environment; Harbor Tours uses 8081 and Pizza 8083), then runs the local scripted checker against each site. The regular `npm run demo` defaults to ports 8080, 8081 and 8083.

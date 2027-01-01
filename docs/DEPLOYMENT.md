@@ -1,5 +1,11 @@
 # Deployment preparation
 
+## Public compiler playground
+
+The GitHub Pages workflow publishes a browser playground from `dist/public-demo`. It runs the actual schema compiler against reviewed synthetic examples and fresh local fixture data. Visitors can inspect the inferred program, grant or decline each read, and test ties or empty inventory. It makes no model requests and does not connect to the native demonstration sites. The full native integration requires the three origins described below.
+
+Build it locally with `npm run build:public-demo`. Serve `dist/public-demo` from any static HTTP server. To publish, enable GitHub Actions as the Pages source and run the `Publish compiler playground` workflow from `main`. The workflow is manual so forks can choose when to publish. Pages publishes the generated browser assets and training fixtures.
+
 The local demo continues to use configurable loopback origins. Set `AGENTJIT_GUESTHOUSE_ORIGIN`, `AGENTJIT_TOURS_ORIGIN` and `AGENTJIT_PIZZA_ORIGIN` before both the build and local server when changing them. The local server accepts HTTP on its designated loopback hosts.
 
 ## Prepare HTTPS sites

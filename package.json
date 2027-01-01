@@ -8,6 +8,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "build": "node scripts/build.mjs",
+    "build:public-demo": "node scripts/build-public-demo.mjs",
     "snapshot": "node scripts/snapshot.mjs",
     "evaluate": "node scripts/evaluate.mjs",
     "demo": "npm run build && node scripts/serve.mjs",
