@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "datasetVersion": "live-matched/v1",
+  "harnessVersion": "3.0",
+  "source": "live",
+  "state": "complete",
+  "startedAt": "2027-01-01T09:06:55.566Z",
+  "commit": "a909b3efbbbf647275a12736baf5a243d254218c",
+  "providerOrigin": "http://127.0.0.1:11434",
+  "model": "qwen3:4b-instruct",
+  "providerKind": "ollama",
+  "pricing": {
+    "inputPerMillion": 0,
+    "outputPerMillion": 0
+  },
+  "config": {
+    "maxTasks": 1,
+    "maxRequests": 4,
+    "maxUsd": 0,
+    "maxOutputTokens": 512
+  },
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32"
+  },
+  "overhead": [
+    {
+      "family": "guesthouse",
+      "compileMs": 35.30999999999949,
+      "trainingMs": 756.1243999999997,
+      "trainingToolCalls": 14,
+      "trainingModelRequests": 0
+    },
+    {
+      "family": "tours",
+      "compileMs": 7.069999999999709,
+      "trainingMs": 585.3396999999995,
+      "trainingToolCalls": 5,
+      "trainingModelRequests": 0
+    }
+  ],
+  "rows": [
+    {
+      "taskId": "guesthouse-normal",
+      "family": "guesthouse",
+      "method": "standard",
+      "outcome": "completed",
+      "correct": true,
+      "error": "none",
+      "modelRequests": 4,
+      "toolCalls": 3,
+      "inputTokens": 18968,
+      "outputTokens": 156,
+      "totalTokens": 19124,
+      "latencyMs": 196808.37529999999,
+      "modelMs": 194884.7347,
+      "toolMs": 43.299999952316284,
+      "estimatedUsd": 0,
+      "usageReports": 4
+    },
+    {
+      "taskId": "guesthouse-normal",
+      "family": "guesthouse",
+      "method": "literal",
+      "outcome": "failed",
+      "correct": false,
+      "error": "unexpected",
+      "modelRequests": 0,
+      "toolCalls": 2,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "latencyMs": 1615.25039999999,
+      "modelMs": 0,
+      "toolMs": 8,
+      "estimatedUsd": 0,
+      "usageReports": 0
+    },
+    {
+      "taskId": "guesthouse-normal",
+      "family": "guesthouse",
+      "method": "parameterized",
+      "outcome": "failed",
+      "correct": false,
+      "error": "unexpected",
+      "modelRequests": 0,
+      "toolCalls": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "latencyMs": 1400.5304000000178,
+      "modelMs": 0,
+      "toolMs": 6.800000011920929,
+      "estimatedUsd": 0,
+      "usageReports": 0
+    },
+    {
+      "taskId": "guesthouse-normal",
+      "family": "guesthouse",
+      "method": "agentjit",
+      "outcome": "completed",
+      "correct": true,
+      "error": "none",
+      "modelRequests": 0,
+      "toolCalls": 2,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "latencyMs": 1386.893699999986,
+      "modelMs": 0,
+      "toolMs": 8.899999976158142,
+      "estimatedUsd": 0,
+      "usageReports": 0
+    }
+  ]
+}

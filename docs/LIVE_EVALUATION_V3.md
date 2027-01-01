@@ -88,6 +88,31 @@ Token counts come from provider usage. Missing counts and costs remain unavailab
 
 The command writes ignored `benchmarks/results/live-v3-latest.json`, `live-v3-latest.md` and `live-v3-summary.json`. A partial report is saved before startup and after each row. The summary JSON contains derived aggregates. Benchmark Lab imports the validated report locally and can export JSON or Markdown. Imported provenance remains unverified. Scripted smoke reports use a separate `live-v3-test` prefix and are labeled test data. No prompts, provider keys or unrestricted provider responses are saved.
 
+### Recorded local Ollama sample
+
+The [raw live report](../benchmarks/published/ollama-qwen3-4b-sample.json) records one `guesthouse-normal` task with `qwen3:4b-instruct` on Ollama 0.40.26. The model layer SHA-256 was `85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9`. The report identifies the code commit and records the measured values.
+
+| Method | Outcome | Model requests | Reported tokens | Latency |
+| --- | --- | ---: | ---: | ---: |
+| Standard agent | Completed | 4 | 19,124 | 196.8 s |
+| Literal replay | Failed correctness check | 0 | 0 | 1.62 s |
+| Parameterized replay | Failed correctness check | 0 | 0 | 1.40 s |
+| AgentJIT | Completed | 0 | 0 | 1.39 s |
+
+This is one local observation. It does not establish general accuracy or speed. Ollama sampling and hardware can change results. API cost is zero in local mode and excludes hardware and electricity. To repeat the sample, start the cloud-disabled server as above, then use the following commands.
+
+```powershell
+ollama pull qwen3:4b-instruct
+$env:AGENTJIT_PROVIDER_MODE = "ollama"
+$env:AGENTJIT_MODEL = "qwen3:4b-instruct"
+$env:AGENTJIT_MAX_TASKS = "1"
+$env:AGENTJIT_LIVE_LIMIT = "4"
+$env:AGENTJIT_OLLAMA_TIMEOUT_SECONDS = "600"
+Remove-Item Env:AGENTJIT_PROVIDER_URL -ErrorAction SilentlyContinue
+npm run evaluate:live:v3
+npm run evaluate:live:v3 -- --execute
+```
+
 ## Verification
 
 ```sh
